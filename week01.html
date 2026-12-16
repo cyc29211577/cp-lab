@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 1 ｜ 開發環境與第一支程式</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* ---- Week 1 專用 ---- */
+.ide{ border:1px solid var(--cd-border); border-radius:4px; overflow:hidden; background:var(--cd-bg); font-family:var(--mono); font-size:11.5px; color:var(--cd-fg); }
+.ide .top{ background:var(--cd-bar); color:var(--cd-bar-fg); padding:4px 9px; font-size:11px; border-bottom:1px solid var(--cd-border); font-family:var(--sans); }
+.ide .mid{ display:flex; height:172px; }
+.ide .zone{ position:relative; cursor:pointer; transition:background .15s, box-shadow .15s; }
+.ide .zone:hover, .ide .zone.on{ background:rgba(192,95,29,.16); box-shadow:inset 0 0 0 2px var(--accent); }
+.ide .tag{ position:absolute; top:5px; left:6px; width:17px; height:17px; border-radius:50%; background:var(--accent); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; font-family:var(--sans); }
+.ide .pex{ width:188px; border-right:1px solid var(--cd-border); padding:22px 8px 8px; line-height:1.9; }
+.ide .edi{ flex:1; padding:22px 10px 8px; line-height:1.65; }
+.ide .con{ height:80px; border-top:1px solid var(--cd-border); padding:22px 10px 8px; color:#8fb98f; }
+.ide .tabbar{ background:var(--cd-bar); padding:3px 9px; font-size:11px; color:var(--cd-bar-fg); border-bottom:1px solid var(--cd-border); }
+
+.stepper{ counter-reset:sp; display:flex; flex-direction:column; gap:0; }
+.stepper .sp{ display:flex; gap:13px; padding:9px 0; border-bottom:1px solid var(--rule-soft); }
+.stepper .sp:last-child{ border-bottom:none; }
+.stepper .sp .k{ counter-increment:sp; flex:0 0 25px; height:25px; border-radius:50%; background:#eeede6; color:var(--ink); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; font-family:var(--mono); }
+.stepper .sp .k::before{ content:counter(sp); }
+.stepper .sp .tx{ flex:1; font-size:14.5px; line-height:1.6; color:var(--ink-2); padding-top:3px; }
+.stepper .sp .tx b{ color:var(--ink); }
+
+.tree{ font-family:var(--mono); font-size:13.5px; line-height:1.85; color:var(--ink-2); }
+.tree .f{ color:var(--teal); font-weight:600; }
+.tree .hi{ background:var(--accent-bg); color:var(--accent); font-weight:700; border-radius:2px; padding:0 3px; }
+
+.osbtn{ display:flex; gap:0; border:1px solid var(--rule); border-radius:3px; overflow:hidden; }
+.osbtn button{ border:none; background:#fff; padding:7px 18px; cursor:pointer; font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); }
+.osbtn button+button{ border-left:1px solid var(--rule); }
+.osbtn button.on{ background:var(--teal); color:#fff; }
+
+.lineio{ display:flex; align-items:center; gap:7px; padding:4px 0; }
+.lineio .sw{ display:flex; border:1px solid var(--rule); border-radius:3px; overflow:hidden; }
+.lineio .sw button{ border:none; background:#fff; font-family:var(--mono); font-size:11.5px; padding:3px 7px; cursor:pointer; color:var(--ink-3); }
+.lineio .sw button.on{ background:var(--ink); color:#fff; }
+.lineio input{ width:118px; font-size:12.5px; padding:3px 7px; }
+.lineio .pre{ font-family:var(--mono); font-size:12.5px; color:var(--ink-3); }
+
+.errtabs{ display:flex; gap:6px; flex-wrap:wrap; }
+.errtabs button{ font-size:12.5px; padding:5px 10px; border:1px solid var(--rule); background:#fff; border-radius:3px; cursor:pointer; color:var(--ink-2); font-family:var(--sans); }
+.errtabs button.on{ background:var(--bad); color:#fff; border-color:var(--bad); }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 封面 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>Week 1</h1>
+  <p class="sub">開發環境安裝　｜　第一支程式 Hello, World!</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="code sm" style="width:250px">
+      <div class="bar"><span class="dot"></span><span class="name">HelloWorld.java</span></div>
+<pre>public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 2 導覽 -->
+<section class="slide" data-title="本週內容">
+  <div class="s-head"><p class="eyebrow">課程導覽</p><h2>本週內容</h2></div>
+  <div class="s-body">
+    <div class="grid g4">
+      <div class="topic"><div class="idx">01</div><h3>開發環境</h3><div class="en">JDK + Eclipse</div>
+        <p>兩樣東西，順序不能顛倒。先裝 JDK，再裝 Eclipse。</p></div>
+      <div class="topic"><div class="idx">02</div><h3>Workspace</h3><div class="en">工作空間</div>
+        <p>你所有專案存放的資料夾。路徑不要有中文和空格。</p></div>
+      <div class="topic"><div class="idx">03</div><h3>第一支程式</h3><div class="en">Hello, World!</div>
+        <p>建立專案 → 建立類別 → 撰寫 → 存檔執行，四個步驟。</p></div>
+      <div class="topic"><div class="idx">04</div><h3>常見錯誤</h3><div class="en">Debug</div>
+        <p>大小寫、分號、全形符號、大括號。紅線不可怕。</p></div>
+    </div>
+    <div class="note mt16"><b>本週目標</b>　完成開發環境的安裝與驗證，並在自己的機器上編譯、執行第一支 Java 程式。本週不預設任何程式設計基礎。</div>
+  </div>
+</section>
+
+<!-- 3 章節 01 -->
+<section class="slide chapter" data-title="01 開發環境安裝">
+  <p class="num">01</p>
+  <h2>開發環境安裝</h2>
+  <p>JDK 負責編譯與執行，Eclipse 負責讓你寫得舒服。兩個都要，而且有先後順序。</p>
+</section>
+
+<!-- 4 安裝總覽 -->
+<section class="slide" data-title="開發環境的兩個元件">
+  <div class="s-head"><p class="eyebrow">安裝總覽</p><h2>開發環境由兩個元件組成</h2></div>
+  <div class="s-body">
+    <div class="grid g2">
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">1</span><div><h3 class="mb0">JDK</h3><div class="xsmall muted mono">Java Development Kit</div></div></div>
+        <p>負責<b>編譯與執行</b>的核心元件。缺少 JDK 時，系統無法將原始碼轉換為可執行的位元組碼。</p>
+        <div class="hr"></div>
+        <p class="small"><b>建議版本</b>　JDK 25（LTS）<br><b>來源</b>　Eclipse Temurin（adoptium.net）</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">2</span><div><h3 class="mb0">Eclipse IDE</h3><div class="xsmall muted mono">Integrated Development Environment</div></div></div>
+        <p>提供編輯器、自動排版、即時錯誤提示與執行功能。IDE 並非編譯的必要條件，但能大幅降低編輯與除錯的成本。</p>
+        <div class="hr"></div>
+        <p class="small"><b>建議版本</b>　2026-06 或以上<br><b>套件</b>　Eclipse IDE for Java Developers</p>
+      </div>
+    </div>
+
+    <div class="card flat mt16" id="orderGame">
+      <div class="row mid" style="gap:16px">
+        <div class="grow">
+          <div class="lbl">順序確認</div>
+          <p class="mb8 small">點選下方項目，依正確的安裝順序排列。</p>
+          <div class="row" style="gap:10px" data-pool></div>
+        </div>
+        <div style="flex:0 0 290px">
+          <div class="row" style="gap:10px">
+            <div class="box" style="flex:1"><div class="cap">第一步</div><div class="val" data-slot="0" style="font-size:14px;min-height:46px;display:flex;align-items:center;justify-content:center">？</div></div>
+            <div class="box" style="flex:1"><div class="cap">第二步</div><div class="val" data-slot="1" style="font-size:14px;min-height:46px;display:flex;align-items:center;justify-content:center">？</div></div>
+          </div>
+          <p class="small mt8 mb0" data-msg style="min-height:22px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><b>安裝順序不可顛倒。</b>Eclipse 啟動時會尋找系統中的 JDK，若尚未安裝則無法建立 Java 專案，並持續出現環境設定警告。</div>
+</section>
+
+<!-- 5 系統類型 -->
+<section class="slide" data-title="確認作業系統與架構">
+  <div class="s-head"><p class="eyebrow">安裝總覽</p><h2>確認作業系統與處理器架構<small>安裝檔須與架構相符，否則無法執行</small></h2></div>
+  <div class="s-body">
+    <div class="osbtn mb12" id="osPick">
+      <button data-os="win" class="on">Windows</button>
+      <button data-os="mac">macOS</button>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div class="card" id="osSteps"></div>
+      <div>
+        <h4>系統顯示的描述與下載選項的對照</h4>
+        <table class="t" id="osTable"></table>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">查到的架構請記下，後續下載 JDK 與 Eclipse 時皆須選用同一種架構的安裝檔。</div>
+</section>
+
+<!-- 6 步驟一 JDK -->
+<section class="slide" data-title="步驟一：安裝 JDK">
+  <div class="s-head"><p class="eyebrow">步驟一</p><h2>安裝 JDK 25<small>JDK 提供編譯器與執行環境，是 Java 程式運作的必要條件</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:24px">
+      <div class="stepper">
+        <div class="sp"><div class="k"></div><div class="tx">前往 <b>adoptium.net</b>，下載 <b>JDK 25 (LTS)</b></div></div>
+        <div class="sp"><div class="k"></div><div class="tx">依照自己設備，選擇對應的<b>作業系統與架構</b>（上一頁查到的答案）</div></div>
+        <div class="sp"><div class="k"></div><div class="tx">檔案類型建議一律選 <b>Installer</b>，不要選 .zip</div></div>
+        <div class="sp"><div class="k"></div><div class="tx">下載完直接執行，<b>一路按下一步</b>到完成即可</div></div>
+      </div>
+      <div class="card tint">
+        <div class="lbl">安裝結果驗證</div>
+        <p class="small">開啟終端機或命令提示字元，輸入下列指令：</p>
+        <div class="code xs nonum"><pre>java -version</pre></div>
+        <p class="small mt8 mb0">若顯示版本資訊即表示安裝成功；若顯示「不是內部或外部命令」，表示 JDK 未安裝或未加入系統路徑。</p>
+      </div>
+    </div>
+    <div class="note mt16">若使用電腦教室已預先安裝的環境，僅需執行上述驗證指令確認版本，即可進入下一步驟。</div>
+  </div>
+</section>
+
+<!-- 7 步驟二 Eclipse -->
+<section class="slide" data-title="步驟二：安裝 Eclipse IDE">
+  <div class="s-head"><p class="eyebrow">步驟二</p><h2>安裝 Eclipse IDE<small>Windows 與 macOS 步驟相同</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:24px">
+      <div class="stepper">
+        <div class="sp"><div class="k"></div><div class="tx">前往 <b>eclipseide.org</b>，點選 Download</div></div>
+        <div class="sp"><div class="k"></div><div class="tx">下載 <b>Eclipse Installer</b>，選擇對應的作業系統與架構</div></div>
+        <div class="sp"><div class="k"></div><div class="tx">執行安裝程式，在套件清單中選擇 <b>Eclipse IDE for Java Developers</b></div></div>
+        <div class="sp"><div class="k"></div><div class="tx">確認安裝路徑（<b>採用預設值即可</b>），按 INSTALL</div></div>
+        <div class="sp"><div class="k"></div><div class="tx">同意授權條款，等待下載完成後按 <b>LAUNCH</b></div></div>
+      </div>
+      <div class="stack">
+        <div class="card warn">
+          <div class="lbl">macOS 提醒</div>
+          <p class="small mb0">若出現「<b>無法打開，因為它來自未識別的開發者</b>」，請到<br>系統設定 → 隱私權與安全性 →「仍要打開」。</p>
+        </div>
+        <div class="card">
+          <div class="lbl">套件選擇</div>
+          <p class="small mb0">安裝程式提供多種套件，C/C++ 與 PHP 版本不含 Java 開發工具。請選擇 <b>Eclipse IDE for Java Developers</b>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">安裝檔體積較大，多人同時下載時網路頻寬可能不足，請預留安裝時間。</div>
+</section>
+
+<!-- 8 Workspace -->
+<section class="slide" data-title="Workspace 的設定">
+  <div class="s-head"><p class="eyebrow">第一次啟動</p><h2>Workspace：專案的存放位置<small>Eclipse 首次啟動時會要求指定</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:24px">
+      <div>
+        <div class="card flat">
+          <div class="lbl">資料夾結構</div>
+          <div class="tree">workspace/<br>
+├── <span class="f">Project01/</span><br>
+│&nbsp;&nbsp;&nbsp;├── src/<br>
+│&nbsp;&nbsp;&nbsp;├── bin/<br>
+│&nbsp;&nbsp;&nbsp;└── .classpath<br>
+├── <span class="f">Project02/</span><br>
+└── <span class="hi">.metadata/</span></div>
+        </div>
+        <p class="small mt12"><b>.metadata</b> 為 Eclipse 的工作區設定目錄，<b>不應手動修改或刪除</b>。</p>
+      </div>
+      <div>
+        <h4>路徑檢查器　把你打算用的路徑貼進來試試</h4>
+        <div class="row mid mb8" style="gap:8px">
+          <input type="text" id="wsPath" maxlength="48" value="D:\eclipse-workspace" style="flex:1" spellcheck="false">
+        </div>
+        <div id="wsResult" class="stack" style="gap:6px"></div>
+        <div class="note teal mt12"><b>命名規則</b>　路徑須全部使用英文字元，不得包含中文或空白。例如 <code class="inl">D:\eclipse-workspace</code>。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">部分工具鏈在處理非 ASCII 路徑時行為不一致，所產生的錯誤訊息往往與實際原因無關，不易排查。建議在此階段即確認路徑合法。</div>
+</section>
+
+<!-- 9 介面導覽 -->
+<section class="slide" data-title="Eclipse 介面的三個區塊">
+  <div class="s-head tight"><p class="eyebrow">環境導覽</p><h2>Eclipse 介面的三個主要區塊<small>將游標移至下圖各區塊可檢視說明</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-7-5" style="gap:20px">
+      <div class="ide" id="ideMock">
+        <div class="top">eclipse-workspace — HelloWorld.java — Eclipse IDE</div>
+        <div class="mid">
+          <div class="zone pex" data-z="A">
+            <span class="tag">A</span>
+            ▾ HelloWorld<br>
+            &nbsp;&nbsp;▾ src<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;▾ (default package)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;J HelloWorld.java<br>
+            &nbsp;&nbsp;▸ JRE System Library
+          </div>
+          <div class="zone edi grow" data-z="B">
+            <span class="tag">B</span>
+            <div style="position:absolute;top:0;left:0;right:0" class="tabbar">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;J HelloWorld.java&nbsp;&nbsp;<b style="color:var(--accent)">*</b></div>
+            <div style="margin-top:6px">public class HelloWorld {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;public static void main(String[] args) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;System.out.println("Hello, World!");<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;}<br>}</div>
+          </div>
+        </div>
+        <div class="zone con" data-z="C">
+          <span class="tag">C</span>
+          <div style="position:absolute;top:0;left:0;right:0" class="tabbar">Console</div>
+          <div style="margin-top:4px">Hello, World!</div>
+        </div>
+      </div>
+      <div class="stack" id="ideInfo"></div>
+    </div>
+  </div>
+  <div class="s-foot">若視窗配置遭到變動，可由選單 Window → Perspective → Reset Perspective 還原為預設配置。</div>
+</section>
+
+<!-- 10 章節 02 -->
+<section class="slide chapter" data-title="02 第一支程式">
+  <p class="num">02</p>
+  <h2>第一支程式</h2>
+  <p>Hello, World：由建立專案、撰寫程式到存檔執行的完整流程。</p>
+</section>
+
+<!-- 11 Hello World 由來 -->
+<section class="slide" data-title="Hello, World! 的由來">
+  <div class="s-head"><p class="eyebrow">實作流程</p><h2>Hello, World! 的由來與用途</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:24px">
+      <div>
+        <p>「Hello, World!」是學習程式語言時最常見的入門範例。程式通常僅數行，功能是在標準輸出印出該字串。</p>
+        <p>此慣例可追溯至 <b>1970 年代</b>，最早出現於 <b>Brian Kernighan</b> 所撰寫的 B 語言教學文件。</p>
+        <div class="note teal mt12">這支程式本身沒有實用價值，但它能一次驗證三件事：<b>編譯器安裝正確、IDE 設定無誤、專案可正常執行</b>。三者皆通過，才具備繼續開發的條件。</div>
+      </div>
+      <div class="card flat">
+        <div class="lbl">實作步驟</div>
+        <div class="stepper">
+          <div class="sp"><div class="k"></div><div class="tx"><b>建立專案</b><br><span class="xsmall muted">File → New → Java Project</span></div></div>
+          <div class="sp"><div class="k"></div><div class="tx"><b>建立類別</b><br><span class="xsmall muted">src 按右鍵 → New → Class</span></div></div>
+          <div class="sp"><div class="k"></div><div class="tx"><b>撰寫程式</b><br><span class="xsmall muted">在 Editor 輸入</span></div></div>
+          <div class="sp"><div class="k"></div><div class="tx"><b>執行與存檔</b><br><span class="xsmall muted">先存檔，再按 Run</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 四步驟細節 -->
+<section class="slide" data-title="建立第一個專案：四個步驟">
+  <div class="s-head"><p class="eyebrow">實作流程</p><h2>建立第一個專案：四個步驟</h2></div>
+  <div class="s-body">
+    <div class="grid g4" style="gap:14px">
+      <div class="card">
+        <div class="row mid mb8"><span class="n">1</span><b>建立專案</b></div>
+        <p class="xsmall mono muted mb8">File → New → Java Project</p>
+        <ul style="padding-left:17px">
+          <li>專案名稱：<code class="inl">HelloWorld_學號</code></li>
+          <li>JRE 選 <b>JavaSE-25</b></li>
+          <li><b>取消勾選</b> module-info</li>
+          <li>按 Finish</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n">2</span><b>建立類別</b></div>
+        <p class="xsmall mono muted mb8">src 右鍵 → New → Class</p>
+        <ul style="padding-left:17px">
+          <li>Name：<code class="inl">HelloWorld</code></li>
+          <li>勾選 <code class="inl">public static void main</code></li>
+          <li>按 Finish</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n">3</span><b>撰寫程式</b></div>
+        <p class="xsmall mono muted mb8">在 Editor 輸入</p>
+        <ul style="padding-left:17px">
+          <li>注意<b>大小寫</b>與<b>分號</b></li>
+          <li>引號要用英文半形 <code class="inl">" "</code></li>
+          <li>請<b>手打</b>，不要複製貼上</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n">4</span><b>執行與存檔</b></div>
+        <p class="xsmall mono muted mb8">先存檔，再按 Run</p>
+        <ul style="padding-left:17px">
+          <li>存檔　<span class="kbd">Ctrl</span>+<span class="kbd">S</span></li>
+          <li>執行　<span class="kbd">Ctrl</span>+<span class="kbd">F11</span></li>
+          <li>macOS 用 <span class="kbd">⌘</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note mt16"><b>步驟 1 請務必取消勾選 module-info</b>　模組化設定會在此階段引入額外的宣告需求，造成與本課程無關的編譯錯誤。對話框出現時取消勾選後再按 Finish。</div>
+  </div>
+</section>
+
+<!-- 13 逐行解剖 -->
+<section class="slide" data-title="Java 程式的基本架構">
+  <div class="s-head tight"><p class="eyebrow">逐行解剖</p><h2>Java 程式的基本架構<small>點選右側項目可對應至程式碼中的位置</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <div class="code" id="anatomyCode">
+<pre>public class HelloWorld {
+
+    public static void main(String[] args) {
+        // TODO Auto-generated method stub
+
+    }
+}</pre>
+      </div>
+      <div class="stack" id="anatomyCards" style="gap:9px">
+        <div class="card" data-lines="0" style="cursor:pointer">
+          <div class="row mid mb4"><span class="n">1</span><b class="mono small">public class HelloWorld</b></div>
+          <p class="small mb0">宣告一個 <b>class（類別）</b>。類別名稱必須與檔名<b>一字不差</b>。</p>
+        </div>
+        <div class="card" data-lines="2" style="cursor:pointer">
+          <div class="row mid mb4"><span class="n">2</span><b class="mono small">public static void main(...)</b></div>
+          <p class="small mb0"><b>程式進入點</b>（entry point），在 Java 中稱為 main method。JVM 載入類別後即由此開始執行。</p>
+        </div>
+        <div class="card" data-lines="4" style="cursor:pointer">
+          <div class="row mid mb4"><span class="n">3</span><b class="mono small">程式內容打在這</b></div>
+          <p class="small mb0">你寫的每一句話都放在這對大括號裡面。</p>
+        </div>
+        <div class="card" data-lines="3" style="cursor:pointer">
+          <div class="row mid mb4"><span class="n alt">4</span><b class="mono small">// TODO ...</b></div>
+          <p class="small mb0"><code class="inl">//</code> 代表這是<b>程式註解</b>，執行時會被忽略，可整行刪掉。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">main 方法中 public、static、void、String[] 等關鍵字的意義將於後續單元逐一說明，此處先視為固定寫法。</div>
+</section>
+
+<!-- 14 print vs println -->
+<section class="slide" data-title="print 與 println 的差異">
+  <div class="s-head tight"><p class="eyebrow">撰寫程式</p><h2>print 與 println 的差異<small>調整左側設定，右側主控台輸出會同步更新</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="card flat" id="printLab" style="padding:12px 14px"></div>
+        <div class="row mt8" style="gap:10px">
+          <div class="card" style="flex:1;padding:10px 13px">
+            <div class="mono small" style="color:var(--teal)"><b>print</b></div>
+            <p class="xsmall mb0">把括號裡的東西印到主控台，<b>游標停在原地</b>。</p>
+          </div>
+          <div class="card" style="flex:1;padding:10px 13px">
+            <div class="mono small" style="color:var(--accent)"><b>println</b></div>
+            <p class="xsmall mb0">印完<b>換行</b>。println 是 print <b>line</b> 的縮寫。</p>
+          </div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="code sm nonum"><pre data-done="1" id="printCode"></pre></div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="printOut"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">將四行全部改為 <code class="inl">print</code>，輸出會連成單一字串。<b>換行並非自動發生，而是由 println 明確產生的。</b></div>
+</section>
+
+<!-- 15 完整程式碼 -->
+<section class="slide" data-title="完整程式碼 HelloWorld.java">
+  <div class="s-head"><p class="eyebrow">第一支程式</p><h2>完整程式碼：HelloWorld.java</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack">
+        <div class="code">
+          <div class="bar"><span class="dot"></span><span class="name">HelloWorld.java</span><span class="right">請手打，不要複製貼上</span></div>
+<pre>public class HelloWorld {
+
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}</pre>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out">Hello, World!</div></div>
+      </div>
+      <div class="card warn">
+        <div class="lbl">輸入注意事項</div>
+        <ul style="padding-left:17px">
+          <li><b>大小寫完全不同</b>　System 的 S 要大寫</li>
+          <li>每個敘述結尾要<b>分號</b> <code class="inl">;</code></li>
+          <li><b>大括號要成對</b>　有 { 就要有 }</li>
+          <li>引號用<b>英文半形</b> <code class="inl">" "</code></li>
+        </ul>
+        <div class="hr"></div>
+        <div class="lbl">執行方式</div>
+        <ul style="padding-left:17px">
+          <li>工具列上的綠色三角形 ▶</li>
+          <li>Windows　<span class="kbd">Ctrl</span>+<span class="kbd">F11</span></li>
+          <li>macOS　<span class="kbd">⌘</span>+<span class="kbd">F11</span></li>
+          <li>右鍵 → Run As → Java Application</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">若主控台未顯示，可由選單 Window → Show View → Console 開啟。編輯器分頁標題上的星號 <b>*</b> 表示檔案尚未存檔。</div>
+</section>
+
+<!-- 16 存檔之後 -->
+<section class="slide" data-title="專案目錄結構">
+  <div class="s-head"><p class="eyebrow">存檔之後</p><h2>專案目錄結構</h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:24px">
+      <div class="card flat">
+        <div class="lbl">專案資料夾實際內容</div>
+        <div class="tree">workspace/<br>
+└── <span class="hi">HelloWorld/</span>　<span class="xsmall" style="color:var(--accent)">← 作業交這整個資料夾</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="f">src/</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── HelloWorld.java<br>
+&nbsp;&nbsp;&nbsp;&nbsp;├── <span class="f">bin/</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;&nbsp;└── HelloWorld.class<br>
+&nbsp;&nbsp;&nbsp;&nbsp;├── .classpath<br>
+&nbsp;&nbsp;&nbsp;&nbsp;└── .project</div>
+      </div>
+      <div class="stack" style="gap:11px">
+        <div class="card"><div class="row mid mb4"><span class="n">1</span><b class="mono">src 資料夾</b></div>
+          <p class="small mb0">放你寫的原始碼 <code class="inl">.java</code> 檔。這是<b>唯一需要備份與繳交</b>的部分。</p></div>
+        <div class="card"><div class="row mid mb4"><span class="n">2</span><b class="mono">bin 資料夾</b></div>
+          <p class="small mb0">存放編譯後的 <code class="inl">.class</code> 位元組碼。由 Eclipse 自動產生，<b>刪掉會重建</b>。</p></div>
+        <div class="card"><div class="row mid mb4"><span class="n">3</span><b class="mono">.project / .classpath</b></div>
+          <p class="small mb0">Eclipse 的專案設定檔，<b>不應手動編輯</b>。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">建議以檔案總管或 Finder 實際瀏覽此目錄，確認 IDE 中的樹狀結構與硬碟上的檔案一致。繳交作業時須提交整個專案資料夾。</div>
+</section>
+
+<!-- 17 常見錯誤 -->
+<section class="slide" data-title="五種常見的編譯錯誤">
+  <div class="s-head tight"><p class="eyebrow">除錯</p><h2>五種常見的編譯錯誤<small>選擇錯誤類型後，可切換錯誤版本與修正版本對照</small></h2></div>
+  <div class="s-body">
+    <div class="errtabs mb12" id="errTabs"></div>
+    <div class="grid g-6-4" style="gap:18px">
+      <div class="stack">
+        <div class="code sm" id="errCode"><div class="bar"><span class="dot"></span><span class="name">HelloWorld.java</span></div><pre data-done="1"></pre></div>
+        <div class="row" style="gap:8px">
+          <button class="btn acc sm" id="errFix">✓ 修正它</button>
+          <button class="btn sm" id="errBreak">✗ 還原錯誤</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="console"><div class="bar" id="errBarTitle">Problems</div><div class="out slot" id="errMsg" style="height:84px"></div></div>
+        <div class="card slot" id="errWhy" style="padding:11px 14px;height:118px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">程式碼出現紅色底線時，將游標停留其上即可顯示該錯誤的完整訊息與建議修正方式。編譯錯誤訊息通常已指出問題所在，應優先閱讀。</div>
+</section>
+
+<!-- 18 作業 -->
+<section class="slide" data-title="課堂作業">
+  <div class="s-head"><p class="eyebrow">作業</p><h2>課堂作業<small>完成後上傳至 Tronclass</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:24px">
+      <div class="stepper">
+        <div class="sp"><div class="k"></div><div class="tx">建立一個新的 <b>Project（專案）</b>，名稱為 <code class="inl">HW1_學號</code></div></div>
+        <div class="sp"><div class="k"></div><div class="tx">建立一個 <b>class（類別）</b>，名稱為 <code class="inl">HW1_學號</code></div></div>
+        <div class="sp"><div class="k"></div><div class="tx">撰寫程式輸出<b>姓名與學號</b></div></div>
+        <div class="sp"><div class="k"></div><div class="tx">將<b>整個專案資料夾</b>上傳至 Tronclass</div></div>
+        <div class="sp"><div class="k"></div><div class="tx"><b>截圖 Console 執行結果</b>一併上傳</div></div>
+      </div>
+      <div class="stack">
+        <div class="code sm">
+          <div class="bar"><span class="dot"></span><span class="name">輸出範例</span></div>
+<pre>15156199 王小明</pre>
+        </div>
+        <div class="card tint">
+          <div class="lbl">繳交前檢查</div>
+          <ul style="padding-left:17px">
+            <li>類別名稱 = 檔名？</li>
+            <li>每一行結尾都有分號？</li>
+            <li>引號是英文半形？</li>
+            <li>存檔了嗎（星號消失）？</li>
+            <li>Console 真的有印出東西？</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">後續將逐層拆解本單元的程式骨架，說明 package、class、method 的包覆關係，以及 public、class、main 各自的意義。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+
+  /* ---------- 4 安裝順序小遊戲 ---------- */
+  (function(){
+    var host=$('#orderGame'); if(!host) return;
+    var pool=host.querySelector('[data-pool]'), msg=host.querySelector('[data-msg]');
+    var slots=$$('[data-slot]',host);
+    var items=[{id:'ecl',t:'Eclipse IDE'},{id:'jdk',t:'JDK 25'}];
+    var placed=[null,null];
+    function draw(){
+      pool.innerHTML='';
+      items.forEach(function(it){
+        if(placed.indexOf(it.id)>=0) return;
+        var b=document.createElement('button');
+        b.className='btn'; b.textContent=it.t; b.dataset.id=it.id;
+        pool.appendChild(b);
+      });
+      slots.forEach(function(s,i){
+        var id=placed[i];
+        s.textContent = id ? items.filter(function(x){return x.id===id})[0].t : '？';
+        s.parentElement.classList.toggle('empty', !id);
+      });
+      if(placed[0]&&placed[1]){
+        var ok = placed[0]==='jdk';
+        msg.innerHTML = ok
+          ? '<b style="color:var(--good)">✓ 正確。</b>JDK 是編譯器，Eclipse 啟動時會去找它。'
+          : '<b style="color:var(--bad)">✗ 顛倒了。</b>Eclipse 找不到編譯器，開起來會一直跳警告。';
+      } else msg.textContent='';
+    }
+    pool.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      var i = placed[0]===null?0:(placed[1]===null?1:-1);
+      if(i<0) return; placed[i]=b.dataset.id; draw();
+    });
+    slots.forEach(function(s,i){ s.style.cursor='pointer';
+      s.addEventListener('click',function(){ placed[i]=null; draw(); }); });
+    draw();
+  })();
+
+  /* ---------- 5 系統類型 ---------- */
+  (function(){
+    var pick=$('#osPick'); if(!pick) return;
+    var data={
+      win:{steps:['打開<b>設定</b>（Windows 鍵 + I）','進入 <b>系統 → 系統資訊（關於）</b>','找到「<b>系統類型</b>」這一欄','記下它寫的是 x64 還是 ARM'],
+           rows:[['顯示「x64 型處理器」','x64 / x86_64'],['顯示「ARM 型處理器」','ARM64 / AArch64']]},
+      mac:{steps:['點左上角<b>蘋果選單</b> ','選「<b>關於這台 Mac</b>」','看「晶片」或「處理器」那一行','記下它寫的是 Apple 還是 Intel'],
+           rows:[['晶片：Apple M1／M2／M3／M4…','ARM64 / AArch64'],['處理器：Intel …','x64 / x86_64']]}
+    };
+    function draw(os){
+      var d=data[os];
+      $('#osSteps').innerHTML='<div class="lbl">查詢方式</div><div class="stepper">'+
+        d.steps.map(function(s){return '<div class="sp"><div class="k"></div><div class="tx">'+s+'</div></div>';}).join('')+'</div>';
+      $('#osTable').innerHTML='<thead><tr><th>你看到的字</th><th>下載時要選</th></tr></thead><tbody>'+
+        d.rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="m"><b>'+r[1]+'</b></td></tr>';}).join('')+'</tbody>';
+      $$('button',pick).forEach(function(b){ b.classList.toggle('on', b.dataset.os===os); });
+    }
+    pick.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) draw(b.dataset.os); });
+    draw('win');
+  })();
+
+  /* ---------- 8 路徑檢查器 ---------- */
+  (function(){
+    var inp=$('#wsPath'); if(!inp) return;
+    var box=$('#wsResult');
+    function check(){
+      var v=inp.value;
+      var tests=[
+        {ok:!/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/.test(v), t:'沒有中文字元', bad:'路徑含中文 — 編譯器處理非 ASCII 路徑時可能出錯'},
+        {ok:!/\s/.test(v), t:'沒有空白', bad:'路徑含空白 — 某些指令列工具會把路徑切成兩半'},
+        {ok:v.trim().length>0, t:'不是空的', bad:'還沒輸入路徑'},
+        {ok:/^([A-Za-z]:\\|\/|~\/)/.test(v.trim()), t:'是絕對路徑', bad:'建議用完整路徑，例如 D:\\eclipse-workspace 或 /Users/you/workspace'}
+      ];
+      box.innerHTML=tests.map(function(t){
+        return '<div class="cmp '+(t.ok?'good':'bad')+'" style="padding:7px 12px"><p class="mb0" style="font-size:13.5px">'+
+               (t.ok? t.t : t.bad)+'</p></div>';
+      }).join('');
+    }
+    inp.addEventListener('input',check); check();
+  })();
+
+  /* ---------- 9 Eclipse 介面 ---------- */
+  (function(){
+    var mock=$('#ideMock'); if(!mock) return;
+    var info={
+      A:{n:'A',pos:'左側',t:'Package Explorer',d:'以樹狀結構列出工作區中的所有專案與檔案，專案與檔案的新增、開啟、刪除皆由此操作。'},
+      B:{n:'B',pos:'中央',t:'Editor（編輯區）',d:'編輯原始碼的區域。分頁標題上的<b>星號 *</b> 表示該檔案尚未存檔。'},
+      C:{n:'C',pos:'下方',t:'Console（主控台）',d:'顯示程式的標準輸出，<b>執行時期的錯誤訊息亦在此呈現</b>。'}
+    };
+    function draw(active){
+      $('#ideInfo').innerHTML=['A','B','C'].map(function(k){
+        var i=info[k], on=k===active;
+        return '<div class="card'+(on?' warn':'')+'" data-k="'+k+'" style="cursor:pointer;transition:background .15s">'+
+          '<div class="row mid mb4"><span class="n'+(on?' alt':'')+'">'+i.n+'</span>'+
+          '<b>'+i.t+'</b><span class="pill ghost" style="margin-left:auto">'+i.pos+'</span></div>'+
+          '<p class="small mb0">'+i.d+'</p></div>';
+      }).join('');
+      $$('.zone',mock).forEach(function(z){ z.classList.toggle('on', z.dataset.z===active); });
+    }
+    mock.addEventListener('mouseover',function(e){ var z=e.target.closest('.zone'); if(z) draw(z.dataset.z); });
+    mock.addEventListener('mouseleave',function(){ draw(null); });
+    $('#ideInfo').addEventListener('mouseover',function(e){ var c=e.target.closest('[data-k]'); if(c) draw(c.dataset.k); });
+    draw(null);
+  })();
+
+  /* ---------- 13 逐行解剖 ---------- */
+  (function(){
+    var wrap=$('#anatomyCards'); if(!wrap) return;
+    var lines=$$('.ln', $('#anatomyCode'));
+    function set(n){
+      lines.forEach(function(l,i){ l.classList.remove('cur'); });
+      $$('[data-lines]',wrap).forEach(function(c){ c.classList.remove('warn'); });
+      if(n==null) return;
+      var card=wrap.querySelector('[data-lines="'+n+'"]');
+      card.classList.add('warn');
+      if(n===0){ [0,6].forEach(function(i){ lines[i].classList.add('cur'); }); }
+      else if(n===2){ [2,5].forEach(function(i){ lines[i].classList.add('cur'); }); }
+      else if(n===4){ [4].forEach(function(i){ lines[i].classList.add('cur'); }); }
+      else lines[n].classList.add('cur');
+    }
+    wrap.addEventListener('click',function(e){ var c=e.target.closest('[data-lines]'); if(c) set(+c.dataset.lines); });
+    wrap.addEventListener('mouseover',function(e){ var c=e.target.closest('[data-lines]'); if(c) set(+c.dataset.lines); });
+    set(0);
+  })();
+
+  /* ---------- 14 print / println 模擬器 ---------- */
+  (function(){
+    var lab=$('#printLab'); if(!lab) return;
+    var rows=[{m:'println',t:'Hello'},{m:'println',t:'World'},{m:'print',t:'Java'},{m:'print',t:'!'}];
+    function draw(){
+      lab.innerHTML='<div class="lbl">四行程式，自己改</div>'+rows.map(function(r,i){
+        return '<div class="lineio" data-i="'+i+'">'+
+          '<span class="pre">System.out.</span>'+
+          '<span class="sw"><button data-m="print" class="'+(r.m==='print'?'on':'')+'">print</button>'+
+          '<button data-m="println" class="'+(r.m==='println'?'on':'')+'">println</button></span>'+
+          '<span class="pre">("</span><input type="text" value="'+esc(r.t)+'"><span class="pre">");</span></div>';
+      }).join('');
+      var src=rows.map(function(r){ return 'System.out.'+r.m+'("'+r.t+'");'; }).join('\n');
+      $('#printCode').innerHTML=Deck.hl(src);
+      var o=''; rows.forEach(function(r){ o+=r.t+(r.m==='println'?'\n':''); });
+      $('#printOut').innerHTML=esc(o)+'<span class="cursor"></span>';
+    }
+    lab.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      rows[+b.closest('[data-i]').dataset.i].m=b.dataset.m; draw();
+    });
+    lab.addEventListener('input',function(e){
+      if(e.target.tagName!=='INPUT') return;
+      rows[+e.target.closest('[data-i]').dataset.i].t=e.target.value;
+      var src=rows.map(function(r){ return 'System.out.'+r.m+'("'+r.t+'");'; }).join('\n');
+      $('#printCode').innerHTML=Deck.hl(src);
+      var o=''; rows.forEach(function(r){ o+=r.t+(r.m==='println'?'\n':''); });
+      $('#printOut').innerHTML=esc(o)+'<span class="cursor"></span>';
+    });
+    draw();
+  })();
+
+  /* ---------- 17 常見錯誤 ---------- */
+  (function(){
+    var tabs=$('#errTabs'); if(!tabs) return;
+    var cases=[
+      { name:'類別名稱與檔名不符',
+        bad:'public class helloworld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
+        good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
+        err:'The public type helloworld must be defined\nin its own file',
+        why:'檔案存成 <code class="inl">HelloWorld.java</code>，類別卻叫 <code class="inl">helloworld</code>。Java 要求<b>一字不差</b>，連大小寫都算。' },
+      { name:'忘記分號',
+        bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi")\n    }\n}',
+        good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
+        err:'Syntax error, insert ";" to complete\nBlockStatements',
+        why:'Java 不是用換行判斷一句話結束，是用<b>分號</b>。訊息裡的 insert ";" 就是在告訴你補什麼。' },
+      { name:'使用全形符號',
+        bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println（"Hi"）；\n    }\n}',
+        good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
+        err:'Syntax error on token "（", invalid\nAssignmentOperator',
+        why:'中文輸入法打出來的 <b>（　）　；</b> 跟半形的 <b>( ) ;</b> 是完全不同的字元。用 <span class="kbd">Shift</span>+<span class="kbd">Space</span> 切回半形。' },
+      { name:'大小寫寫錯',
+        bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        system.out.Println("Hi");\n    }\n}',
+        good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
+        err:'system cannot be resolved\nThe method Println(String) is undefined',
+        why:'<b>System 的 S 大寫</b>，<b>println 全小寫</b>。Java 嚴格分大小寫，<code class="inl">Println</code> 對它來說是另一個不存在的東西。' },
+      { name:'大括號沒成對',
+        bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n}',
+        good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
+        err:'Syntax error, insert "}" to complete\nClassBody',
+        why:'少了一個 <code class="inl">}</code>。按 <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span> 自動排版，括號對不上時縮排會明顯跑掉。' }
+    ];
+    var ci=0, fixed=false;
+    function draw(){
+      var c=cases[ci];
+      tabs.innerHTML=cases.map(function(x,i){
+        return '<button class="'+(i===ci?'on':'')+'" data-i="'+i+'">'+esc(x.name)+'</button>';
+      }).join('');
+      $('#errCode').querySelector('pre').innerHTML=Deck.hl(fixed?c.good:c.bad);
+      $('#errBarTitle').textContent = fixed ? 'Console' : 'Problems';
+      $('#errMsg').innerHTML = fixed
+        ? '<span style="color:#8fb98f">Hi</span>'
+        : '<span style="color:#e06c5f">'+esc(c.err)+'</span>';
+      $('#errWhy').innerHTML='<div class="lbl">原因</div><p class="small mb0">'+c.why+'</p>';
+      $('#errFix').disabled=fixed; $('#errBreak').disabled=!fixed;
+    }
+    tabs.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b){ ci=+b.dataset.i; fixed=false; draw(); } });
+    $('#errFix').addEventListener('click',function(){ fixed=true; draw(); });
+    $('#errBreak').addEventListener('click',function(){ fixed=false; draw(); });
+    draw();
+  })();
+})();
+</script>
+</body>
+</html>

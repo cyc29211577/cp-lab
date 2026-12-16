@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 12 ｜ 一維陣列</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.arr{ display:flex; gap:5px; position:relative; padding-top:24px; }
+.ac{ width:62px; text-align:center; position:relative; }
+.ac .v{ border:1.5px solid var(--rule); border-radius:3px; background:#fff; padding:13px 0;
+  font-family:var(--mono); font-size:19px; font-weight:700; color:var(--ink); transition:all .22s; }
+.ac .i{ font-family:var(--mono); font-size:11.5px; color:var(--ink-3); margin-top:4px; }
+.ac.on .v{ border-color:var(--accent); background:var(--accent); color:#fff; transform:translateY(-3px); }
+.ac.on .i{ color:var(--accent); font-weight:700; }
+.ac.done .v{ border-color:#cfe0d2; background:var(--good-bg); color:var(--good); }
+.ac.best .v{ border-color:var(--teal); background:var(--teal-bg); color:var(--teal); }
+.ac.ghost .v{ border-style:dashed; color:var(--rule); background:#fafaf7; }
+.ptr{ position:absolute; top:0; font-family:var(--mono); font-size:12px; color:var(--accent);
+  font-weight:700; transition:left .22s ease; white-space:nowrap; }
+.ptr::after{ content:"▼"; display:block; text-align:center; font-size:10px; line-height:1; }
+
+.vsbox{ border:1px solid var(--rule); border-radius:3px; background:#fff; padding:9px 12px; }
+.vsbox .k{ font-family:var(--mono); font-size:11.5px; color:var(--ink-3); }
+.vsbox .v{ font-family:var(--mono); font-size:21px; font-weight:700; color:var(--ink); }
+.vsbox.hot .v{ color:var(--accent); }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>Week 12</h1>
+  <p class="sub">一維陣列　｜　一個名字，管一整排資料</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="code sm" style="width:250px">
+      <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>int[] scores = {90, 75, 60, 82, 48};
+
+for (int i = 0; i < scores.length; i++) {
+    sum += scores[i];
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="本週內容">
+  <div class="s-head"><p class="eyebrow">課程導覽</p><h2>本週內容<small>變數儲存單一數值，陣列則以單一識別字管理一組同型態的資料</small></h2></div>
+  <div class="s-body">
+    <div class="grid g4">
+      <div class="topic"><div class="idx">01</div><h3>陣列是什麼</h3><div class="en">ARRAY</div><p>一個名字，管理一整排同型態的資料。每一格有自己的編號。</p></div>
+      <div class="topic"><div class="idx">02</div><h3>怎麼用</h3><div class="en">宣告・建立・存取</div><p><code class="inl">new int[5]</code>、<code class="inl">{90, 75}</code>、<code class="inl">scores[0]</code>、<code class="inl">scores.length</code></p></div>
+      <div class="topic"><div class="idx">03</div><h3>為什麼要用</h3><div class="en">WHY ARRAY</div><p>50 個學生的成績，不必宣告 50 個變數。</p></div>
+      <div class="topic"><div class="idx">04</div><h3>陣列 + for</h3><div class="en">LOOP OVER ARRAY</div><p>讀入、加總、平均、找最大值、計數、反向印…都是<b>同一個套路</b>。</p></div>
+    </div>
+    <div class="note mt16">本單元的重點在<b>陣列與 for 迴圈的搭配</b>：陣列在實務上幾乎總是以迴圈走訪，前面三節為其鋪陳。</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide chapter" data-title="01 陣列是什麼">
+  <p class="num">01</p><h2>陣列是什麼</h2><p>Array：一排有編號的格子。</p>
+</section>
+
+<!-- 4 視覺化 -->
+<section class="slide" data-title="陣列：連續且具索引的儲存空間">
+  <div class="s-head tight"><p class="eyebrow">陣列是什麼</p><h2>陣列：連續且具索引的儲存空間<small>點選任一元素可檢視其存取方式</small></h2></div>
+  <div class="s-body">
+    <div class="code sm nonum mb12"><pre>int[] scores = {90, 75, 60, 82, 48};</pre></div>
+    <div class="arr mb16" id="introArr"></div>
+    <div class="grid g-5-7" style="gap:22px">
+      <div class="card slot" id="introWhy" style="height:108px"></div>
+      <div class="grid g2" style="gap:16px">
+        <div class="card">
+          <div class="lbl">變數 ＝ 一個盒子</div>
+          <div class="code xs nonum mb8"><pre>int score = 90;</pre></div>
+          <p class="small mb0">一個識別字對應<b>單一</b>儲存空間。</p>
+        </div>
+        <div class="card warn">
+          <div class="lbl">陣列 ＝ 一排置物櫃</div>
+          <div class="code xs nonum mb8"><pre>int[] scores;</pre></div>
+          <p class="small mb0">一個識別字對應<b>一組</b>儲存空間，以索引區分個別元素。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">陣列中的元素須為<b>同一型態</b>：int 陣列僅能存放 int，浮點數須使用 <code class="inl">double[]</code>。索引自 0 起算。</div>
+</section>
+
+<!-- 5 三名詞 -->
+<section class="slide" data-title="三個名詞：元素、索引、長度">
+  <div class="s-head"><p class="eyebrow">陣列是什麼</p><h2>三個基本名詞：元素、索引、長度</h2></div>
+  <div class="s-body">
+    <div class="grid g3" style="gap:16px">
+      <div class="card">
+        <div class="row mid mb8"><span class="n">1</span><b>元素 element</b></div>
+        <p class="small">陣列中個別儲存的<b>資料</b>。</p>
+        <p class="small mono mb0">90、75、60、82、48 都是元素。</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n">2</span><b>索引 index</b></div>
+        <p class="small">用於定位個別元素的<b>序號</b>。</p>
+        <p class="small mb0">從 <b>0</b> 開始數，寫在中括號裡：<code class="inl">scores[0]</code>。</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">3</span><b>長度 length</b></div>
+        <p class="small">陣列中元素的<b>總數</b>。</p>
+        <p class="small mb0">這排有 5 格，<code class="inl">scores.length</code> 是 <b>5</b>。</p>
+      </div>
+    </div>
+    <div class="card flat mt16">
+      <div class="lbl">索引範圍</div>
+      <div class="row mid" style="gap:16px">
+        <div class="box"><div class="cap">第一格</div><div class="val mono" style="font-size:17px">[0]</div></div>
+        <span class="muted">～</span>
+        <div class="box"><div class="cap">最後一格</div><div class="val mono active" style="font-size:17px">[length − 1]</div></div>
+        <div class="grow"><p class="small mb0"><b>5 格的陣列，最後一格是 [4]，沒有 [5]。</b><br>這是陣列最常見錯誤的來源 —— 去拿 <code class="inl">[5]</code> 會丟 <code class="inl">ArrayIndexOutOfBoundsException</code>。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">與字串的索引規則一致：索引自 0 起算，最後一個元素的索引為長度減 1。</div>
+</section>
+
+<!-- 6 -->
+<section class="slide chapter" data-title="02 使用陣列">
+  <p class="num">02</p><h2>使用陣列</h2><p>宣告、建立、初始化、存取、長度。</p>
+</section>
+
+<!-- 7 宣告建立 -->
+<section class="slide" data-title="int[] scores = new int[5];">
+  <div class="s-head"><p class="eyebrow">宣告與建立</p><h2 class="mono" style="font-size:33px">int[] scores = new int[5];</h2></div>
+  <div class="s-body">
+    <table class="t mb16">
+      <thead><tr><th class="m">int[]</th><th class="m">scores</th><th class="m">new</th><th class="m">int[5]</th></tr></thead>
+      <tbody><tr>
+        <td><b>型態</b><br><span class="xsmall muted">「int 的陣列」。中括號表示這是一整排，不是單一個 int。</span></td>
+        <td><b>陣列名稱</b><br><span class="xsmall muted">命名規則跟變數一樣，習慣用複數：scores、names。</span></td>
+        <td><b>建立</b><br><span class="xsmall muted">跟電腦要一塊新的空間來放這排格子。</span></td>
+        <td><b>長度</b><br><span class="xsmall muted">要 5 格。<b>建立後長度不能再改。</b></span></td>
+      </tr></tbody>
+    </table>
+    <div class="grid g2" style="gap:20px">
+      <div class="card">
+        <div class="lbl">也可以拆成兩行</div>
+        <div class="code sm nonum"><pre>int[] scores;
+scores = new int[5];</pre></div>
+      </div>
+      <div class="card warn">
+        <div class="lbl">長度可以是變數</div>
+        <div class="code sm nonum"><pre>int n = sc.nextInt();
+double[] heights = new double[n];</pre></div>
+        <p class="small mt8 mb0">例如使用者輸入的人數。<b>但一旦 new 出來就固定了。</b></p>
+      </div>
+    </div>
+    <div class="note mt16"><code class="inl">int[] scores</code> 亦可寫為 <code class="inl">int scores[]</code>，但 Java 的慣例是將中括號置於型態之後，本課程統一採用此寫法。</div>
+  </div>
+</section>
+
+<!-- 8 預設值 -->
+<section class="slide" data-title="陣列元素的預設值">
+  <div class="s-head"><p class="eyebrow">宣告與建立</p><h2>陣列建立後各元素具有預設值</h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:22px">
+      <div>
+        <div class="code sm nonum mb12"><pre>int[] a = new int[3];
+System.out.println(a[1]);      // 0
+
+String[] names = new String[2];
+System.out.println(names[0]);  // null</pre></div>
+        <div class="arr" id="defArr" style="padding-top:8px"></div>
+      </div>
+      <div>
+        <table class="t compact">
+          <thead><tr><th>陣列型態</th><th>每格預設值</th><th>說明</th></tr></thead>
+          <tbody>
+            <tr><td class="m">int[]</td><td class="m">0</td><td>整數 0</td></tr>
+            <tr><td class="m">double[]</td><td class="m">0.0</td><td>小數 0</td></tr>
+            <tr><td class="m">boolean[]</td><td class="m">false</td><td>不成立</td></tr>
+            <tr><td class="m">char[]</td><td class="m">'\u0000'</td><td>空字元，印出來看不到</td></tr>
+            <tr class="hl"><td class="m">String[]</td><td class="m"><b>null</b></td><td>還沒有放字串</td></tr>
+          </tbody>
+        </table>
+        <div class="note mt12">區域變數未初始化即使用會造成<b>編譯錯誤</b>；陣列元素則在配置時自動填入預設值，因此可直接讀取。</div>
+      </div>
+    </div>
+    <div class="cmp bad mt12">
+      <h4>String 陣列要小心</h4>
+      <p>預設是 <code class="inl">null</code>，直接呼叫 <code class="inl">names[0].length()</code> 會丟 <code class="inl">NullPointerException</code>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 初始化 -->
+<section class="slide" data-title="初始化串列">
+  <div class="s-head"><p class="eyebrow">初始化</p><h2>內容已知時可使用初始化串列</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:20px">
+      <div class="card">
+        <div class="lbl">寫法 1　先建立，再一格一格放</div>
+        <div class="code sm nonum"><pre>int[] scores = new int[5];
+scores[0] = 90;
+scores[1] = 75;
+scores[2] = 60;
+scores[3] = 82;
+scores[4] = 48;</pre></div>
+        <p class="small mt8 mb0">適合：<b>內容要等執行時才知道</b>（例如用 Scanner 讀）。</p>
+      </div>
+      <div class="card warn">
+        <div class="lbl">寫法 2　宣告時就給初始值</div>
+        <div class="code sm nonum"><pre>int[] scores = {90, 75, 60, 82, 48};
+
+String[] days = {"Mon", "Tue", "Wed"};
+char[] grade = {'A', 'B', 'C'};</pre></div>
+        <p class="small mt8 mb0">長度由<b>大括號裡有幾個值</b>決定，<b>不用寫 [5]</b>。<br>最常用在題目已經給定資料的時候。</p>
+      </div>
+    </div>
+    <div class="note mt16">初始化串列僅能用於宣告的敘述中。若要在之後重新指定整個陣列，須寫為 <code class="inl">scores = new int[]{1, 2, 3};</code>。</div>
+  </div>
+  <div class="s-foot">兩種寫法結果相同。題目已給定資料時使用寫法 2；資料須由輸入取得時，使用寫法 1 搭配 for 迴圈。</div>
+</section>
+
+<!-- 10 存取 -->
+<section class="slide" data-title="陣列元素的存取">
+  <div class="s-head tight"><p class="eyebrow">存取元素</p><h2>陣列元素可如一般變數使用<small>修改中括號內的運算式可檢視結果</small></h2></div>
+  <div class="s-body">
+    <div class="arr mb12" id="accArr"></div>
+    <div class="row mid mb12" style="gap:10px">
+      <span class="mono" style="font-size:21px">scores[</span>
+      <input type="text" id="accExpr" maxlength="24" value="i + 1" style="width:130px;font-size:17px;text-align:center" spellcheck="false">
+      <span class="mono" style="font-size:21px">]</span>
+      <span class="small muted" style="margin-left:10px">其中</span>
+      <label class="fld">int i = <input type="number" id="accI" value="3" style="width:62px;font-size:16px"></label>
+      <div class="row wrap" style="gap:6px;margin-left:12px" id="accPre"></div>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div class="card slot" id="accOut" style="height:98px"></div>
+      <div class="grid g2" style="gap:16px;align-content:start">
+        <div class="card"><div class="lbl">索引可以是變數</div>
+          <div class="code xs nonum mb8"><pre>int i = 3;
+scores[i]   → 82</pre></div>
+          <p class="xsmall mb0"><b>這就是陣列能跟 for 迴圈合作的關鍵。</b></p></div>
+        <div class="card"><div class="lbl">索引可以是運算式</div>
+          <div class="code xs nonum mb8"><pre>scores[i + 1]
+scores[i - 1]</pre></div>
+          <p class="xsmall mb0">先算出中括號裡的數字，再去拿那一格。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">scores[2]</code> 在語法上等同一個 int 變數：可讀取、可指定，亦可套用 += 與 ++ 等複合運算子。</div>
+</section>
+
+<!-- 11 length -->
+<section class="slide" data-title="length：取得元素個數">
+  <div class="s-head"><p class="eyebrow">陣列長度</p><h2>length：取得陣列的元素個數</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="code sm">
+        <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>int[] scores = {90, 75, 60, 82, 48};
+
+System.out.println(scores.length);   // 5
+
+int first = scores[0];
+int last  = scores[scores.length - 1];   // 48</pre>
+      </div>
+      <div class="stack">
+        <div class="grid g2" style="gap:14px">
+          <div class="card"><div class="lbl">陣列：<b style="color:var(--bad)">沒有</b>括號</div>
+            <div class="mono mt4" style="font-size:17px">scores.length</div>
+            <p class="xsmall mt8 mb0">length 是陣列身上的一個值（<b>屬性</b>）。</p></div>
+          <div class="card"><div class="lbl">String：<b style="color:var(--good)">要加</b>括號</div>
+            <div class="mono mt4" style="font-size:17px">"Hello".length()</div>
+            <p class="xsmall mt8 mb0">String 的 length() 為<b>方法</b>。兩者形式相近，須予區分。</p></div>
+        </div>
+        <div class="card warn">
+          <div class="lbl">避免寫入固定長度</div>
+          <p class="small mb0">以 <code class="inl">scores.length</code> 取代常數 5，資料筆數改變時程式碼無須修改。</p>
+        </div>
+        <div class="note teal"><b>最後一格的索引永遠是 <code class="inl">length - 1</code></b>。這個寫法不管陣列多長都適用。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide chapter" data-title="03 為什麼要用陣列">
+  <p class="num">03</p><h2>為什麼要用陣列</h2><p>資料一多，變數就不夠用了。</p>
+</section>
+
+<!-- 13 50 人 -->
+<section class="slide" data-title="資料量增加時的寫法差異">
+  <div class="s-head tight"><p class="eyebrow">為什麼要用陣列</p><h2>資料量增加時兩種寫法的差異<small>調整人數可觀察程式長度的變化</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:16px">
+      <label class="fld">人數 N = <input type="range" id="nsN" min="3" max="50" value="5" style="width:240px"><b class="mono" id="nsNv" style="font-size:19px;color:var(--accent);width:34px">5</b></label>
+      <span class="small muted" id="nsCnt"></span>
+    </div>
+    <div class="grid g2" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill r">✗ 沒有陣列</span></div>
+        <div class="code xs" id="nsBad" style="max-height:230px;overflow:auto"><pre data-done="1"></pre></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill g">✓ 有陣列</span></div>
+        <div class="code sm" id="nsGood"><pre data-done="1"></pre></div>
+        <div class="note teal mt12">人數改成 51，只要把一個數字改掉 —— 而且如果寫成 <code class="inl">s.length</code>，<b>連這個數字都不用改</b>。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">關鍵差異在於：<code class="inl">s1</code>、<code class="inl">s2</code> 中的數字屬於識別字的一部分，無法於執行時計算產生；而 <code class="inl">s[i]</code> 的索引是一個可運算的數值，因此能交由迴圈控制。</div>
+</section>
+
+<!-- 14 四個好處 -->
+<section class="slide" data-title="使用陣列的四項理由">
+  <div class="s-head"><p class="eyebrow">為什麼要用陣列</p><h2>使用陣列的四項理由</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:16px">
+      <div class="card"><div class="row mid mb8"><span class="n">1</span><b>一個名字，管一整批資料</b></div>
+        <p class="small mb0">無論資料筆數多寡，皆只需一個識別字 <code class="inl">scores</code>，不必為每筆資料另行命名。</p></div>
+      <div class="card warn"><div class="row mid mb8"><span class="n alt">2</span><b>與迴圈高度契合</b></div>
+        <p class="small mb0">索引為數值，可令 i 自 0 遞增至 length − 1 走訪所有元素，處理邏輯<b>僅需撰寫一次</b>。</p></div>
+      <div class="card"><div class="row mid mb8"><span class="n">3</span><b>想要哪格直接拿</b></div>
+        <p class="small mb0"><code class="inl">scores[37]</code> 可直接定址取得該元素，不需自頭循序搜尋，此性質稱為<b>隨機存取（random access）</b>。</p></div>
+      <div class="card"><div class="row mid mb8"><span class="n">4</span><b>資料量變了，程式不用改</b></div>
+        <p class="small mb0">迴圈條件寫為 <code class="inl">i &lt; scores.length</code> 時，資料筆數改變不需修改程式碼。</p></div>
+    </div>
+    <div class="note mt16">歸納：陣列以單一識別字管理一組資料，並以數值索引存取個別元素。<b>索引可運算</b>，因此走訪得以交由迴圈完成。</div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide chapter" data-title="04 陣列 + for 迴圈">
+  <p class="num">04</p><h2>陣列 + for 迴圈</h2><p>一個套路，解決大部分的陣列題目。</p>
+</section>
+
+<!-- 16 標準寫法 -->
+<section class="slide" data-title="走訪陣列的標準寫法">
+  <div class="s-head"><p class="eyebrow">陣列 + for</p><h2>走訪陣列的標準寫法</h2></div>
+  <div class="s-body">
+    <div class="code mb16">
+      <div class="bar"><span class="dot"></span><span class="name">這個形狀是整週最重要的東西</span></div>
+<pre>for (int i = 0; i < scores.length; i++) {
+    // 在這裡處理 scores[i]
+}</pre>
+    </div>
+    <div class="grid g4" style="gap:14px">
+      <div class="card"><div class="mono mb4" style="font-size:16px;color:var(--teal)"><b>int i = 0</b></div>
+        <p class="small mb0"><b>自索引 0 起算</b><br>i 即為索引，第一個元素的索引為 0。</p></div>
+      <div class="card"><div class="mono mb4" style="font-size:16px;color:var(--teal)"><b>i &lt; scores.length</b></div>
+        <p class="small mb0"><b>索引仍在範圍內則繼續</b><br>須用 <code class="inl">&lt;</code> 而非 <code class="inl">&lt;=</code>：length 為 5 時，i 的最大合法值為 4。</p></div>
+      <div class="card"><div class="mono mb4" style="font-size:16px;color:var(--teal)"><b>i++</b></div>
+        <p class="small mb0"><b>移至下一個元素</b><br>每次迭代結束後 i 遞增 1。</p></div>
+      <div class="card warn"><div class="mono mb4" style="font-size:16px;color:var(--accent)"><b>scores[i]</b></div>
+        <p class="small mb0"><b>當前的元素</b><br>每次迭代中其指涉的元素隨 i 而改變。</p></div>
+    </div>
+    <div class="note mt16">與走訪字串的寫法 <code class="inl">for (int i = 0; i &lt; s.length(); i++)</code> 形式相同，差異僅在於陣列的 length 為屬性而非方法，<b>不加括號</b>。</div>
+  </div>
+</section>
+
+<!-- 17 走訪 -->
+<section class="slide dense" data-title="逐一走訪的過程">
+  <div class="s-head tight"><p class="eyebrow">陣列 + for</p><h2>逐一走訪的過程<small>按「播放」可檢視索引的移動</small></h2></div>
+  <div class="s-body">
+    <div class="code sm nonum mb12"><pre>int[] scores = {90, 75, 60, 82, 48};
+
+for (int i = 0; i < scores.length; i++) {
+    System.out.println(scores[i]);
+}</pre></div>
+    <div class="arr mb16" id="wkArr"></div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="row mid mb12" style="gap:10px">
+          <button class="btn sm" id="wkReset">↺ 重設</button>
+          <button class="btn pri sm" id="wkNext">下一步 ▶</button>
+          <button class="btn sm" id="wkPlay">▶ 播放</button>
+        </div>
+        <table class="t compact" id="wkTable"></table>
+      </div>
+      <div class="stack">
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="wkOut" style="min-height:112px"></div></div>
+        <div class="card slot" id="wkWhy" style="padding:11px 14px;height:62px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">當 i 遞增至 5 時，<code class="inl">5 &lt; 5</code> 為 false，迴圈隨即結束，因此不會存取不存在的 scores[5]。這正是條件須使用 <code class="inl">&lt;</code> 而非 <code class="inl">&lt;=</code> 的原因。</div>
+</section>
+
+<!-- 18 加總平均 -->
+<section class="slide" data-title="應用：加總與平均">
+  <div class="s-head tight"><p class="eyebrow">常見用法 1</p><h2>加總與平均<small>按「播放」可檢視累加器的變化</small></h2></div>
+  <div class="s-body">
+    <div class="arr mb12" id="sumArr"></div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="code sm nonum mb12"><pre>int sum = 0;              // 迴圈外面先歸零
+
+for (int i = 0; i < scores.length; i++) {
+    sum += scores[i];
+}
+double avg = (double) sum / scores.length;</pre></div>
+        <div class="row mid" style="gap:10px">
+          <button class="btn sm" id="smReset">↺ 重設</button>
+          <button class="btn pri sm" id="smNext">下一步 ▶</button>
+          <button class="btn sm" id="smPlay">▶ 播放</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="row" style="gap:12px">
+          <div class="vsbox grow"><div class="k">i</div><div class="v" id="smI">—</div></div>
+          <div class="vsbox grow"><div class="k">scores[i]</div><div class="v" id="smC">—</div></div>
+          <div class="vsbox grow hot"><div class="k">sum</div><div class="v" id="smS">0</div></div>
+        </div>
+        <div class="card slot" id="smWhy" style="padding:11px 14px;height:70px"></div>
+        <div class="cmp bad"><h4>sum = 0 放進迴圈裡</h4>
+          <p>每跑一圈就被歸零，最後只剩最後一格的值。<b>累加器一定要宣告在迴圈外面。</b></p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">整數相除會截斷小數部分，因此平均值須寫為 <code class="inl">(double) sum / scores.length</code>（參見型態轉換規則）。</div>
+</section>
+
+<!-- 19 最大值 -->
+<section class="slide dense" data-title="應用：求最大值與最小值">
+  <div class="s-head tight"><p class="eyebrow">常見用法 2</p><h2>求最大值：以第一個元素為初值逐一比較<small>按「播放」可檢視比較與替換的過程</small></h2></div>
+  <div class="s-body">
+    <div class="arr mb12" id="mxArr"></div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="code sm nonum mb12"><pre>int max = scores[0];      // 先拿第一格當最大
+
+for (int i = 1; i < scores.length; i++) {
+    if (scores[i] > max) {
+        max = scores[i];
+    }
+}</pre></div>
+        <div class="row mid" style="gap:10px">
+          <button class="btn sm" id="mxReset">↺ 重設</button>
+          <button class="btn pri sm" id="mxNext">下一步 ▶</button>
+          <button class="btn sm" id="mxPlay">▶ 播放</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="row" style="gap:12px">
+          <div class="vsbox grow"><div class="k">i</div><div class="v" id="mxI">—</div></div>
+          <div class="vsbox grow"><div class="k">scores[i]</div><div class="v" id="mxC">—</div></div>
+          <div class="vsbox grow hot"><div class="k">max</div><div class="v" id="mxM">—</div></div>
+        </div>
+        <div class="card slot" id="mxWhy" style="padding:11px 14px;height:70px"></div>
+        <div class="card tint">
+          <div class="lbl">三點說明</div>
+          <p class="xsmall mb0"><b>初值為何取 scores[0]？</b>若寫 <code class="inl">max = 0</code>，當所有元素皆為負數時結果會錯誤地停留在 0。<br>
+          <b>i 為何自 1 起算？</b>索引 0 已作為初值，無須與自身比較。自 0 起算結果亦正確，僅多一次比較。<br>
+          <b>如何取得其位置？</b>另行宣告 <code class="inl">int maxIdx = 0;</code>，在更新 max 的同時寫入 <code class="inl">maxIdx = i;</code>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">此法先以第一個元素作為暫定最大值，再逐一與其後的元素比較，遇到更大者即更新。求最小值時將 <code class="inl">&gt;</code> 改為 <code class="inl">&lt;</code> 即可。</div>
+</section>
+
+<!-- 20 計數搜尋 -->
+<section class="slide dense tighter" data-title="應用：計數與搜尋">
+  <div class="s-head tight"><p class="eyebrow">常見用法 3</p><h2>結合 if：計數與搜尋<small>可調整門檻與目標值</small></h2></div>
+  <div class="s-body">
+    <div class="arr mb12" id="csArr"></div>
+    <div class="grid g2" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill t">計數</span>
+          <label class="fld">及格門檻 <input type="number" id="csT" value="60" style="width:72px"></label></div>
+        <div class="code sm nonum"><pre data-done="1" id="csCode1"></pre></div>
+        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out" id="csOut1" style="min-height:34px"></div></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill o">搜尋</span>
+          <label class="fld">要找 <input type="number" id="csF" value="82" style="width:72px"></label></div>
+        <div class="code sm nonum"><pre data-done="1" id="csCode2"></pre></div>
+        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out" id="csOut2" style="min-height:34px"></div></div>
+      </div>
+    </div>
+    <div class="note mt16">計數器 count 與 sum 同樣須宣告於迴圈之外。搜尋以 <code class="inl">−1</code> 表示「找不到」，因為索引不可能為負，此慣例與 String 的 indexOf 一致；<code class="inl">break</code> 表示找到後即離開迴圈。</div>
+  </div>
+</section>
+
+<!-- 21 反向 -->
+<section class="slide" data-title="反向走訪與整體輸出">
+  <div class="s-head tight"><p class="eyebrow">常見用法 4</p><h2>反向走訪與整體輸出</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill t">反向印出</span><span class="small muted">i 從 length − 1 往下數</span></div>
+        <div class="code sm nonum"><pre>for (int i = scores.length - 1; i >= 0; i--) {
+    System.out.print(scores[i] + " ");
+}
+// 48 82 60 75 90</pre></div>
+        <div class="note mt12"><b>三個地方都要改</b>：起點 <code class="inl">length − 1</code>、條件 <code class="inl">i &gt;= 0</code>、更新 <code class="inl">i--</code>。少改一個就會出錯或跑不動。</div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill o">一次印出整個陣列</span></div>
+        <div class="code sm nonum"><pre>import java.util.Arrays;
+
+System.out.println(Arrays.toString(scores));
+// [90, 75, 60, 82, 48]
+
+System.out.println(scores);
+// [I@1b6d3586   ← 看不懂的位址</pre></div>
+        <div class="cmp bad mt12"><h4>直接印陣列名稱沒有用</h4>
+          <p>只會印出<b>記憶體位址</b>。要用 <code class="inl">Arrays.toString()</code> 或 for 迴圈。</p></div>
+      </div>
+    </div>
+    <div class="note mt16"><code class="inl">Arrays.toString()</code> 常用於除錯時檢視陣列的當前內容，使用前須 <code class="inl">import java.util.Arrays;</code>。</div>
+  </div>
+  <div class="s-foot">反向走訪常用於反序輸出與陣列反轉。建議先熟悉正向的標準寫法，再就三個要素逐一調整。</div>
+</section>
+
+<!-- 22 for-each -->
+<section class="slide" data-title="補充：for-each">
+  <div class="s-head"><p class="eyebrow">補充</p><h2>for-each：僅需逐一讀取時的簡化寫法</h2></div>
+  <div class="s-body">
+    <div class="grid g2 mb16" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill ghost">一般 for</span></div>
+        <div class="code sm nonum"><pre>for (int i = 0; i < scores.length; i++) {
+    sum += scores[i];
+}</pre></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill o">for-each</span><span class="small muted">念作「對 scores 裡的每一個 s」</span></div>
+        <div class="code sm nonum"><pre>for (int s : scores) {
+    sum += s;
+}</pre></div>
+        <p class="small mt8 mb0">s 依序會是 90、75、60、82、48，<b>不用管索引</b>。</p>
+      </div>
+    </div>
+    <table class="t compact">
+      <thead><tr><th></th><th>一般 for</th><th>for-each</th></tr></thead>
+      <tbody>
+        <tr><td>拿得到索引 i</td><td class="m" style="color:var(--good)">可以</td><td class="m" style="color:var(--bad)">不行</td></tr>
+        <tr><td>修改陣列內容</td><td class="m" style="color:var(--good)">可以</td><td class="m" style="color:var(--bad)">不行（改 s 沒用）</td></tr>
+        <tr><td>反向、跳格走</td><td class="m" style="color:var(--good)">可以</td><td class="m" style="color:var(--bad)">不行</td></tr>
+        <tr class="hl"><td>只是讀每一格</td><td class="m" style="color:var(--good)">可以</td><td class="m" style="color:var(--good)">可以，更簡潔</td></tr>
+      </tbody>
+    </table>
+    <div class="note mt16">難以取捨時應使用一般 for，其適用範圍涵蓋 for-each。凡需取得索引、反向走訪或修改元素者，皆必須使用一般 for。</div>
+  </div>
+</section>
+
+<!-- 23 四個錯 -->
+<section class="slide dense" data-title="四類常見錯誤">
+  <div class="s-head tight"><p class="eyebrow">陣列 + for</p><h2>四類常見錯誤<small>第一項可實際執行檢視其結果</small></h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:16px">
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">1</span><b>條件寫成 &lt;=</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>i <= scores.length</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>i < scores.length</pre></div></div>
+        <div class="row mid mt8" style="gap:10px">
+          <button class="btn sm" id="oobRun">▶ 執行錯誤版</button>
+          <span class="small" id="oobMsg"></span>
+        </div>
+        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out" id="oobOut" style="min-height:62px"></div></div>
+      </div>
+      <div class="grid" style="gap:14px;align-content:start">
+        <div class="card">
+          <div class="row mid mb8"><span class="n alt">2</span><b>索引從 1 開始</b></div>
+          <div class="code xs nonum mb8"><pre>for (int i = 1; …)   // 錯
+for (int i = 0; …)   // 對</pre></div>
+          <p class="xsmall mb0"><b>第 0 格被漏掉。</b>給人看的編號才用 <code class="inl">i + 1</code>。</p>
+        </div>
+        <div class="card">
+          <div class="row mid mb8"><span class="n alt">3</span><b>length 加了括號</b></div>
+          <div class="code xs nonum mb8"><pre>scores.length()   // 錯
+scores.length     // 對</pre></div>
+          <p class="xsmall mb0"><b>陣列的 length 沒有括號；String 的 length() 才有。</b></p>
+        </div>
+        <div class="card">
+          <div class="row mid mb8"><span class="n alt">4</span><b>sum = 0 放進迴圈裡</b></div>
+          <div class="code xs nonum mb8"><pre>for (…) { int sum = 0; sum += … }</pre></div>
+          <p class="xsmall mb0">每跑一圈就被歸零，<b>最後只剩最後一格的值</b>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">第 1 類錯誤最為常見，訊息為 <code class="inl">Index 5 out of bounds for length 5</code>。出現 out of bounds 時應優先檢查迴圈條件與索引的計算方式。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  var A=[90,75,60,82,48];
+
+  function arrHtml(vals, opt){
+    opt=opt||{};
+    var h='';
+    vals.forEach(function(v,i){
+      var cls='';
+      if(opt.on===i) cls='on';
+      else if(opt.best===i) cls='best';
+      else if(opt.done!=null && i<opt.done) cls='done';
+      if(opt.ghost) cls='ghost';
+      h+='<div class="ac '+cls+'" data-i="'+i+'"><div class="v">'+esc(String(v))+'</div><div class="i">['+i+']</div></div>';
+    });
+    if(opt.ptr!=null && opt.ptr>=0 && opt.ptr<vals.length)
+      h+='<div class="ptr" style="left:'+(opt.ptr*67+14)+'px">'+(opt.ptrLabel||'i')+'</div>';
+    return h;
+  }
+
+  /* ---- 4 介紹 ---- */
+  (function(){
+    var el=$('#introArr'); if(!el) return;
+    var sel=null;
+    function draw(){
+      el.innerHTML=arrHtml(A,{on:sel});
+      $('#introWhy').innerHTML = sel==null
+        ? '<p class="small muted mb0">點任一格看看。</p>'
+        : '<div class="lbl">怎麼拿到這一格</div><div class="code xs nonum mb8"><pre>'+
+          Deck.hl('scores['+sel+']   // '+A[sel])+'</pre></div>'+
+          '<p class="small mb0"><b>索引</b>是 '+sel+'（藍色那排），<b>元素</b>是 '+A[sel]+'。<br>'+
+          (sel===0?'這是<b>第一格</b> —— 編號是 0，不是 1。':'')+
+          (sel===A.length-1?'這是<b>最後一格</b> —— 編號是 length − 1 = '+sel+'。':'')+'</p>';
+    }
+    el.addEventListener('click',function(e){
+      var c=e.target.closest('.ac'); if(!c) return;
+      sel = (+c.dataset.i===sel)?null:+c.dataset.i; draw();
+    });
+    draw();
+  })();
+
+  /* ---- 8 預設值 ---- */
+  (function(){
+    var el=$('#defArr'); if(!el) return;
+    el.innerHTML=arrHtml([0,0,0],{});
+    el.innerHTML+='<div style="align-self:center;padding-left:14px" class="small muted">new int[3] → 每格自動填 <b>0</b></div>';
+  })();
+
+  /* ---- 10 存取 ---- */
+  (function(){
+    var ex=$('#accExpr'); if(!ex) return;
+    $('#accPre').innerHTML=['0','i','i + 1','i - 1','scores.length - 1','5'].map(function(s){
+      return '<button class="btn sm" data-v="'+esc(s)+'">'+esc(s)+'</button>';
+    }).join('');
+    function evalExpr(s,i){
+      var t=s.replace(/scores\.length/g,String(A.length)).replace(/\bi\b/g,String(i));
+      if(!/^[-+*/%(). 0-9]+$/.test(t)) return null;
+      try { var v=Function('"use strict";return ('+t+')')(); return Number.isFinite(v)?Math.trunc(v):null; }
+      catch(e){ return null; }
+    }
+    function draw(){
+      var i=parseInt($('#accI').value,10); if(isNaN(i)) i=0;
+      var idx=evalExpr(ex.value, i);
+      var ok = idx!=null && idx>=0 && idx<A.length;
+      $('#accArr').innerHTML=arrHtml(A,{on: ok?idx:null, ptr: ok?idx:null, ptrLabel:'scores['+(idx==null?'?':idx)+']'});
+      $('#accOut').innerHTML = idx==null
+        ? '<p class="small mb0" style="color:var(--bad)">中括號裡算不出一個整數 —— Java 的索引必須是 int。</p>'
+        : (ok
+          ? '<div class="lbl">算出來的索引</div><div class="calcline">scores['+esc(ex.value)+'] <span class="muted">→</span> scores['+idx+'] <span class="muted">→</span> <span class="res">'+A[idx]+'</span></div>'+
+            '<p class="small mt8 mb0">先算出中括號裡的數字 <b>'+idx+'</b>，再去拿那一格。</p>'
+          : '<div class="calcline">scores['+esc(ex.value)+'] <span class="muted">→</span> scores['+idx+'] <span class="res" style="color:var(--bad)">✗</span></div>'+
+            '<p class="small mt8 mb0" style="color:var(--bad)"><b>ArrayIndexOutOfBoundsException: Index '+idx+' out of bounds for length '+A.length+'</b><br>合法範圍只有 0 ～ '+(A.length-1)+'。</p>');
+    }
+    ex.addEventListener('input',draw); $('#accI').addEventListener('input',draw);
+    $('#accPre').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-v]'); if(b){ ex.value=b.dataset.v; draw(); }
+    });
+    draw();
+  })();
+
+  /* ---- 13 N 人 ---- */
+  (function(){
+    var n=$('#nsN'); if(!n) return;
+    function draw(){
+      var N=+n.value; $('#nsNv').textContent=N;
+      var bad=[], names=[];
+      for(var i=1;i<=N;i++){ bad.push('int s'+i+' = sc.nextInt();'); names.push('s'+i); }
+      bad.push('');
+      bad.push('int sum = '+names.join(' + ')+';');
+      $('#nsBad').querySelector('pre').innerHTML=Deck.hl(bad.join('\n'));
+      $('#nsGood').querySelector('pre').innerHTML=Deck.hl(
+        'int[] s = new int['+N+'];\nint sum = 0;\n\nfor (int i = 0; i < s.length; i++) {\n    s[i] = sc.nextInt();\n    sum += s[i];\n}');
+      $('#nsCnt').innerHTML='左邊 <b>'+(N+2)+'</b> 行　｜　右邊永遠 <b>7</b> 行';
+    }
+    n.addEventListener('input',draw); draw();
+  })();
+
+  /* ---- 17 走訪 ---- */
+  (function(){
+    var nx=$('#wkNext'); if(!nx) return;
+    var k=-1, timer=null;
+    function draw(){
+      var i = k;
+      var fin = k>=A.length;
+      $('#wkArr').innerHTML=arrHtml(A,{on: fin?null:i, done: fin?A.length:Math.max(0,i), ptr: fin?null:i});
+      var out=''; for(var q=0;q<=Math.min(k,A.length-1);q++) out+=A[q]+'\n';
+      $('#wkOut').innerHTML=esc(out)+'<span class="cursor"></span>';
+      var rows='';
+      for(var r=0;r<=Math.min(k,A.length);r++){
+        var cond = r<A.length;
+        rows+='<tr'+(r===k?' class="hl"':'')+'><td class="m">'+r+'</td><td class="m">'+(cond?'true':'false → 結束')+'</td>'+
+              '<td class="m">'+(cond?A[r]:'—')+'</td><td class="m">'+(cond?A[r]:'—（不執行）')+'</td></tr>';
+      }
+      $('#wkTable').innerHTML='<thead><tr><th>i</th><th>i &lt; 5 ?</th><th>scores[i]</th><th>印出</th></tr></thead><tbody>'+rows+'</tbody>';
+      $('#wkWhy').innerHTML = k<0 ? '<p class="small muted mb0">按「下一步」開始。</p>'
+        : (fin ? '<p class="small mb0"><b>i = 5，5 &lt; 5 是 false</b> → 迴圈結束。沒有去碰不存在的 scores[5]。</p>'
+               : '<p class="small mb0">i = '+i+' → 印出 scores['+i+'] = <b>'+A[i]+'</b>，然後 i++ 往右移一格。</p>');
+      nx.disabled=k>=A.length;
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;$('#wkPlay').textContent='▶ 播放';} }
+    nx.addEventListener('click',function(){ stop(); if(k<A.length){k++;draw();} });
+    $('#wkReset').addEventListener('click',function(){ stop(); k=-1; draw(); });
+    $('#wkPlay').addEventListener('click',function(){
+      if(timer){stop();return;} if(k>=A.length)k=-1;
+      this.textContent='❚❚ 暫停';
+      timer=setInterval(function(){ if(k>=A.length){stop();return;} k++; draw(); },700);
+    });
+    draw();
+  })();
+
+  /* ---- 18 加總 ---- */
+  (function(){
+    var nx=$('#smNext'); if(!nx) return;
+    var k=-1, timer=null;
+    function sumTo(n){ var s=0; for(var q=0;q<n;q++) s+=A[q]; return s; }
+    function draw(){
+      var fin=k>=A.length;
+      $('#sumArr').innerHTML=arrHtml(A,{on: fin?null:k, done: fin?A.length:Math.max(0,k), ptr: fin?null:k});
+      $('#smI').textContent = k<0?'—':(fin?A.length:k);
+      $('#smC').textContent = (k<0||fin)?'—':A[k];
+      $('#smS').textContent = k<0?'0':sumTo(Math.min(k+1,A.length));
+      $('#smWhy').innerHTML = k<0 ? '<p class="small muted mb0">sum 先歸零，按「下一步」開始累加。</p>'
+        : (fin ? '<p class="small mb0">迴圈結束。sum = <b>'+sumTo(A.length)+'</b>，平均 = (double) '+sumTo(A.length)+' / '+A.length+' = <b>'+(sumTo(A.length)/A.length).toFixed(1)+'</b></p>'
+               : '<p class="small mb0"><code class="inl">sum += scores['+k+']</code> → '+sumTo(k)+' + '+A[k]+' = <b>'+sumTo(k+1)+'</b></p>');
+      nx.disabled=k>=A.length;
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;$('#smPlay').textContent='▶ 播放';} }
+    nx.addEventListener('click',function(){ stop(); if(k<A.length){k++;draw();} });
+    $('#smReset').addEventListener('click',function(){ stop(); k=-1; draw(); });
+    $('#smPlay').addEventListener('click',function(){
+      if(timer){stop();return;} if(k>=A.length)k=-1;
+      this.textContent='❚❚ 暫停';
+      timer=setInterval(function(){ if(k>=A.length){stop();return;} k++; draw(); },700);
+    });
+    draw();
+  })();
+
+  /* ---- 19 最大值 ---- */
+  (function(){
+    var nx=$('#mxNext'); if(!nx) return;
+    var k=0, timer=null; /* k=0 代表初始化 max=A[0]；k>=1 代表比較第 k 格 */
+    function maxTo(n){ var m=A[0]; for(var q=1;q<=n && q<A.length;q++) if(A[q]>m) m=A[q]; return m; }
+    function idxOf(m,n){ var id=0; var cur=A[0]; for(var q=1;q<=n&&q<A.length;q++) if(A[q]>cur){cur=A[q];id=q;} return id; }
+    function draw(){
+      var fin=k>=A.length;
+      var m=maxTo(Math.min(k,A.length-1)), bi=idxOf(m,Math.min(k,A.length-1));
+      $('#mxArr').innerHTML=arrHtml(A,{on: fin?null:(k>0?k:null), best: bi, done: 0, ptr: fin?null:(k>0?k:0)});
+      $('#mxI').textContent = fin?A.length:k;
+      $('#mxC').textContent = fin?'—':A[k];
+      $('#mxM').textContent = m;
+      if(k===0) $('#mxWhy').innerHTML='<p class="small mb0"><b>第一格先上台</b>：max = scores[0] = '+A[0]+'。接下來從 i = 1 開始挑戰。</p>';
+      else if(fin) $('#mxWhy').innerHTML='<p class="small mb0">全部比完，最大值是 <b>'+m+'</b>（在第 '+bi+' 格）。</p>';
+      else {
+        var win=A[k]>maxTo(k-1);
+        $('#mxWhy').innerHTML='<p class="small mb0">scores['+k+'] = '+A[k]+' <b>'+(win?'>':'≤')+'</b> max = '+maxTo(k-1)+' → '+
+          (win?'<b style="color:var(--accent)">換他上台，max 變成 '+A[k]+'</b>':'<span class="muted">不換，max 不變</span>')+'</p>';
+      }
+      nx.disabled=k>=A.length;
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;$('#mxPlay').textContent='▶ 播放';} }
+    nx.addEventListener('click',function(){ stop(); if(k<A.length){k++;draw();} });
+    $('#mxReset').addEventListener('click',function(){ stop(); k=0; draw(); });
+    $('#mxPlay').addEventListener('click',function(){
+      if(timer){stop();return;} if(k>=A.length)k=0;
+      this.textContent='❚❚ 暫停';
+      timer=setInterval(function(){ if(k>=A.length){stop();return;} k++; draw(); },800);
+    });
+    draw();
+  })();
+
+  /* ---- 20 計數搜尋 ---- */
+  (function(){
+    var t=$('#csT'); if(!t) return;
+    function draw(){
+      var T=parseInt($('#csT').value,10); if(isNaN(T)) T=60;
+      var F=parseInt($('#csF').value,10); if(isNaN(F)) F=0;
+      var count=A.filter(function(x){return x>=T}).length;
+      var pos=A.indexOf(F);
+      $('#csArr').innerHTML=A.map(function(v,i){
+        var cls = v>=T ? 'done' : '';
+        if(v===F) cls='best';
+        return '<div class="ac '+cls+'"><div class="v">'+v+'</div><div class="i">['+i+']</div></div>';
+      }).join('')+'<div style="align-self:center;padding-left:14px" class="small muted">綠色＝ ≥ '+T+'　藍色＝ = '+F+'</div>';
+      $('#csCode1').innerHTML=Deck.hl(
+        'int count = 0;\nfor (int i = 0; i < scores.length; i++) {\n    if (scores[i] >= '+T+') {\n        count++;\n    }\n}\nSystem.out.println(count);');
+      $('#csOut1').innerHTML=count+'\n<span class="cursor"></span>';
+      $('#csCode2').innerHTML=Deck.hl(
+        'int target = '+F+';\nint pos = -1;          // -1 代表沒找到\nfor (int i = 0; i < scores.length; i++) {\n    if (scores[i] == target) {\n        pos = i;\n        break;          // 找到就不用再找\n    }\n}\nSystem.out.println(pos);');
+      $('#csOut2').innerHTML=pos+(pos<0?'   （找不到）':'')+'\n<span class="cursor"></span>';
+    }
+    ['#csT','#csF'].forEach(function(s){ $(s).addEventListener('input',draw); }); draw();
+  })();
+
+  /* ---- 23 OOB ---- */
+  (function(){
+    var b=$('#oobRun'); if(!b) return;
+    b.addEventListener('click',function(){
+      $('#oobOut').innerHTML=''; $('#oobMsg').textContent='';
+      var i=0;
+      var t=setInterval(function(){
+        if(i<A.length){
+          $('#oobOut').innerHTML+=esc(A[i]+'\n'); i++;
+        } else {
+          clearInterval(t);
+          $('#oobOut').innerHTML+='<span style="color:#e06c5f">Exception in thread "main"\njava.lang.ArrayIndexOutOfBoundsException:\nIndex 5 out of bounds for length 5</span>';
+          $('#oobMsg').innerHTML='<span style="color:var(--bad);font-weight:700">i 走到 5，但沒有第 5 格</span>';
+        }
+      },260);
+    });
+    $('#oobOut').innerHTML='<span class="muted">按「執行錯誤版」看它怎麼拋出例外。</span>';
+  })();
+})();
+</script>
+</body>
+</html>

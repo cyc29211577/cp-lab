@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 9 ｜ 期中複習</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
+.map{ display:grid; grid-template-columns:repeat(4,1fr); gap:11px; }
+.mapc{ border-top:3px solid var(--ink); padding-top:10px; }
+.mapc .w{ font-size:11.5px; letter-spacing:.1em; color:var(--accent); font-weight:800; }
+.mapc h4{ margin:3px 0 5px; font-size:16px; }
+.mapc ul{ padding-left:16px; margin:0; }
+.mapc li{ font-size:12.5px; line-height:1.6; }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>期中複習</h1>
+  <p class="sub">前半學期　重點與陷阱總整理</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="card flat" style="width:250px">
+      <div class="lbl">使用方式</div>
+      <p class="small mb0">建議先完成最後一節的自我檢測，再依答錯的題目回到對應章節複習，較逐頁通讀有效率。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 地圖 -->
+<section class="slide" data-title="複習地圖">
+  <div class="s-head"><p class="eyebrow">複習地圖</p><h2>內容總覽</h2></div>
+  <div class="s-body">
+    <div class="map">
+      <div class="mapc"><div class="w">單元 01</div><h4>環境與架構</h4>
+        <ul><li>JDK → Eclipse 順序</li><li>檔名 = 類別名</li><li>註解 // 和 /* */</li><li>由上往下執行</li><li>大括號 = 區塊</li></ul></div>
+      <div class="mapc"><div class="w">單元 02</div><h4>變數與運算</h4>
+        <ul><li>int / double / char / String / boolean</li><li>= 是賦值不是等於</li><li><b>整數除法陷阱</b></li><li>字串串接 +</li><li>Scanner 三步驟</li></ul></div>
+      <div class="mapc"><div class="w">單元 03</div><h4>Math 與 printf</h4>
+        <ul><li>類別名.方法名</li><li><b>回傳值型態</b></li><li>%d %f %.2f %s %n</li><li>無條件進位 ceil</li><li>輸出要完全一致</li></ul></div>
+      <div class="mapc"><div class="w">單元 04</div><h4>% 與字串</h4>
+        <ul><li>% 的四種用途</li><li>跳脫字元 \n \t \" \\</li><li>index 從 0 開始</li><li><b>indexOf vs substring</b></li><li>回傳值要接住</li></ul></div>
+      <div class="mapc"><div class="w">單元 05</div><h4>判斷</h4>
+        <ul><li>boolean 只有 true/false</li><li>== 不是 =</li><li>&amp;&amp; 之間、|| 之外</li><li>if / else if / else</li><li>順序由嚴格到寬鬆</li></ul></div>
+      <div class="mapc"><div class="w">單元 06</div><h4>相等比較</h4>
+        <ul><li>SWAP 要用 temp</li><li>String 用 equals()</li><li>double 用誤差範圍</li></ul></div>
+      <div class="mapc" style="border-top-color:var(--accent)"><div class="w">最常失分</div><h4>三大陷阱</h4>
+        <ul><li><b>整數除法</b>變成 0</li><li><b>運算順序</b> w/h*h</li><li><b>輸出格式</b>差一格</li></ul></div>
+      <div class="mapc" style="border-top-color:var(--teal)"><div class="w">考前必做</div><h4>檢查清單</h4>
+        <ul><li>骨架先打出來</li><li>每組測資都跑</li><li>邊界值測過</li><li>輸出逐字對過</li></ul></div>
+    </div>
+  </div>
+  <div class="s-foot">可由右下角的「總覽」按鈕或鍵盤 <span class="kbd">O</span> 開啟全部投影片的索引。</div>
+</section>
+
+<!-- 3 -->
+<section class="slide chapter" data-title="01 錯誤訊息">
+  <p class="num">01</p><h2>錯誤訊息</h2><p>看懂它，就知道怎麼修。Eclipse 的紅字通常已經把答案寫出來了。</p>
+</section>
+
+<!-- 4 錯誤表 -->
+<section class="slide dense" data-title="錯誤訊息對照表">
+  <div class="s-head tight"><p class="eyebrow">錯誤訊息</p><h2>常見錯誤訊息對照<small>可輸入關鍵字篩選</small></h2></div>
+  <div class="s-body">
+    <input type="text" id="errSearch" placeholder="例如 mismatch、分號、Scanner、bounds…" style="width:320px;margin-bottom:12px" spellcheck="false">
+    <div class="fixbox" style="height:404px"><table class="t compact" id="errTable">
+      <thead><tr><th style="width:36%">錯誤訊息</th><th>原因</th><th>怎麼修</th><th style="width:56px">週次</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+  <div class="s-foot"><b>Java 分大小寫</b>，引號括號分號都要<b>半形</b>。<code class="inl">InputMismatchException</code> 和 <code class="inl">…OutOfBoundsException</code> 屬於執行時期例外，不會有紅線。</div>
+</section>
+
+<!-- 5 -->
+<section class="slide chapter" data-title="02 變數與運算">
+  <p class="num">02</p><h2>變數與運算</h2><p>型態、運算子、型態轉換、Scanner。<b>這一章的陷阱佔了期中失分的一半以上。</b></p>
+</section>
+
+<!-- 6 陷阱 1 2 -->
+<section class="slide dense" data-title="兩類高頻錯誤">
+  <div class="s-head"><p class="eyebrow">陷阱</p><h2>兩類高頻錯誤</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill r">陷阱 1</span><b>整數 ÷ 整數 ＝ 整數</b></div>
+        <div class="code sm nonum mb8"><pre>System.out.println(7 / 2);           // 3
+System.out.println(7 / 2.0);         // 3.5
+System.out.println((double) 7 / 2);  // 3.5
+System.out.println(1 / 2 * 10);      // 0</pre></div>
+        <div class="cmp bad"><h4>真實案例</h4>
+          <p>寫成 <code class="inl">5 / 9 * (f - 32)</code>：<code class="inl">5 / 9</code> 先算出 <b>0</b>，不管輸入多少都印 0.0。</p></div>
+        <div class="cmp good mt8"><h4>三種改法</h4>
+          <p>把 2 寫成 <b>2.0</b>／先用 <b>(double)</b> 轉型／變數直接宣告成 <b>double</b>。</p></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill r">陷阱 2</span><b>先乘除後加減，同一級由左往右</b></div>
+        <div class="cmp bad mb8"><h4>w / h * h</h4>
+          <div class="code xs nonum"><pre>double bmi = w / h * h;   // 又變回 w</pre></div></div>
+        <div class="cmp good mb12"><h4>加括號</h4>
+          <div class="code xs nonum"><pre>double bmi = w / (h * h);
+double bmi = w / h / h;</pre></div></div>
+        <div class="cmp bad mb8"><h4>身高用 int 讀</h4>
+          <div class="code xs nonum"><pre>int h = sc.nextInt();
+double m = h / 100;   // 170/100 = 1 → 1.0</pre></div></div>
+        <div class="cmp good"><h4>用 double 讀</h4>
+          <div class="code xs nonum"><pre>double h = sc.nextDouble();
+double m = h / 100;   // 1.7</pre></div></div>
+      </div>
+    </div>
+    <div class="note mt16"><b>原則</b>　公式中出現除法時，應檢查兩側運算元的型態；分母若為運算式而非單一變數，須加上括號。</div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide chapter" data-title="03 Math 與 printf">
+  <p class="num">03</p><h2>Math 與 printf</h2><p>回傳值型態、格式化輸出、無條件進位。</p>
+</section>
+
+<!-- 8 Math -->
+<section class="slide" data-title="Math Method 複習">
+  <div class="s-head"><p class="eyebrow">Math</p><h2>Math 類別方法<small>注意最右欄的回傳型態</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>方法</th><th>功能</th><th>範例</th><th>結果</th><th>回傳</th></tr></thead>
+        <tbody>
+          <tr><td class="m">pow(a, b)</td><td>a 的 b 次方</td><td class="m">Math.pow(2, 10)</td><td class="m">1024.0</td><td class="m">double</td></tr>
+          <tr><td class="m">sqrt(x)</td><td>平方根</td><td class="m">Math.sqrt(25)</td><td class="m">5.0</td><td class="m">double</td></tr>
+          <tr><td class="m">abs(x)</td><td>絕對值</td><td class="m">Math.abs(-7)</td><td class="m">7</td><td class="m">跟著 x</td></tr>
+          <tr><td class="m">max / min</td><td>取大 / 取小</td><td class="m">Math.max(3, 8)</td><td class="m">8</td><td class="m">跟著參數</td></tr>
+          <tr class="hl"><td class="m">round(x)</td><td>四捨五入</td><td class="m">Math.round(3.5)</td><td class="m">4</td><td class="m"><b>long</b></td></tr>
+          <tr class="hl"><td class="m">ceil(x)</td><td>無條件進位</td><td class="m">Math.ceil(3.2)</td><td class="m">4.0</td><td class="m"><b>double</b></td></tr>
+          <tr><td class="m">floor(x)</td><td>無條件捨去</td><td class="m">Math.floor(3.7)</td><td class="m">3.0</td><td class="m">double</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="cmp bad"><h4>以 int 接收 double 回傳值</h4>
+          <div class="code xs nonum"><pre>int n = Math.sqrt(16);</pre></div>
+          <p class="mono xsmall mt8 mb0">Type mismatch</p></div>
+        <div class="cmp good"><h4>加上強制轉換</h4>
+          <div class="code xs nonum"><pre>int n = (int) Math.sqrt(16);
+int r = (int) Math.round(3.7);</pre></div></div>
+        <div class="note teal"><b>寫法</b>　類別名.方法名，<b>不用 new</b>：<code class="inl">Math.pow(2, 3)</code>。M 大寫，不用 import。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">使用方法只需掌握三項資訊：方法名稱、參數的個數與型態、回傳值的型態。</div>
+</section>
+
+<!-- 9 printf -->
+<section class="slide" data-title="printf 複習">
+  <div class="s-head"><p class="eyebrow">printf</p><h2>printf 的格式字串與引數對應</h2></div>
+  <div class="s-body">
+    <div class="code sm nonum mb16"><pre>System.out.printf("%s 今年 %d 歲，身高 %.1f%n", "Amy", 18, 152.5);
+// → Amy 今年 18 歲，身高 152.5</pre></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>符號</th><th>用途</th><th>範例 → 輸出</th></tr></thead>
+        <tbody>
+          <tr><td class="m">%d</td><td>整數 int / long</td><td class="m">18 → 18</td></tr>
+          <tr class="hl"><td class="m">%.2f</td><td>小數 2 位，四捨五入</td><td class="m">3.14159 → 3.14</td></tr>
+          <tr><td class="m">%s　%c</td><td>字串、字元</td><td class="m">"Amy" → Amy</td></tr>
+          <tr><td class="m">%n</td><td>換行（printf 不會自己換）</td><td class="m">—</td></tr>
+          <tr><td class="m">%%</td><td>印出 % 本身</td><td class="m">85 → 85%</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="card warn">
+          <div class="lbl">以乘除法控制小數位數</div>
+          <div class="code xs nonum"><pre>2.16973 * 100 → 216.973
+Math.round(...) → 217
+217 / 100.0 → 2.17</pre></div>
+          <p class="xsmall mt8 mb0">若需截斷則改用 <code class="inl">(int)</code>；保留三位則乘除 1000。<br>最後須除以 <code class="inl">100.0</code> 而非 <code class="inl">100</code>，否則會再次形成整數除法。</p>
+        </div>
+        <div class="cmp bad"><h4>型態不符會拋出例外</h4>
+          <p><code class="inl">%d</code> 放 double → <code class="inl">IllegalFormatConversionException</code></p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">格式符號的<b>數量、型態與順序</b>皆須與後方引數一一對應。</div>
+</section>
+
+<!-- 10 -->
+<section class="slide chapter" data-title="04 % 與字串">
+  <p class="num">04</p><h2>% 與字串</h2><p>取餘數、跳脫字元、String Method。</p>
+</section>
+
+<!-- 11 % 四用途 -->
+<section class="slide" data-title="% 的四類應用">
+  <div class="s-head"><p class="eyebrow">取餘數</p><h2>% 的四類應用</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:16px">
+      <div class="card"><div class="row mid mb8"><span class="n">1</span><b>奇偶、倍數</b></div>
+        <div class="code xs nonum"><pre>n % 2 == 0    → 偶數
+n % k == 0    → k 的倍數</pre></div></div>
+      <div class="card"><div class="row mid mb8"><span class="n">2</span><b>拆位數　n = 4728</b></div>
+        <div class="code xs nonum"><pre>n % 10        → 8      個位
+n / 10 % 10   → 2      十位
+n / 100 % 10  → 7      百位
+n / 1000      → 4      千位</pre></div></div>
+      <div class="card"><div class="row mid mb8"><span class="n">3</span><b>單位換算　s = 3725 秒</b></div>
+        <div class="code xs nonum"><pre>s / 3600       → 1 時
+s % 3600 / 60  → 2 分
+s % 60         → 5 秒</pre></div></div>
+      <div class="card"><div class="row mid mb8"><span class="n">4</span><b>循環</b></div>
+        <div class="code xs nonum"><pre>今天星期二，100 天後：
+(2 + 100) % 7 → 4   星期四</pre></div></div>
+    </div>
+    <div class="note mt16"><code class="inl">a == (a / b) * b + a % b</code>　　<code class="inl">3 % 5 → 3</code>　　<code class="inl">-7 % 3 → -1</code>（正負號同被除數）　　<code class="inl">10 % 0 → ArithmeticException</code><br>
+    % 與 * / 同優先級，由左至右求值。通則：<code class="inl">/</code> 求得較大單位的數量，<code class="inl">%</code> 求得剩餘量。</div>
+  </div>
+</section>
+
+<!-- 12 跳脫字元 -->
+<section class="slide" data-title="跳脫序列複習">
+  <div class="s-head"><p class="eyebrow">字串輸出</p><h2>跳脫序列</h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>寫法</th><th>意思</th><th>範例 → 印出</th></tr></thead>
+        <tbody>
+          <tr><td class="m">\n</td><td>換行</td><td class="m">"A\nB" → A 換行 B</td></tr>
+          <tr><td class="m">\t</td><td>Tab 對齊</td><td class="m">"A\tB" → A　　B</td></tr>
+          <tr><td class="m">\"</td><td>雙引號</td><td class="m">"說\"嗨\"" → 說"嗨"</td></tr>
+          <tr><td class="m">\'</td><td>單引號</td><td class="m">'\'' → '</td></tr>
+          <tr><td class="m">\\</td><td>反斜線本身</td><td class="m">"C:\\java" → C:\java</td></tr>
+        </tbody>
+      </table>
+      <div class="grid g3" style="gap:12px;align-content:start">
+        <div class="card"><div class="lbl">斜線方向</div><p class="small mb0"><code class="inl">"Hi/n"</code> 會原樣印出 Hi/n，<b>要用 \</b></p></div>
+        <div class="card"><div class="lbl">printf 印 %</div><p class="small mb0">用 <code class="inl">%%</code>，<b>不是</b> <code class="inl">\%</code></p></div>
+        <div class="card"><div class="lbl">只算一個字元</div><p class="small mb0"><code class="inl">"A\tB".length()</code> → <b>3</b></p></div>
+      </div>
+    </div>
+    <div class="note mt16"><code class="inl">"C:\java"</code> 會造成編譯錯誤（\j 非合法跳脫序列）；<code class="inl">"C:\new"</code> 語法合法，但 \n 會被解讀為換行，此類錯誤<b>不易察覺</b>。<br>出現 <code class="inl">Invalid escape sequence</code> 時，應檢查 \ 之後是否為 n、t、"、'、\ 其中之一。</div>
+  </div>
+</section>
+
+<!-- 13 String -->
+<section class="slide" data-title="String Method 複習">
+  <div class="s-head"><p class="eyebrow">String</p><h2>String 方法與索引</h2></div>
+  <div class="s-body">
+    <div class="cells mb16" style="justify-content:flex-start" id="rvCells"></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>呼叫</th><th>結果</th><th>回傳</th><th>注意</th></tr></thead>
+        <tbody>
+          <tr><td class="m">s.length()</td><td class="m">10</td><td class="m">int</td><td>括號不能省</td></tr>
+          <tr><td class="m">s.charAt(1)</td><td class="m">'e'</td><td class="m">char</td><td>超出範圍會拋出例外</td></tr>
+          <tr><td class="m">s.toUpperCase()</td><td class="m">"HELLO JAVA"</td><td class="m">String</td><td><b>要接住</b>回傳值</td></tr>
+          <tr><td class="m">" Hi ".strip()</td><td class="m">"Hi"</td><td class="m">String</td><td>只去頭尾</td></tr>
+          <tr><td class="m">" ".isBlank()</td><td class="m">true</td><td class="m">boolean</td><td>空白也算空</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="cmp bad"><h4>未接收回傳值</h4>
+          <div class="code xs nonum"><pre>s.toUpperCase();   // s 沒變</pre></div></div>
+        <div class="cmp good"><h4>以變數接收</h4>
+          <div class="code xs nonum"><pre>s = s.toUpperCase();</pre></div></div>
+        <div class="note teal"><b>最後一格 = length() − 1</b><br>中文字、空白、跳脫字元都各算 <b>1 個</b>字元。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">s.charAt(10)</code> 會拋出 <code class="inl">StringIndexOutOfBoundsException</code>，因合法索引僅 0 至 9。</div>
+</section>
+
+<!-- 14 indexOf vs substring -->
+<section class="slide" data-title="indexOf 和 substring">
+  <div class="s-head"><p class="eyebrow">String</p><h2>indexOf 與 substring 的對偶關係</h2></div>
+  <div class="s-body">
+    <div class="grid g2 mb16" style="gap:22px">
+      <div class="card">
+        <div class="pill t mb8">indexOf：字 → 位置</div>
+        <div class="code sm nonum"><pre>"banana".indexOf("a")     → 1
+"banana".indexOf("na")    → 2
+"banana".indexOf("a", 2)  → 3
+"banana".lastIndexOf("a") → 5
+"banana".indexOf("x")     → -1</pre></div>
+        <p class="small mt8 mb0">找不到回傳 <b>-1</b>，<b>不會中止執行</b>；大小寫不同也算找不到。</p>
+      </div>
+      <div class="card">
+        <div class="pill o mb8">substring：位置 → 字</div>
+        <div class="code sm nonum"><pre>"Hello Java".substring(0, 4) → "Hell"
+"Hello Java".substring(6)    → "Java"
+"Hello Java".substring(2, 4) → "ll"
+"Hello".substring(4, 2)      → 拋出例外</pre></div>
+        <p class="small mt8 mb0"><b>包含開頭、不包含結尾</b>；長度 = end − begin。</p>
+      </div>
+    </div>
+    <div class="grid g2" style="gap:20px">
+      <div class="note"><b>有效範圍</b>　<code class="inl">0 ≤ begin ≤ end ≤ length()</code>　　<b>拼寫</b>　indexOf 採駝峰式（O 大寫），substring 全小寫。</div>
+      <div class="cmp bad"><h4>最易出錯的組合</h4>
+        <p>indexOf 找不到時回傳 <b>−1</b>，若直接傳入 substring 會拋出 StringIndexOutOfBoundsException。測試資料須涵蓋「找不到」的情形。</p></div>
+    </div>
+  </div>
+  <div class="s-foot">substring 的參數代表<b>切分的位置</b>而非字元本身，區間為左閉右開。</div>
+</section>
+
+<!-- 15 -->
+<section class="slide chapter" data-title="05 判斷與比較">
+  <p class="num">05</p><h2>判斷與比較</h2><p>boolean、關係與邏輯運算子、if / else、equals、小數誤差。</p>
+</section>
+
+<!-- 16 比較邏輯 -->
+<section class="slide" data-title="比較與邏輯">
+  <div class="s-head"><p class="eyebrow">運算子</p><h2>關係與邏輯運算子</h2></div>
+  <div class="s-body">
+    <div class="grid g2 mb16" style="gap:22px">
+      <div class="card">
+        <div class="lbl">關係運算子</div>
+        <div class="mono mt8" style="font-size:21px">&gt;　&lt;　&gt;=　&lt;=　==　!=</div>
+        <p class="small mt8 mb0"><b>＝ 永遠在右邊</b>、中間沒空格。<br><code class="inl">=</code> 是賦值，<code class="inl">==</code> 才是「等不等於」。<br>char 比編號：<b>數字 &lt; 大寫 &lt; 小寫</b>。</p>
+      </div>
+      <div class="card">
+        <div class="lbl">邏輯運算子</div>
+        <p class="small mt8 mb0"><code class="inl">&amp;&amp;</code>　而且：<b>兩邊都 true</b> 才 true<br>
+        <code class="inl">||</code>　或者：<b>一邊 true</b> 就 true<br>
+        <code class="inl">!</code>　不是：true ↔ false</p>
+        <div class="hr"></div>
+        <p class="xsmall mb0">短路求值：&amp;&amp; 左邊已 false、|| 左邊已 true 時，右邊不會再算。</p>
+      </div>
+    </div>
+    <div class="grid g3" style="gap:14px">
+      <div class="cmp good"><h4>之間用 &amp;&amp;</h4><div class="code xs nonum"><pre>score >= 0 && score <= 100</pre></div></div>
+      <div class="cmp good"><h4>之外用 ||</h4><div class="code xs nonum"><pre>score < 0 || score > 100</pre></div></div>
+      <div class="cmp bad"><h4>編譯錯誤</h4><div class="code xs nonum"><pre>0 <= score <= 100</pre></div></div>
+    </div>
+    <div class="note mt16">boolean 的常值僅有 true 與 false，<b>全小寫且不加引號</b>。String 與 boolean <b>不支援大小比較</b>；String 的內容比較須使用 <code class="inl">equals()</code>。</div>
+  </div>
+</section>
+
+<!-- 17 if 複習 -->
+<section class="slide" data-title="if / else if / else">
+  <div class="s-head"><p class="eyebrow">分支</p><h2>if / else if / else 的求值順序</h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:22px">
+      <div class="code sm">
+        <div class="bar"><span class="dot"></span><span class="name">Grade.java</span></div>
+<pre>if (score >= 90) {
+    System.out.println("A");
+} else if (score >= 80) {
+    System.out.println("B");
+} else if (score >= 60) {
+    System.out.println("C");
+} else {
+    System.out.println("F");
+}</pre>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="card"><div class="lbl">至多執行一個分支</div>
+          <p class="small mb0">以 score = 85 為例：<code class="inl">&gt;= 90</code> 為 false，<code class="inl">&gt;= 80</code> 為 true，輸出 B，<b>其後的分支全部略過</b>。</p></div>
+        <div class="card warn"><div class="lbl">條件須由嚴格排至寬鬆</div>
+          <p class="small mb0">若先寫 <code class="inl">&gt;= 60</code>，95 分會在第一個條件即成立而輸出 C，<code class="inl">&gt;= 90</code> 的分支<b>永遠不會被執行</b>。</p></div>
+        <div class="card"><div class="lbl">else 不帶條件</div>
+          <p class="small mb0">涵蓋前述所有條件皆不成立的情形。</p></div>
+        <div class="note teal">能執行到 <code class="inl">else if (score &gt;= 80)</code>，即表示 <code class="inl">&gt;= 90</code> 已為 false，<b>無須額外加上 &amp;&amp; score &lt; 90</b>。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 18 if 四錯 + 比相等 -->
+<section class="slide" data-title="if 的四類錯誤與相等比較">
+  <div class="s-head"><p class="eyebrow">常見錯誤</p><h2>if 的四類常見錯誤與相等比較對照</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:22px">
+      <div class="grid g2" style="gap:11px;align-content:start">
+        <div class="cmp bad"><h4>1　條件只寫一個 =</h4><div class="code xs nonum"><pre>if (score = 60)</pre></div>
+          <p class="mt4 mb0 xsmall">cannot convert from int to boolean</p></div>
+        <div class="cmp bad"><h4>2　( ) 後多分號</h4><div class="code xs nonum"><pre>if (score >= 60); { }</pre></div>
+          <p class="mt4 mb0 xsmall"><b>不會報錯</b>，{ } 永遠執行</p></div>
+        <div class="cmp bad"><h4>3　省略大括號</h4><div class="code xs nonum"><pre>if (x) 第一行;
+       第二行;</pre></div>
+          <p class="mt4 mb0 xsmall">第二行不管條件都會執行</p></div>
+        <div class="cmp bad"><h4>4　else 後面加條件</h4><div class="code xs nonum"><pre>} else (score < 60) {</pre></div>
+          <p class="mt4 mb0 xsmall">需要條件就改成 else if</p></div>
+      </div>
+      <div>
+        <table class="t compact">
+          <thead><tr><th>型態</th><th>比相等的寫法</th></tr></thead>
+          <tbody>
+            <tr><td class="m">int、char、boolean</td><td class="m"><b>==</b>　n == 5</td></tr>
+            <tr class="hl"><td class="m">String</td><td class="m"><b>equals()</b>　s.equals("Amy")</td></tr>
+            <tr><td class="m">String 不分大小寫</td><td class="m"><b>equalsIgnoreCase()</b></td></tr>
+            <tr class="hl"><td class="m">double</td><td class="m"><b>Math.abs(a - b) &lt; 1e-9</b></td></tr>
+          </tbody>
+        </table>
+        <div class="card warn mt12">
+          <div class="lbl">交換的三個敘述，順序不可更動</div>
+          <div class="code xs nonum"><pre>int temp = a;
+a = b;
+b = temp;</pre></div>
+          <p class="xsmall mt8 mb0">依序為暫存、覆寫、回填。若省略 temp，第一個敘述即會覆寫掉原值。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">if 的第 2 與第 3 類錯誤皆為語法合法的寫法，<b>不會產生編譯錯誤</b>，但執行結果與預期不符。</div>
+</section>
+
+<!-- 19 自我檢測 -->
+<section class="slide" data-title="自我檢測：12 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：12 題<small>作答後立即顯示解析與對應主題</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">各題解析皆標示對應的週次。建議依答錯的題目回到該章節複習，再進行練習。</div>
+</section>
+
+<!-- 20 考前清單 -->
+<section class="slide" data-title="考前檢查清單">
+  <div class="s-head"><p class="eyebrow">考前</p><h2>作答檢查清單<small>點選項目可標記完成</small></h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:22px" id="ckWrap"></div>
+    <div class="note mt16">最後一項尤須注意：判題採逐字比對，即使演算法完全正確，輸出格式不符仍會判定為錯誤。</div>
+  </div>
+  <div class="s-foot">期中考涵蓋範圍以本複習單元所列之主題為準。相關問題可於課堂或課後提出。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+
+  /* ---- 4 錯誤表 ---- */
+  (function(){
+    var s=$('#errSearch'); if(!s) return;
+    var rows=[
+      ['Syntax error, insert ";" to complete','少分號、或用了全形 ；','補上半形 ;','1–2'],
+      ['insert "}" to complete ClassBody','大括號沒成對','補一個 }','2'],
+      ['Type mismatch: cannot convert from double to int','把小數放進 int','改用 double 或 (int)','3'],
+      ['cannot convert from long to int','Math.round() 回傳 long','寫成 (int) Math.round(x)','4'],
+      ['Scanner cannot be resolved to a type','沒有 import','Ctrl+Shift+O','3'],
+      ['variable might not have been initialized','宣告後沒給值就用','宣告時給初始值','3'],
+      ['InputMismatchException','nextInt() 卻輸入小數或文字','改用 nextDouble()','3'],
+      ['IllegalFormatConversionException','printf 的 %d 配到 double','%d 配 int、%f 配 double','4'],
+      ['could not find or load main class','main 拼錯、檔名 ≠ 類別名','對照骨架逐字檢查','1'],
+      ['ArithmeticException: / by zero','整數除以 0（或 % 0）','除之前確認分母不是 0','6'],
+      ['Invalid escape sequence','\\ 後面不是 n t " \' \\','檢查反斜線後面那個字','6'],
+      ['StringIndexOutOfBoundsException','charAt / substring 的編號超出範圍','檢查是不是 ≥ length()，或 indexOf 回傳 -1','6'],
+      ['The method xxx is undefined for the type String','方法名稱拼錯（subString、indexof）','打點讓 Eclipse 列出選單','6'],
+      ['cannot convert from int to boolean','if 的條件只寫了一個 =','改成 ==','7']
+    ];
+    function draw(){
+      var q=s.value.trim().toLowerCase();
+      var list=rows.filter(function(r){ return !q || r.join(' ').toLowerCase().indexOf(q)>=0; });
+      $('#errTable').querySelector('tbody').innerHTML = list.length
+        ? list.map(function(r){ return '<tr><td class="m" style="font-size:12.5px">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td><td class="m xsmall">W'+r[3]+'</td></tr>'; }).join('')
+        : '<tr><td colspan="4" class="muted">沒有符合的訊息 — 把 Eclipse 紅字的前幾個英文單字貼進來試試。</td></tr>';
+    }
+    s.addEventListener('input',draw); draw();
+  })();
+
+  /* ---- 13 格子 ---- */
+  (function(){
+    var c=$('#rvCells'); if(!c) return;
+    var s='Hello Java';
+    c.innerHTML='<div class="cell" style="width:auto"><div class="i">&nbsp;</div><div class="c" style="border:none;background:transparent;padding-right:10px;font-size:14px;color:var(--ink-3)">s =</div></div>'+
+      s.split('').map(function(ch,i){
+        return '<div class="cell"><div class="i">'+i+'</div><div class="c">'+(ch===' '?'<span class="sp">␣</span>':esc(ch))+'</div></div>';
+      }).join('');
+  })();
+
+  /* ---- 19 測驗 ---- */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'System.out.println(7 / 2);', q:'印出什麼？', o:['3.5','3','3.0','4'], a:1,
+       why:'整數 ÷ 整數 = 整數，小數<b>直接砍掉</b>（不是四捨五入）。<b>變數與運算</b>'},
+      {code:'System.out.println(1 / 2 * 10);', q:'印出什麼？', o:['5','0','0.5','10'], a:1,
+       why:'由左往右：先算 <code class="inl">1 / 2 = 0</code>，再 0 × 10 = 0。<b>公式裡有分數要特別小心。變數與運算</b>'},
+      {code:'double h = 170;\ndouble bmi = 65 / h * h;', q:'bmi 的值接近多少？', o:['22.5','65.0','0.0','無法編譯'], a:1,
+       why:'<code class="inl">(65 / h) * h</code> 又變回 65。分母要加括號：<code class="inl">65 / (h * h)</code>。<b>Math 與 printf</b>'},
+      {code:'int n = Math.round(3.7);', q:'這行會怎樣？', o:['n 變成 4','n 變成 3','編譯錯誤','執行時拋出例外'], a:2,
+       why:'<code class="inl">Math.round</code> 回傳 <b>long</b>，放不進 int：<code class="inl">cannot convert from long to int</code>。要寫 <code class="inl">(int) Math.round(3.7)</code>。<b>Math 與 printf</b>'},
+      {code:'System.out.printf("%d%n", 3.5);', q:'會發生什麼事？', o:['印出 3','印出 3.5','印出 4','執行時拋出例外'], a:3,
+       why:'<code class="inl">%d</code> 只能配 int，配 double 會丟 <code class="inl">IllegalFormatConversionException</code>。<b>Math 與 printf</b>'},
+      {code:'System.out.println(3 % 5);', q:'印出什麼？', o:['0','3','0.6','1'], a:1,
+       why:'小 % 大 = 它自己。3 顆糖裝不滿一袋 5 顆的 → 0 袋、剩 3 顆。<b>% 與字串</b>'},
+      {code:'System.out.println(10 + 7 % 3);', q:'印出什麼？', o:['2','11','5','17'], a:1,
+       why:'% 的優先權和 * / 一樣，<b>比 + 高</b>：先算 7 % 3 = 1，再 10 + 1 = 11。<b>% 與字串</b>'},
+      {code:'System.out.println("A\\tB".length());', q:'印出什麼？', o:['2','3','4','5'], a:1,
+       why:'<code class="inl">\\t</code> 雖然寫起來兩個字，<b>只算一個字元</b>：A、Tab、B 共 3 個。<b>% 與字串</b>'},
+      {code:'String s = "Hello";\nSystem.out.println(s.substring(0, 4));', q:'印出什麼？', o:['Hello','Hell','ello','執行時拋出例外'], a:1,
+       why:'substring <b>包含開頭、不包含結尾</b>：拿第 0～3 格。要拿到整個 Hello 要寫 <code class="inl">(0, 5)</code>。<b>% 與字串</b>'},
+      {code:'String s = "banana";\nSystem.out.println(s.indexOf("x"));', q:'印出什麼？', o:['0','-1','執行時拋出例外','6'], a:1,
+       why:'indexOf 找不到回傳 <b>-1</b>，<b>不會中止執行</b>。但把 -1 拿去 substring 就會拋出例外。<b>% 與字串</b>'},
+      {code:'int score = 95;\nif (score >= 60) {\n    System.out.println("D");\n} else if (score >= 90) {\n    System.out.println("A");\n}', q:'印出什麼？', o:['A','D','A 和 D','沒有輸出'], a:1,
+       why:'由上往下找<b>第一個</b> true。95 &gt;= 60 第一關就成立，<code class="inl">&gt;= 90</code> 那塊<b>永遠輪不到</b>。條件要由嚴格排到寬鬆。<b>判斷與比較</b>'},
+      {code:'Scanner sc = new Scanner(System.in);\nString name = sc.next();   // 輸入 Amy\nSystem.out.println(name == "Amy");', q:'印出什麼？', o:['true','false','編譯錯誤','執行時拋出例外'], a:1,
+       why:'<code class="inl">==</code> 比的是「是不是同一個物件」。Scanner 讀進來的是<b>新物件</b>，所以 false。比內容要用 <code class="inl">equals()</code>。<b>判斷與比較</b>'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      $('#quizCode').querySelector('pre').innerHTML=Deck.hl(q.code);
+      $('#quizQ').textContent=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){
+          if(i===q.a) cls='right';
+          else if(i===ans[k]) cls='wrong';
+        }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+
+               String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c = ans[i]==null ? '' : (ans[i]===Q[i].a ? 'ok' : 'no');
+        return '<span class="qdot '+c+'" title="第 '+(i+1)+' 題"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML = done ? '答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done+
+        (done===Q.length ? '　<span style="color:var(--accent)">全部做完了</span>' : '') : '';
+    }
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-i]'); if(!b || ans[k]!=null) return;
+      ans[k]=+b.dataset.i; draw();
+    });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
+  })();
+
+  /* ---- 20 清單 ---- */
+  (function(){
+    var w=$('#ckWrap'); if(!w) return;
+    var items=[
+      ['先打骨架','import + class + main + Scanner 先打出來，再填內容'],
+      ['讀題三問','要輸入什麼？要算什麼？要輸出什麼？'],
+      ['型態先決定','可能有小數 → double；人數次數 → int'],
+      ['檢查每個除法','兩邊是不是都是整數？要不要加 .0 或 (double)？'],
+      ['分母加括號','w / (h * h)，不是 w / h * h'],
+      ['回傳值接對型態','ceil/pow/sqrt 回傳 double，round 回傳 long'],
+      ['邊界值測過','0、負數、剛好整除、找不到、最大最小'],
+      ['輸出逐字比對','空格、冒號全半形、大小寫、有沒有 %n']
+    ];
+    var done=items.map(function(){return false});
+    function draw(){
+      w.innerHTML=['',''].map(function(_,col){
+        return '<div class="stack" style="gap:8px">'+items.slice(col*4,col*4+4).map(function(it,i){
+          var idx=col*4+i;
+          return '<div class="card'+(done[idx]?' tint':'')+'" data-i="'+idx+'" style="cursor:pointer;padding:10px 14px">'+
+            '<div class="row mid" style="gap:10px"><span style="font-family:var(--mono);font-size:17px;color:'+(done[idx]?'var(--good)':'var(--rule)')+'">'+(done[idx]?'☑':'☐')+'</span>'+
+            '<div><b>'+esc(it[0])+'</b><div class="xsmall muted">'+esc(it[1])+'</div></div></div></div>';
+        }).join('')+'</div>';
+      }).join('');
+    }
+    w.addEventListener('click',function(e){
+      var c=e.target.closest('[data-i]'); if(!c) return;
+      done[+c.dataset.i]=!done[+c.dataset.i]; draw();
+    });
+    draw();
+  })();
+})();
+</script>
+</body>
+</html>

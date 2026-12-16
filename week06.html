@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 6 ｜ MOD %・跳脫字元・String Method</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.candy{ display:flex; flex-wrap:wrap; gap:9px; }
+.bag{ border:1.5px solid var(--ink); border-radius:5px; padding:8px; background:#fff; }
+.bag.part{ border-style:dashed; border-color:var(--accent); background:var(--accent-bg); }
+.bag .dots{ display:grid; gap:4px; }
+.bag .d{ width:13px; height:13px; border-radius:50%; background:var(--ink); }
+.bag.part .d{ background:var(--accent); }
+.bag .cap{ font-size:10.5px; color:var(--ink-3); text-align:center; margin-top:5px; font-family:var(--mono); }
+
+.wheel{ position:relative; width:218px; height:218px; }
+.wheel .seg{ position:absolute; width:46px; height:46px; margin:-23px 0 0 -23px;
+  border:1.5px solid var(--rule); border-radius:50%; background:#fff;
+  display:flex; align-items:center; justify-content:center; flex-direction:column;
+  font-family:var(--mono); font-size:13px; color:var(--ink-2); transition:all .25s; }
+.wheel .seg .d{ font-size:9.5px; color:var(--ink-3); }
+.wheel .seg.start{ border-color:var(--teal); background:var(--teal-bg); color:var(--teal); font-weight:700; }
+.wheel .seg.end{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.wheel .seg.end .d{ color:rgba(255,255,255,.8); }
+.wheel .seg.path{ border-color:#e3cdb6; background:#fdf6ef; }
+.wheel .hub{ position:absolute; inset:62px; border-radius:50%; border:1px dashed var(--rule);
+  display:flex; align-items:center; justify-content:center; text-align:center; font-size:12px; color:var(--ink-3); }
+
+.digits{ display:flex; gap:7px; }
+.digit{ width:52px; text-align:center; }
+.digit .v{ border:1.5px solid var(--rule); border-radius:3px; padding:9px 0; font-family:var(--mono);
+  font-size:21px; font-weight:700; background:#fff; color:var(--ink); transition:all .2s; }
+.digit.on .v{ border-color:var(--accent); background:var(--accent); color:#fff; }
+.digit .n{ font-size:10.5px; color:var(--ink-3); margin-top:3px; }
+
+.knife{ position:relative; }
+.knife .mark{ position:absolute; top:-12px; width:0; border-left:2px solid var(--accent); height:68px; z-index:3; }
+.knife .mark::before{ content:attr(data-l); position:absolute; top:-15px; left:50%; transform:translateX(-50%);
+  font-family:var(--mono); font-size:11px; color:var(--accent); font-weight:700; background:#fff; padding:0 3px; white-space:nowrap; }
+.knife .mark.b2{ border-color:var(--teal); }
+.knife .mark.b2::before{ color:var(--teal); }
+
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); }
+.tabs button{ border:none; background:transparent; padding:7px 15px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+#slabCells{ overflow:visible !important; }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>Week 6</h1>
+  <p class="sub">MOD %　｜　跳脫字元　｜　String Method</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="code sm" style="width:250px">
+      <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>int n = 3725;
+System.out.println(n % 60);
+
+String s = "Hello Java";
+System.out.println(s.substring(6));</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="本週內容">
+  <div class="s-head"><p class="eyebrow">課程導覽</p><h2>本週內容<small>三個主題由數值運算延伸至字串處理</small></h2></div>
+  <div class="s-body">
+    <div class="grid g3">
+      <div class="topic"><div class="idx">01</div><h3>MOD %</h3><div class="en">REMAINDER</div>
+        <p>取餘數。判斷奇偶、拆出每一位數字、時間換算、星期循環都靠它。</p></div>
+      <div class="topic"><div class="idx">02</div><h3>跳脫字元</h3><div class="en">ESCAPE SEQUENCE</div>
+        <p>在字串裡放進換行、Tab、雙引號、反斜線這些「打不進去」的字。</p></div>
+      <div class="topic"><div class="idx">03</div><h3>String Method</h3><div class="en">JAVA.LANG.STRING</div>
+        <p>長度、大小寫、取字元、去空白。重點是 <b>indexOf</b> 和 <b>substring</b> 的差別。</p></div>
+    </div>
+    <div class="note mt16">% 用於分解數值，String 的方法用於分解文字。本週仍不使用 if，條件運算式的結果直接以 true / false 輸出。</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide chapter" data-title="01 MOD %">
+  <p class="num">01</p><h2>MOD %</h2><p>取餘數：除不盡的那一點點。在 Java 裡 % <b>不是百分比</b>。</p>
+</section>
+
+<!-- 4 糖果 -->
+<section class="slide" data-title="% 取得整數除法的餘數">
+  <div class="s-head tight"><p class="eyebrow">MOD %</p><h2>% 取得整數除法的餘數<small>調整參數可檢視分組結果與剩餘量</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:22px">
+      <label class="fld">項目總數 <input type="range" id="cdA" min="0" max="40" value="17" style="width:170px"><b class="mono" id="cdAv" style="color:var(--ink);width:28px">17</b> 個</label>
+      <label class="fld">每組 <input type="range" id="cdB" min="1" max="10" value="5" style="width:130px"><b class="mono" id="cdBv" style="color:var(--ink);width:22px">5</b> 個</label>
+    </div>
+    <div class="card flat mb12" style="padding:16px;min-height:112px">
+      <div class="candy slot" id="cdBags" style="height:116px;align-content:flex-start"></div>
+    </div>
+    <div class="row" style="gap:20px" id="cdAns"></div>
+  </div>
+  <div class="s-foot">同一次整數除法會產生兩個結果：<code class="inl">/</code> 取得商，<code class="inl">%</code> 取得餘數。<code class="inl">17 % 5</code> 讀作「17 mod 5」。</div>
+</section>
+
+<!-- 5 驗算 -->
+<section class="slide" data-title="/ 與 % 的關係">
+  <div class="s-head"><p class="eyebrow">MOD %</p><h2>/ 和 % 是一對：一個給商，一個給餘數</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>a</th><th>b</th><th>a / b</th><th>a % b</th><th>驗算</th></tr></thead>
+        <tbody>
+          <tr><td class="m">17</td><td class="m">5</td><td class="m">3</td><td class="m">2</td><td class="m">3×5+2 = 17</td></tr>
+          <tr><td class="m">10</td><td class="m">5</td><td class="m">2</td><td class="m">0</td><td class="m">2×5+0 = 10</td></tr>
+          <tr><td class="m">25</td><td class="m">7</td><td class="m">3</td><td class="m">4</td><td class="m">3×7+4 = 25</td></tr>
+          <tr class="hl"><td class="m">3</td><td class="m">5</td><td class="m">0</td><td class="m"><b>3</b></td><td class="m">0×5+3 = 3</td></tr>
+          <tr><td class="m">0</td><td class="m">5</td><td class="m">0</td><td class="m">0</td><td class="m">0×5+0 = 0</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="card warn">
+          <div class="lbl">國小學的驗算公式</div>
+          <p class="small mb8">被除數 ＝ 商 × 除數 ＋ 餘數</p>
+          <div class="code xs nonum"><pre>a == (a / b) * b + a % b</pre></div>
+        </div>
+        <div class="card">
+          <div class="lbl">兩個重點</div>
+          <p class="small mb8"><b>① 範圍固定</b>　<code class="inl">a % b</code> 的結果一定在 <b>0 ～ b−1</b> 之間。這個性質就是後面「循環」用途的基礎。</p>
+          <p class="small mb0"><b>② 被除數小於除數</b>　<code class="inl">3 % 5</code> 的結果為 <b>3</b> 而非 0：3 不足以構成一組 5，故商為 0、餘數為 3。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">10 % 5 = 0</code> 表示<b>整除</b>，此性質即為下一頁判斷倍數的依據。</div>
+</section>
+
+<!-- 6 優先順序 -->
+<section class="slide" data-title="% 的運算優先級">
+  <div class="s-head tight"><p class="eyebrow">MOD %</p><h2>% 與 * / 同優先級，由左至右求值<small>點選各題可展開實際的求值順序</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb16" style="gap:12px;justify-content:center">
+      <div class="box" style="min-width:86px"><div class="cap">最優先</div><div class="val mono" style="font-size:17px">( )</div></div>
+      <span class="muted mono" style="font-size:19px">&gt;</span>
+      <div class="box" style="min-width:110px"><div class="cap">第二級</div><div class="val mono" style="font-size:17px">*　/　%</div></div>
+      <span class="muted mono" style="font-size:19px">&gt;</span>
+      <div class="box" style="min-width:86px"><div class="cap">第三級</div><div class="val mono" style="font-size:17px">+　−</div></div>
+    </div>
+    <div class="grid g3" style="gap:14px" id="precRow"></div>
+    <div class="note mt16">和算術運算的「先乘除後加減」一樣。<b>不確定順序就加括號</b>，讀程式的人也比較好懂。</div>
+  </div>
+  <div class="s-foot">第 1 題最易出錯：若誤將 + 與 % 視為同級而由左至右計算，會得到 <code class="inl">17 % 3 = 2</code>；正確求值為<b>先計算 7 % 3 = 1</b>，再求 10 + 1 = 11。</div>
+</section>
+
+<!-- 7 奇偶 -->
+<section class="slide" data-title="應用一：判斷奇偶與整除">
+  <div class="s-head tight"><p class="eyebrow">MOD % 用途一</p><h2>判斷奇偶與整除<small>輸入數值可檢視三個條件運算式的結果</small></h2></div>
+  <div class="s-body">
+    <div class="grid g3 mb16" style="gap:14px">
+      <div class="card"><div class="mono mb4" style="font-size:17px;color:var(--teal)"><b>n % 2 == 0</b></div>
+        <p class="small mb0"><b>偶數</b>　除以 2 沒有剩：<code class="inl">8 % 2 → 0</code></p></div>
+      <div class="card"><div class="mono mb4" style="font-size:17px;color:var(--teal)"><b>n % 2 != 0</b></div>
+        <p class="small mb0"><b>奇數</b>　除以 2 有剩：<code class="inl">7 % 2 → 1</code></p></div>
+      <div class="card"><div class="mono mb4" style="font-size:17px;color:var(--teal)"><b>n % k == 0</b></div>
+        <p class="small mb0"><b>k 的倍數</b>　被 k 整除：<code class="inl">15 % 5 → 0</code></p></div>
+    </div>
+    <div class="card flat">
+      <div class="row mid mb12" style="gap:14px">
+        <label class="fld">n = <input type="number" id="oeN" value="8" style="width:92px;font-size:17px"></label>
+        <span class="small muted">程式會印出 boolean（true / false）</span>
+      </div>
+      <div class="grid g2" style="gap:18px">
+        <div class="code sm nonum"><pre data-done="1" id="oeCode"></pre></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="oeOut" style="min-height:76px"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">==</code> 為<b>相等比較運算子</b>，與指定運算子 <code class="inl">=</code> 不同，其結果型態為 <b>boolean</b>。<br><code class="inl">a % b == 0</code> 即表示 a 為 b 的倍數。</div>
+</section>
+
+<!-- 8 拆位數 -->
+<section class="slide" data-title="應用二：取出各個位數">
+  <div class="s-head tight"><p class="eyebrow">MOD % 用途二</p><h2>取出數值的各個位數<small>點選任一位數可檢視其取出方式</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:14px">
+      <label class="fld">n = <input type="number" id="dgN" value="4728" style="width:112px;font-size:19px"></label>
+      <span class="small muted">點下面任一個數字</span>
+    </div>
+    <div class="digits mb16" id="dgRow"></div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div class="card slot" id="dgWhy" style="height:112px"></div>
+      <div class="card tint">
+        <div class="lbl">通則</div>
+        <p class="small mb8"><code class="inl">% 10</code>　拿出最後一位　4728 → <b>8</b></p>
+        <p class="small mb8"><code class="inl">/ 10</code>　砍掉最後一位　4728 → <b>472</b></p>
+        <div class="hr"></div>
+        <p class="small mb0"><b>想拿哪一位，就先用 / 把它推到最後一位，再用 % 10 拿出來。</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">此技巧是後續以<b>迴圈</b>逐位拆解數值的基礎，例如計算各位數字和或反轉數值。</div>
+</section>
+
+<!-- 9 時間換算 -->
+<section class="slide" data-title="應用三：單位換算">
+  <div class="s-head tight"><p class="eyebrow">MOD % 用途三</p><h2>單位換算：秒轉換為時分秒<small>按「下一步」逐步檢視拆解過程</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:14px">
+      <label class="fld">總秒數 s = <input type="number" id="tmS" value="3725" style="width:112px;font-size:17px"></label>
+      <button class="btn pri sm" id="tmNext">下一步 ▶</button>
+      <button class="btn sm" id="tmReset">↺ 重設</button>
+    </div>
+    <div class="stack" style="gap:4px" id="tmSteps"></div>
+    <div class="note mt16">通則：<code class="inl">/</code> 求得較大單位的數量，<code class="inl">%</code> 求得換算後的剩餘量。分鐘轉小時、公分轉公尺、幣值兌換皆適用此模式。</div>
+  </div>
+  <div class="s-foot"><code class="inl">s % 3600 / 60</code> 依<b>由左至右</b>求值，先取餘數再除，恰為所需的順序。驗算：1×3600 + 2×60 + 5 = 3725。</div>
+</section>
+
+<!-- 10 循環 -->
+<section class="slide" data-title="應用四：週期性運算">
+  <div class="s-head tight"><p class="eyebrow">MOD % 用途四</p><h2>循環：超出範圍後回到起點<small>調整起始日與天數，可檢視結果落點</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:24px">
+      <div class="wheel" id="wkWheel"></div>
+      <div class="stack">
+        <div class="card flat">
+          <div class="row mid mb12" style="gap:14px">
+            <label class="fld">今天是 <select id="wkToday">
+              <option value="0">星期日</option><option value="1">星期一</option>
+              <option value="2" selected>星期二</option><option value="3">星期三</option>
+              <option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option>
+            </select></label>
+            <label class="fld">往後 <input type="number" id="wkN" value="100" style="width:82px"> 天</label>
+          </div>
+          <div class="calcline mono" id="wkCalc" style="font-size:19px"></div>
+          <p class="small mt8 mb0" id="wkAns" style="color:var(--accent);font-weight:700;font-size:17px"></p>
+        </div>
+        <div class="card">
+          <div class="lbl">另一個例子　時鐘</div>
+          <div class="code xs nonum mb8"><pre>(now + h) % 24
+(9 + 50) % 24 → 59 % 24 → 11</pre></div>
+          <p class="small mb0">現在 9 點，50 小時後是 <b>11 點</b>。24 小時制就用 % 24。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">% n</code> 的結果恆落在 <b>0 至 n−1</b> 之間，因此適用於具週期性的問題，例如陣列的環狀索引。</div>
+</section>
+
+<!-- 11 負數小數 0 -->
+<section class="slide" data-title="負數、浮點數與 0 的行為">
+  <div class="s-head"><p class="eyebrow">MOD %</p><h2>% 套用於負數、浮點數與 0 的行為</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>運算式</th><th>結果</th><th>說明</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="m">-7 % 3</td><td class="m"><b>-1</b></td><td>正負號<b>跟著左邊</b>（被除數）</td></tr>
+          <tr><td class="m">7 % -3</td><td class="m">1</td><td>右邊的負號不影響結果</td></tr>
+          <tr><td class="m">-6 % 3</td><td class="m">0</td><td>整除還是 0</td></tr>
+          <tr><td class="m">7.5 % 2</td><td class="m">1.5</td><td>double 也可以取餘數</td></tr>
+          <tr><td class="m">7 % 2.5</td><td class="m">2.0</td><td>double 也可以取餘數</td></tr>
+          <tr><td class="m">10 % 0</td><td class="m" style="color:var(--bad)"><b>報錯</b></td><td class="m">ArithmeticException: / by zero</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="card warn">
+          <div class="lbl">為什麼 -7 % 3 是 -1</div>
+          <p class="small mb0">Java 的整數除法是「<b>往 0 砍</b>」：<code class="inl">-7 / 3 = -2.33</code> 砍成 <b>-2</b>。<br>代回驗算公式 <code class="inl">-7 = (-2) × 3 + (-1)</code>，餘數只能是 <b>-1</b>。</p>
+        </div>
+        <div class="note teal">如果一定要讓結果落在 0 ～ b−1（例如<b>往回推</b>幾天是星期幾），就用 <code class="inl">Math.floorMod(a, b)</code>。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">本頁為補充說明，其中第一列須特別留意：Java 的 % 結果其正負號與被除數相同，與數學上定義於非負區間的模運算不同。</div>
+</section>
+
+<!-- 12 -->
+<section class="slide chapter" data-title="02 跳脫字元">
+  <p class="num">02</p><h2>跳脫字元</h2><p>Escape Sequence：在字串裡放進「打不進去」的字。想印出雙引號、想換行、想印 Windows 路徑的反斜線，該怎麼寫？</p>
+</section>
+
+<!-- 13 問題 -->
+<section class="slide" data-title="字串中的雙引號">
+  <div class="s-head"><p class="eyebrow">跳脫字元</p><h2>字串中的雙引號會提前終止字串常值</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div>
+        <div class="cmp bad mb12">
+          <h4>想印出：他說 "Hi"</h4>
+          <div class="code sm nonum"><pre>System.out.println("他說 "Hi"");</pre></div>
+          <p class="mt8 mb0">Java 看到的是三段：<code class="inl">"他說 "</code>　<code class="inl">Hi</code>　<code class="inl">""</code><br>
+          <b>第二個 " 就把字串結束了</b>，Hi 變成看不懂的東西。</p>
+        </div>
+        <div class="cmp good">
+          <h4>在 " 前面加上反斜線</h4>
+          <div class="code sm nonum"><pre>System.out.println("他說 \"Hi\"");</pre></div>
+          <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out">他說 "Hi"</div></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card warn">
+          <div class="lbl">反斜線 backslash</div>
+          <div class="mono center" style="font-size:52px;color:var(--accent);line-height:1">\</div>
+          <p class="small mt8 mb0">意思是：「<b>下一個字不要照平常的意思解讀</b>」。</p>
+        </div>
+        <div class="note"><b>鍵盤位置</b>　反斜線 <code class="inl">\</code> 在 <span class="kbd">Enter</span> 上方，<b>不是</b>除號 <code class="inl">/</code>，方向相反。</div>
+        <div class="card tint"><p class="small mb0">「反斜線 + 一個字」的組合叫<b>跳脫字元</b>。雖然寫起來是兩個字，但在字串裡<b>只算一個字元</b>。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 跳脫字元 playground -->
+<section class="slide" data-title="跳脫序列測試">
+  <div class="s-head tight"><p class="eyebrow">跳脫字元</p><h2>常用的跳脫序列<small>於左側輸入字串內容，可檢視實際輸出</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <table class="t compact mb12">
+          <thead><tr><th>寫法</th><th>意思</th><th>範例</th><th>印出</th></tr></thead>
+          <tbody>
+            <tr><td class="m">\n</td><td>換行 newline</td><td class="m">"A\nB"</td><td class="m">A（換行）B</td></tr>
+            <tr><td class="m">\t</td><td>Tab 對齊</td><td class="m">"A\tB"</td><td class="m">A　　　B</td></tr>
+            <tr><td class="m">\"</td><td>雙引號</td><td class="m">"說\"嗨\""</td><td class="m">說"嗨"</td></tr>
+            <tr><td class="m">\'</td><td>單引號</td><td class="m">char c = '\'';</td><td class="m">'</td></tr>
+            <tr><td class="m">\\</td><td>反斜線本身</td><td class="m">"C:\\java"</td><td class="m">C:\java</td></tr>
+          </tbody>
+        </table>
+        <div class="card flat">
+          <div class="lbl">輸入 println 括號內的字串內容</div>
+          <input type="text" id="escIn" maxlength="70" value="姓名\t國文\t數學\nAmy\t95\t88" style="width:100%;font-size:14px" spellcheck="false">
+          <div class="row wrap mt8" style="gap:6px" id="escPre"></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="code sm nonum"><pre data-done="1" id="escCode"></pre></div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out slot" id="escOut" style="height:104px;white-space:pre"></div></div>
+        <p class="small mb0 slot" id="escMsg" style="font-weight:600;height:44px"></p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">"A\tB".length()</code> 為 <b>3</b>：跳脫序列 <code class="inl">\t</code> 在字串中只佔一個字元。<br>printf 中的 <code class="inl">%</code> 須以 <code class="inl">%%</code> 表示，而非 <code class="inl">\%</code>。</div>
+</section>
+
+<!-- 15 三個錯 -->
+<section class="slide" data-title="跳脫序列：三類常見錯誤">
+  <div class="s-head"><p class="eyebrow">跳脫字元</p><h2>三個容易錯的地方</h2></div>
+  <div class="s-body">
+    <div class="grid g3" style="gap:14px">
+      <div>
+        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">1</span><b>斜線方向打反</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>"Hi/n"  → 印出 Hi/n</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>"Hi\n"  → Hi 然後換行</pre></div></div>
+        <p class="xsmall mt8 mb0"><code class="inl">/</code> 是普通的字，<b>不會跳脫</b>，Java 也不會報錯，只會老老實實印出 /n，輸出比對就錯。</p>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">2</span><b>路徑只寫一個 \</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>"C:\java"  → 編譯錯誤
+"C:\new"   → \n 變成換行</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>"C:\\java"　"C:\\new"</pre></div></div>
+        <p class="xsmall mt8 mb0"><code class="inl">\j</code> 不是跳脫字元會報錯；<code class="inl">\n</code> 剛好<b>是</b>，不報錯但莫名換行，<b>更難發現</b>。</p>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">3</span><b>printf 印出 %</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>printf("85\%")  → 編譯錯誤</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>printf("85%%")  → 85%</pre></div></div>
+        <p class="xsmall mt8 mb0"><code class="inl">%</code> 是 printf 的規則，要用 <code class="inl">%%</code> 處理，<b>不是反斜線</b>。</p>
+      </div>
+    </div>
+    <div class="note mt16">看到 <code class="inl">Invalid escape sequence</code>：檢查 <code class="inl">\</code> 後面是不是 <b>n、t、"、'、\</b> 其中之一。</div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide chapter" data-title="03 String Method">
+  <p class="num">03</p><h2>String Method</h2><p>字串的工具箱：量長度、換大小寫、取字元、找位置、切一段。呼叫方式與 Math 類別完全一樣。</p>
+</section>
+
+<!-- 17 格子 -->
+<section class="slide" data-title="字串與索引">
+  <div class="s-head tight"><p class="eyebrow">String</p><h2>字串為帶有索引的字元序列<small>本節所有 String 方法皆以此模型為基礎</small></h2></div>
+  <div class="s-body">
+    <div class="code sm nonum mb12"><pre>String s = "Hello Java";</pre></div>
+    <div class="cells mb16" style="justify-content:flex-start" id="idxCells"></div>
+    <div class="grid g3" style="gap:16px">
+      <div class="card"><div class="row mid mb4"><span class="n">1</span><b>index 從 0 開始</b></div>
+        <p class="small mb0">第一個字是<b>第 0 格</b>，不是第 1 格。</p></div>
+      <div class="card"><div class="row mid mb4"><span class="n">2</span><b>最後一格 = 長度 − 1</b></div>
+        <p class="small mb0">10 個字，編號是 <b>0 ～ 9</b>。</p></div>
+      <div class="card"><div class="row mid mb4"><span class="n">3</span><b>空白也算一格</b></div>
+        <p class="small mb0">第 5 格放的是<b>空白字元</b>。</p></div>
+    </div>
+  </div>
+  <div class="s-foot">char 代表單一字元，而<b>字串即為字元依序排列而成的序列</b>。後續數頁皆以此圖為參照。</div>
+</section>
+
+<!-- 18 呼叫寫法 -->
+<section class="slide" data-title="String 方法的呼叫語法">
+  <div class="s-head"><p class="eyebrow">String</p><h2>呼叫 String Method 的寫法</h2></div>
+  <div class="s-body">
+    <table class="t mb16">
+      <thead><tr><th class="m">s</th><th class="m">.</th><th class="m">substring</th><th class="m">(0, 5)</th><th class="m">;</th></tr></thead>
+      <tbody><tr>
+        <td><b>變數名稱</b><br><span class="xsmall muted">哪一個字串</span></td>
+        <td><b>點</b><br><span class="xsmall muted">「的」</span></td>
+        <td><b>方法名稱</b><br><span class="xsmall muted">要做的工作</span></td>
+        <td><b>參數</b><br><span class="xsmall muted">沒有參數也要寫 ( )</span></td>
+        <td><b>分號</b><br><span class="xsmall muted">敘述結束</span></td>
+      </tr></tbody>
+    </table>
+    <div class="grid g3" style="gap:16px">
+      <div class="card"><div class="lbl">Math：類別的方法</div><div class="code xs nonum mb8"><pre>Math.pow(2, 3)</pre></div><p class="small mb0"><b>類別名</b>.方法名</p></div>
+      <div class="card"><div class="lbl">Scanner：物件的方法</div><div class="code xs nonum mb8"><pre>sc.nextInt()</pre></div><p class="small mb0"><b>變數名</b>.方法名</p></div>
+      <div class="card warn"><div class="lbl">String（本週）</div><div class="code xs nonum mb8"><pre>s.length()</pre></div><p class="small mb0"><b>變數名</b>.方法名，跟 Scanner 一樣</p></div>
+    </div>
+    <div class="note mt16">String 的方法是「<b>對某一個字串</b>」做事，所以前面放的是<b>變數名稱</b>，不是 String。<br>常見錯誤是寫成 <code class="inl">String.length(s)</code>，Eclipse 會報錯。也可以直接對字串常數呼叫，例如 <code class="inl">"Hello".length()</code>。</div>
+  </div>
+</section>
+
+<!-- 19 方法一覽 -->
+<section class="slide" data-title="本節的 String 方法">
+  <div class="s-head"><p class="eyebrow">String</p><h2>本週要學的 String Method<small>String s = "Hello Java";</small></h2></div>
+  <div class="s-body">
+    <table class="t">
+      <thead><tr><th>方法</th><th>功能</th><th>範例</th><th>結果</th><th>回傳型態</th></tr></thead>
+      <tbody>
+        <tr><td class="m">length()</td><td>字元個數</td><td class="m">s.length()</td><td class="m">10</td><td class="m">int</td></tr>
+        <tr><td class="m">toUpperCase()</td><td>全部轉大寫</td><td class="m">s.toUpperCase()</td><td class="m">"HELLO JAVA"</td><td class="m">String</td></tr>
+        <tr><td class="m">toLowerCase()</td><td>全部轉小寫</td><td class="m">s.toLowerCase()</td><td class="m">"hello java"</td><td class="m">String</td></tr>
+        <tr><td class="m">charAt(i)</td><td>取第 i 格的字</td><td class="m">s.charAt(1)</td><td class="m">'e'</td><td class="m">char</td></tr>
+        <tr><td class="m">strip()</td><td>去掉頭尾空白</td><td class="m">"  Hi  ".strip()</td><td class="m">"Hi"</td><td class="m">String</td></tr>
+        <tr><td class="m">isBlank()</td><td>是不是空白</td><td class="m">"   ".isBlank()</td><td class="m">true</td><td class="m">boolean</td></tr>
+        <tr class="hl"><td class="m"><b>indexOf(str)</b></td><td>找出位置</td><td class="m">s.indexOf("Java")</td><td class="m">6</td><td class="m">int</td></tr>
+        <tr class="hl"><td class="m"><b>substring(a, b)</b></td><td>切出一段</td><td class="m">s.substring(0, 5)</td><td class="m">"Hello"</td><td class="m">String</td></tr>
+      </tbody>
+    </table>
+    <div class="note mt16">與呼叫 Math 的方法相同，使用任何方法皆須掌握<b>參數的型態與回傳值的型態</b>；回傳型態決定接收結果時應宣告何種變數。<br>方法名稱不需記誦，在 Eclipse 中輸入點號即會列出。<code class="inl">strip</code> 與 <code class="inl">isBlank</code> 自 Java 11 起提供。</div>
+  </div>
+</section>
+
+<!-- 20 接住回傳值 -->
+<section class="slide" data-title="String 方法不會修改原字串">
+  <div class="s-head"><p class="eyebrow">toUpperCase / strip</p><h2>String 的方法不會修改原字串</h2></div>
+  <div class="s-body">
+    <div class="grid g2 mb16" style="gap:20px">
+      <div class="cmp bad">
+        <h4>呼叫了，但沒有接住</h4>
+        <div class="code sm nonum"><pre>String s = "Java";
+s.toUpperCase();
+System.out.println(s);   // Java</pre></div>
+      </div>
+      <div class="cmp good">
+        <h4>用變數接住回傳值</h4>
+        <div class="code sm nonum"><pre>String s = "Java";
+s = s.toUpperCase();
+System.out.println(s);   // JAVA</pre></div>
+      </div>
+    </div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div class="card warn">
+        <div class="lbl">String 是不可改變的（immutable）</div>
+        <p class="small mb0">String 物件建立後其內容不可變更，所有方法皆<b>不會修改原字串</b>，而是回傳一個<b>新的字串物件</b>，須以變數接收。<br>此性質與 <code class="inl">Math.sqrt(16)</code> 相同：未接收回傳值，運算結果即被捨棄。<br>本節所有 String 方法皆適用此規則，包含 strip 與 substring。</p>
+      </div>
+      <div class="stack">
+        <div class="card"><div class="lbl">strip() 去掉頭尾空白，中間保留</div>
+          <div class="code xs nonum"><pre>"  Hello Java  ".strip()
+→ "Hello Java"</pre></div>
+          <p class="xsmall mt8 mb0">舊的 <code class="inl">trim()</code> 只認得半形空白；<b><code class="inl">strip()</code> 連全形空白「　」也會去掉</b>，所以這學期統一用 strip。</p></div>
+        <div class="note teal"><b>用途</b>　<code class="inl">sc.nextLine()</code> 讀進來的資料，先 strip() 再處理，使用者多打的空白就不會造成錯誤。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 String 實驗室 -->
+<section class="slide" data-title="String 方法測試">
+  <div class="s-head tight"><p class="eyebrow">String　實驗室</p><h2>charAt、substring 與 indexOf<small>更換字串或調整參數，可檢視選取的範圍</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <label class="fld">String s = <input type="text" id="slabS" maxlength="16" value="Hello Java" style="width:230px;font-size:15px" spellcheck="false"></label>
+      <span class="small muted" id="slabLen"></span>
+    </div>
+    <div class="knife mb16" style="padding-top:16px">
+      <div class="cells" id="slabCells" style="position:relative"></div>
+    </div>
+    <div class="tabs mb12" id="slabTabs">
+      <button data-t="charAt" class="on">charAt(i)</button>
+      <button data-t="substring">substring(a, b)</button>
+      <button data-t="indexOf">indexOf(str)</button>
+    </div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div id="slabCtrl"></div>
+      <div class="stack">
+        <div class="code sm nonum"><pre data-done="1" id="slabCode"></pre></div>
+        <div class="card slot" id="slabWhy" style="padding:11px 14px;height:84px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">substring 的兩個參數代表<b>切分的位置</b>而非字元本身，區間為左閉右開：<code class="inl">(0, 5)</code> 取得索引 0 至 4 的字元，<b>不含索引 5</b>。</div>
+</section>
+
+<!-- 22 indexOf 細節 -->
+<section class="slide" data-title="indexOf：回傳子字串的索引">
+  <div class="s-head"><p class="eyebrow">indexOf</p><h2>indexOf：回傳子字串的起始索引<small>String s = "banana";</small></h2></div>
+  <div class="s-body">
+    <div class="cells mb16" style="justify-content:flex-start">
+      <div class="cell"><div class="i">0</div><div class="c">b</div></div>
+      <div class="cell"><div class="i">1</div><div class="c">a</div></div>
+      <div class="cell"><div class="i">2</div><div class="c">n</div></div>
+      <div class="cell"><div class="i">3</div><div class="c">a</div></div>
+      <div class="cell"><div class="i">4</div><div class="c">n</div></div>
+      <div class="cell"><div class="i">5</div><div class="c">a</div></div>
+    </div>
+    <table class="t compact">
+      <thead><tr><th>呼叫</th><th>結果</th><th>說明</th></tr></thead>
+      <tbody>
+        <tr><td class="m">s.indexOf("a")</td><td class="m"><b>1</b></td><td>從頭找，回傳<b>第一個</b>出現的位置</td></tr>
+        <tr><td class="m">s.indexOf("na")</td><td class="m"><b>2</b></td><td>找一段字時，回傳這段字<b>開頭</b>那一格</td></tr>
+        <tr><td class="m">s.indexOf("a", 2)</td><td class="m"><b>3</b></td><td>第二個參數：從第 2 格<b>開始往後找</b></td></tr>
+        <tr><td class="m">s.lastIndexOf("a")</td><td class="m"><b>5</b></td><td>從後面找，回傳<b>最後一個</b>的位置</td></tr>
+        <tr class="hl"><td class="m">s.indexOf("x")</td><td class="m"><b>-1</b></td><td>找不到就回傳 <b>-1</b>，<b>不會中止執行</b></td></tr>
+        <tr><td class="m">s.indexOf("A")</td><td class="m">-1</td><td>大小寫不同，也算找不到</td></tr>
+      </tbody>
+    </table>
+    <div class="note mt16"><b>-1 不是合法的格子編號</b>，所以 Java 用它代表「沒有」。如果不想分大小寫，可以<b>先 toLowerCase 再找</b>。</div>
+  </div>
+</section>
+
+<!-- 23 並排比較 -->
+<section class="slide" data-title="indexOf 與 substring 的對偶關係">
+  <div class="s-head tight"><p class="eyebrow">indexOf vs substring</p><h2>indexOf 與 substring 的對偶關係<small>本節的核心對照</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb16" style="gap:22px;justify-content:center">
+      <div class="card" style="min-width:230px;text-align:center">
+        <div class="pill t mb8">indexOf</div>
+        <div class="row mid" style="justify-content:center;gap:10px">
+          <span class="mono" style="font-size:17px">"Java"</span>
+          <span class="muted">→</span>
+          <span class="mono" style="font-size:21px;color:var(--accent);font-weight:700">6</span>
+        </div>
+        <p class="small mt8 mb0">給它「<b>字</b>」，還你「<b>位置</b>」</p>
+      </div>
+      <div class="card" style="min-width:230px;text-align:center">
+        <div class="pill o mb8">substring</div>
+        <div class="row mid" style="justify-content:center;gap:10px">
+          <span class="mono" style="font-size:21px;color:var(--teal);font-weight:700">6</span>
+          <span class="muted">→</span>
+          <span class="mono" style="font-size:17px">"Java"</span>
+        </div>
+        <p class="small mt8 mb0">給它「<b>位置</b>」，還你「<b>字</b>」</p>
+      </div>
+    </div>
+    <table class="t compact">
+      <thead><tr><th style="width:120px"></th><th>indexOf</th><th>substring</th></tr></thead>
+      <tbody>
+        <tr><td><b>它在問</b></td><td>這段字<b>在哪裡</b>？</td><td>這個<b>範圍的字</b>是什麼？</td></tr>
+        <tr><td><b>放進去</b></td><td>要找的字（<span class="mono">String</span>）</td><td>位置（<span class="mono">int</span>）</td></tr>
+        <tr><td><b>拿回來</b></td><td>位置（<span class="mono">int</span>）</td><td>一段字（<span class="mono">String</span>）</td></tr>
+        <tr><td><b>寫法</b></td><td class="m">indexOf(str)　indexOf(str, from)</td><td class="m">substring(begin)　substring(begin, end)</td></tr>
+        <tr class="hl"><td><b>出問題時</b></td><td>找不到 → 回傳 <b>−1</b>，不中斷執行</td><td>超出範圍 → <b>程式拋出例外</b></td></tr>
+        <tr><td><b>拼法</b></td><td class="m">index + Of，<b>O 大寫</b></td><td class="m">sub + string，<b>全部小寫</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="s-foot">將 indexOf 的結果傳入 substring 前須先排除 <b>−1</b> 的情況，學過 if 之後即可加上檢查。若誤寫為 <code class="inl">subString</code> 或 <code class="inl">indexof</code>，編譯器會回報 <code class="inl">The method … is undefined for the type String</code>。</div>
+</section>
+
+<!-- 24 四個錯 -->
+<section class="slide dense" data-title="indexOf / substring：四類常見錯誤">
+  <div class="s-head"><p class="eyebrow">indexOf / substring</p><h2>四個容易錯的地方</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:16px">
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">1</span><b>以為結尾那格會包含</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>"Hello".substring(0, 4) → "Hell"</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>"Hello".substring(0, 5) → "Hello"</pre></div></div>
+        <p class="xsmall mt8 mb0">要拿到第 4 格，<b>結尾就要寫 5</b>。用刀子的圖去想就不會錯。</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">2</span><b>方法名稱大小寫拼錯</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>s.subString(0, 3)　s.indexof("a")</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>s.substring(0, 3)　s.indexOf("a")</pre></div></div>
+        <p class="xsmall mt8 mb0">打點讓 Eclipse 列出選單，就不會拼錯。</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">3</span><b>找不到的 -1 直接拿去切</b></div>
+        <div class="code xs nonum mb8"><pre>String email = "amy.gmail.com";
+int at = email.indexOf("@");   // -1
+email.substring(0, at);        // 拋出例外</pre></div>
+        <p class="xsmall mb0" style="color:var(--bad)">StringIndexOutOfBoundsException: begin 0, end -1</p>
+        <p class="xsmall mt4 mb0"><b>組合使用時最危險。</b>測資一定要包含「找不到」的情況。</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">4</span><b>開頭比結尾大、或超過長度</b></div>
+        <div class="code xs nonum mb8"><pre>"Hello".substring(4, 2)  // 拋出例外
+"Hello".substring(2, 9)  // 拋出例外</pre></div>
+        <div class="note" style="padding:7px 11px"><b>規則</b>　<code class="inl">0 ≤ begin ≤ end ≤ length()</code></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">charAt 亦受相同限制：<code class="inl">"Hello Java".charAt(10)</code> 會拋出 StringIndexOutOfBoundsException，因合法索引僅 0 至 9。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+
+  /* ---- 4 分組與餘數 ---- */
+  (function(){
+    var a=$('#cdA'); if(!a) return;
+    function draw(){
+      var A=+$('#cdA').value, B=+$('#cdB').value;
+      $('#cdAv').textContent=A; $('#cdBv').textContent=B;
+      var full=Math.floor(A/B), rem=A%B, html='';
+      var cols=Math.min(B,5);
+      for(var i=0;i<full;i++){
+        html+='<div class="bag"><div class="dots" style="grid-template-columns:repeat('+cols+',1fr)">'+
+          Array(B).fill('<div class="d"></div>').join('')+'</div><div class="cap">第 '+(i+1)+' 組</div></div>';
+      }
+      if(rem>0){
+        html+='<div class="bag part"><div class="dots" style="grid-template-columns:repeat('+cols+',1fr)">'+
+          Array(rem).fill('<div class="d"></div>').join('')+'</div><div class="cap">剩下</div></div>';
+      }
+      if(!html) html='<span class="small muted">無資料</span>';
+      $('#cdBags').innerHTML=html;
+      $('#cdAns').innerHTML=
+        '<div class="box"><div class="cap mono">'+A+' / '+B+'</div><div class="val">'+full+'</div><div class="ty">商 quotient　完整的組數</div></div>'+
+        '<div class="box"><div class="cap mono">'+A+' % '+B+'</div><div class="val active">'+rem+'</div><div class="ty">餘數 remainder　剩餘量</div></div>'+
+        '<div class="small muted" style="align-self:center;max-width:290px">驗算：'+full+' × '+B+' + '+rem+' = <b>'+(full*B+rem)+'</b>　'+
+        (A<B&&A>0?'<br><b style="color:var(--accent)">'+A+' 顆裝不滿一袋，所以 0 袋、剩 '+A+' 顆。</b>':'')+'</div>';
+    }
+    ['#cdA','#cdB'].forEach(function(s){ $(s).addEventListener('input',draw); }); draw();
+  })();
+
+  /* ---- 6 優先順序 ---- */
+  (function(){
+    var row=$('#precRow'); if(!row) return;
+    var qs=[
+      {e:'10 + 7 % 3', steps:['先算 7 % 3 = <b>1</b>','再算 10 + 1'], r:11, wrong:'很多人從左算到右得到 17 % 3 = 2'},
+      {e:'20 % 6 * 2', steps:['% 和 * 同一級，<b>由左往右</b>','先算 20 % 6 = <b>2</b>，再 2 × 2'], r:4, wrong:'如果先算 6 * 2 = 12，20 % 12 = 8 就錯了'},
+      {e:'(10 + 7) % 3', steps:['括號最優先，先算 10 + 7 = <b>17</b>','再算 17 % 3'], r:2, wrong:''}
+    ];
+    var open=[false,false,false];
+    function draw(){
+      row.innerHTML=qs.map(function(q,i){
+        return '<div class="card'+(open[i]?' warn':'')+'" data-i="'+i+'" style="cursor:pointer">'+
+          '<div class="mono mb8" style="font-size:21px;font-weight:700">'+esc(q.e)+'</div>'+
+          (open[i]
+            ? '<div class="small">'+q.steps.map(function(s){return '→ '+s;}).join('<br>')+'</div>'+
+              '<div class="mono mt8" style="font-size:25px;font-weight:700;color:var(--accent)">= '+q.r+'</div>'+
+              (q.wrong?'<p class="xsmall mt8 mb0" style="color:var(--bad)">✗ '+q.wrong+'</p>':'')
+            : '<p class="small muted mb0">點一下看答案</p>')+
+          '</div>';
+      }).join('');
+    }
+    row.addEventListener('click',function(e){
+      var c=e.target.closest('[data-i]'); if(!c) return;
+      open[+c.dataset.i]=!open[+c.dataset.i]; draw();
+    });
+    draw();
+  })();
+
+  /* ---- 7 奇偶 ---- */
+  (function(){
+    var n=$('#oeN'); if(!n) return;
+    function draw(){
+      var N=parseInt(n.value,10); if(isNaN(N)) N=0;
+      var src='int n = '+N+';\n'+
+        'System.out.println(n % 2 == 0);\n'+
+        'System.out.println(n % 3 == 0);\n'+
+        'System.out.println(n % 5 == 0);';
+      $('#oeCode').innerHTML=Deck.hl(src);
+      function b(v){ return '<span style="color:'+(v?'#8fb98f':'#e0a05f')+'">'+v+'</span>'; }
+      $('#oeOut').innerHTML=[b(N%2===0),b(N%3===0),b(N%5===0)].join('\n')+'\n<span class="cursor"></span>';
+    }
+    n.addEventListener('input',draw); draw();
+  })();
+
+  /* ---- 8 拆位數 ---- */
+  (function(){
+    var n=$('#dgN'); if(!n) return;
+    var sel=null;
+    function draw(){
+      var s=String(Math.abs(parseInt(n.value,10)||0));
+      var L=s.length;
+      $('#dgRow').innerHTML=s.split('').map(function(c,i){
+        var place=L-1-i; // 0=個位
+        var names=['個位','十位','百位','千位','萬位','十萬位'];
+        return '<div class="digit'+(sel===place?' on':'')+'" data-p="'+place+'" style="cursor:pointer">'+
+          '<div class="v">'+c+'</div><div class="n">'+(names[place]||('10^'+place))+'</div></div>';
+      }).join('');
+      if(sel==null || sel>=L){
+        $('#dgWhy').innerHTML='<p class="small muted mb0">點上面任一位數字，看它怎麼被取出來。</p>';
+      } else {
+        var num=parseInt(s,10);
+        var div=Math.pow(10,sel);
+        var pushed=Math.floor(num/div);
+        var val=sel===L-1 ? pushed : pushed%10;
+        var expr = sel===0 ? 'n % 10'
+                 : (sel===L-1 ? 'n / '+div
+                 : 'n / '+div+' % 10');
+        $('#dgWhy').innerHTML=
+          '<div class="lbl">取出這一位的寫法</div>'+
+          '<div class="code xs nonum mb8"><pre>'+Deck.hl(expr+'   // '+val)+'</pre></div>'+
+          '<p class="small mb0 mono">'+
+          (sel>0 ? num+' / '+div+' → <b>'+pushed+'</b>　（把它推到個位）<br>' : '')+
+          (sel<L-1 ? pushed+' % 10 → <b style="color:var(--accent)">'+val+'</b>　（取出個位）'
+                   : '已經是最高位，<b style="color:var(--accent)">'+val+'</b>')+'</p>';
+      }
+    }
+    $('#dgRow').addEventListener('click',function(e){
+      var d=e.target.closest('[data-p]'); if(!d) return;
+      sel = (+d.dataset.p===sel) ? null : +d.dataset.p; draw();
+    });
+    n.addEventListener('input',function(){ sel=null; draw(); });
+    draw();
+  })();
+
+  /* ---- 9 時間換算 ---- */
+  (function(){
+    var s=$('#tmS'); if(!s) return;
+    var k=0;
+    function draw(){
+      var S=Math.max(0,parseInt(s.value,10)||0);
+      var h=Math.floor(S/3600), m2=S%3600, m=Math.floor(m2/60), sec=S%60;
+      var steps=[
+        {hd:'① 小時　s / 3600', eq:S+' / 3600 = '+h, res:h+' 時', note:S+' 裡面有 '+h+' 個 3600'},
+        {hd:'② 分鐘　s % 3600 / 60', eq:S+' % 3600 = '+m2+'<br>'+m2+' / 60 = '+m, res:m+' 分', note:'扣掉整小時剩下 '+m2+' 秒，裡面有 '+m+' 個 60'},
+        {hd:'③ 秒　s % 60', eq:S+' % 60 = '+sec, res:sec+' 秒', note:'整分鐘的部分都會被 % 掉'}
+      ];
+      $('#tmSteps').innerHTML=steps.map(function(x,i){
+        var on=i<k;
+        return '<div class="calcstep '+(on?'on':'')+'" style="border-left:3px solid '+(on?'var(--accent)':'var(--rule)')+';padding:9px 0 9px 15px;opacity:'+(on?1:.3)+'">'+
+          '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-bottom:4px">'+x.hd+'</div>'+
+          (on?'<div class="mono small" style="line-height:1.7">'+x.eq+'</div>'+
+             '<div class="row mid mt4" style="gap:12px"><span class="mono" style="font-size:23px;font-weight:700;color:var(--accent)">'+x.res+'</span>'+
+             '<span class="xsmall muted">'+x.note+'</span></div>'
+            :'<div class="small muted">…</div>')+'</div>';
+      }).join('')+
+      (k>=3?'<div class="note teal mt12">'+S+' 秒 = <b>'+h+' 時 '+m+' 分 '+sec+' 秒</b>　驗算：'+h+'×3600 + '+m+'×60 + '+sec+' = '+(h*3600+m*60+sec)+'</div>':'');
+      $('#tmNext').disabled = k>=3;
+    }
+    $('#tmNext').addEventListener('click',function(){ if(k<3){k++;draw();} });
+    $('#tmReset').addEventListener('click',function(){ k=0; draw(); });
+    s.addEventListener('input',function(){ draw(); });
+    draw();
+  })();
+
+  /* ---- 10 星期轉盤 ---- */
+  (function(){
+    var w=$('#wkWheel'); if(!w) return;
+    var names=['日','一','二','三','四','五','六'];
+    function draw(){
+      var t=+$('#wkToday').value, n=parseInt($('#wkN').value,10); if(isNaN(n)) n=0;
+      var ans=((t+n)%7+7)%7;
+      var R=86, cx=109, cy=109;
+      var html='';
+      for(var i=0;i<7;i++){
+        var ang=(-90+i*360/7)*Math.PI/180;
+        var x=cx+R*Math.cos(ang), y=cy+R*Math.sin(ang);
+        var cls = i===t ? 'start' : (i===ans ? 'end' : '');
+        html+='<div class="seg '+cls+'" style="left:'+x+'px;top:'+y+'px"><div>'+i+'</div><div class="d">'+names[i]+'</div></div>';
+      }
+      html+='<div class="hub">0 ～ 6<br>共 7 格</div>';
+      w.innerHTML=html;
+      $('#wkCalc').innerHTML='('+t+' + '+n+') % 7 → '+(t+n)+' % 7 → <span class="res">'+ans+'</span>';
+      $('#wkAns').textContent='答案：星期'+names[ans]+(t===ans&&n!==0?'（繞了整數圈，回到原點）':'');
+    }
+    ['#wkToday','#wkN'].forEach(function(s){ $(s).addEventListener('input',draw); $(s).addEventListener('change',draw); });
+    draw();
+  })();
+
+  /* ---- 14 跳脫字元 ---- */
+  (function(){
+    var inp=$('#escIn'); if(!inp) return;
+    $('#escPre').innerHTML=[
+      ['表格對齊','姓名\\t國文\\t數學\\nAmy\\t95\\t88'],
+      ['雙引號','他說：\\"加油！\\"'],
+      ['Windows 路徑','C:\\\\java\\\\hw1'],
+      ['方向打反（錯）','Hi/n下一行']
+    ].map(function(p){ return '<button class="btn sm" data-v="'+esc(p[1])+'">'+p[0]+'</button>'; }).join('');
+    function unescape_(s){
+      var out='', warn=null;
+      for(var i=0;i<s.length;i++){
+        if(s[i]==='\\'){
+          var c=s[i+1];
+          if(c==='n'){ out+='\n'; i++; }
+          else if(c==='t'){ out+='\t'; i++; }
+          else if(c==='"'){ out+='"'; i++; }
+          else if(c==="'"){ out+="'"; i++; }
+          else if(c==='\\'){ out+='\\'; i++; }
+          else { warn='Invalid escape sequence：\\'+(c||'')+' 不是合法的跳脫字元'; i++; }
+        } else out+=s[i];
+      }
+      return {out:out, warn:warn};
+    }
+    function draw(){
+      var v=inp.value;
+      $('#escCode').innerHTML=Deck.hl('System.out.println("'+v+'");');
+      var r=unescape_(v);
+      $('#escOut').innerHTML = r.warn
+        ? '<span style="color:#e06c5f">'+esc(r.warn)+'</span>'
+        : esc(r.out);
+      var msgs=[];
+      if(/\//.test(v) && /\/[nt]/.test(v)) msgs.push('<span style="color:var(--bad)">✗ 你用了斜線 / —— 它不會跳脫，會被原樣印出來。跳脫要用反斜線 \\</span>');
+      if(!r.warn) msgs.push('<span class="muted">字串長度 '+r.out.length+' 個字元（跳脫字元各算 1 個）</span>');
+      $('#escMsg').innerHTML=msgs.join('<br>');
+    }
+    $('#escPre').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-v]'); if(b){ inp.value=b.dataset.v; draw(); }
+    });
+    inp.addEventListener('input',draw); draw();
+  })();
+
+  /* ---- 17 index 格子（靜態） ---- */
+  (function(){
+    var c=$('#idxCells'); if(!c) return;
+    var s='Hello Java';
+    c.innerHTML=s.split('').map(function(ch,i){
+      return '<div class="cell"><div class="i">'+i+'</div><div class="c">'+(ch===' '?'<span class="sp">␣</span>':esc(ch))+'</div></div>';
+    }).join('')+'<div class="cell" style="margin-left:14px"><div class="i">&nbsp;</div><div class="c" style="border:none;background:transparent;font-size:13px;color:var(--ink-3);white-space:nowrap;padding-left:6px">length() = 10</div></div>';
+  })();
+
+  /* ---- 21 String 實驗室 ---- */
+  (function(){
+    var sIn=$('#slabS'); if(!sIn) return;
+    var mode='charAt', p={i:0, a:0, b:5, find:'Java'};
+    function cellsHtml(s, hiSet, selRange, marks){
+      var h='';
+      s.split('').forEach(function(ch,i){
+        var cls='';
+        if(hiSet && hiSet.indexOf(i)>=0) cls='on';
+        else if(selRange && i>=selRange[0] && i<selRange[1]) cls='sel';
+        h+='<div class="cell '+cls+'"><div class="i">'+i+'</div><div class="c">'+(ch===' '?'<span class="sp">␣</span>':esc(ch))+'</div></div>';
+      });
+      if(marks) marks.forEach(function(m){
+        h+='<div class="mark'+(m.k?' b2':'')+'" data-l="'+esc(m.l)+'" style="left:'+(m.at*40)+'px"></div>';
+      });
+      return h;
+    }
+    function draw(){
+      var s=sIn.value;
+      var L=s.length;
+      $('#slabLen').innerHTML='s.length() = <b>'+L+'</b>　最後一格是 <b>'+(L-1)+'</b>';
+      p.i=Math.min(p.i, Math.max(0,L-1));
+      p.b=Math.min(p.b, L); p.a=Math.min(p.a, p.b);
+      var hi=null, sel=null, marks=null, code='', why='';
+
+      if(mode==='charAt'){
+        var ok = p.i>=0 && p.i<L;
+        hi = ok?[p.i]:[];
+        code='s.charAt('+p.i+')';
+        $('#slabCtrl').innerHTML=
+          '<div class="card flat"><div class="lbl">i（要拿第幾格）</div>'+
+          '<div class="row mid" style="gap:12px"><input type="range" id="sl_i" min="0" max="'+Math.max(0,L)+'" value="'+p.i+'" style="flex:1">'+
+          '<b class="mono" style="font-size:19px;color:var(--accent);width:34px">'+p.i+'</b></div>'+
+          '<p class="small mt8 mb0">將 i 調整至 '+L+' 可檢視索引越界的結果。</p></div>';
+        why = ok
+          ? '回傳 <span class="mono"><b>\''+esc(s[p.i])+'\'</b></span>，型態是 <span class="tybadge">char</span>'+
+            (s[p.i]===' '?'　<span class="muted">（空白也是一個字元）</span>':'')
+          : '<span style="color:var(--bad)">StringIndexOutOfBoundsException</span><br><span class="small">只有 0 到 '+(L-1)+'，沒有第 '+p.i+' 格。</span>';
+        code += ok ? '   // \''+s[p.i]+'\'' : '   // 拋出例外！';
+      }
+      if(mode==='substring'){
+        sel=[p.a,p.b];
+        marks=[{at:p.a,l:p.a},{at:p.b,l:p.b,k:1}];
+        var okS = p.a<=p.b && p.b<=L;
+        code='s.substring('+p.a+', '+p.b+')'+(okS?'   // "'+s.slice(p.a,p.b)+'"':'   // 拋出例外！');
+        $('#slabCtrl').innerHTML=
+          '<div class="card flat"><div class="lbl">begin（第一刀）</div>'+
+          '<div class="row mid mb8" style="gap:12px"><input type="range" id="sl_a" min="0" max="'+L+'" value="'+p.a+'" style="flex:1">'+
+          '<b class="mono" style="font-size:19px;color:var(--accent);width:34px">'+p.a+'</b></div>'+
+          '<div class="lbl">end（第二刀，不包含）</div>'+
+          '<div class="row mid" style="gap:12px"><input type="range" id="sl_b" min="0" max="'+L+'" value="'+p.b+'" style="flex:1">'+
+          '<b class="mono" style="font-size:19px;color:var(--teal);width:34px">'+p.b+'</b></div>'+
+          '<p class="small mt8 mb0">長度 = end − begin = <b>'+(p.b-p.a)+'</b></p></div>';
+        why = okS
+          ? '回傳 <span class="mono"><b>"'+esc(s.slice(p.a,p.b))+'"</b></span>，型態是 <span class="tybadge">String</span><br>'+
+            '<span class="small">拿第 '+p.a+' ～ '+(p.b-1)+' 格，<b>第 '+p.b+' 格不要</b>。</span>'
+          : '<span style="color:var(--bad)">StringIndexOutOfBoundsException</span><br><span class="small">規則是 0 ≤ begin ≤ end ≤ length()。</span>';
+      }
+      if(mode==='indexOf'){
+        var at = p.find==='' ? 0 : s.indexOf(p.find);
+        hi = at>=0 && p.find ? Array.from({length:p.find.length},function(_,k){return at+k;}) : [];
+        code='s.indexOf("'+p.find+'")   // '+at;
+        $('#slabCtrl').innerHTML=
+          '<div class="card flat"><div class="lbl">要找的字串</div>'+
+          '<input type="text" id="sl_f" value="'+esc(p.find)+'" style="width:100%;font-size:15px" spellcheck="false">'+
+          '<div class="row wrap mt8" style="gap:6px">'+
+          ['Java','a','o','xyz','java'].map(function(x){ return '<button class="btn sm" data-f="'+esc(x)+'">'+esc(x)+'</button>'; }).join('')+
+          '</div></div>';
+        why = at>=0
+          ? '回傳 <span class="mono"><b>'+at+'</b></span>，型態是 <span class="tybadge">int</span><br>'+
+            '<span class="small">這段字從<b>第 '+at+' 格</b>開始。</span>'
+          : '回傳 <span class="mono"><b>-1</b></span>　<span class="small">找不到。<b>不會中止執行</b>，但 -1 拿去 substring 就會拋出例外。</span>';
+      }
+
+      $('#slabCells').innerHTML=cellsHtml(s, hi, sel, marks);
+      $('#slabCode').innerHTML=Deck.hl('String s = "'+s+'";\n'+code);
+      $('#slabWhy').innerHTML='<p class="small mb0">'+why+'</p>';
+
+      var si=$('#sl_i'); if(si) si.addEventListener('input',function(){ p.i=+this.value; draw(); });
+      var sa=$('#sl_a'); if(sa) sa.addEventListener('input',function(){ p.a=+this.value; if(p.a>p.b) p.b=p.a; draw(); });
+      var sb=$('#sl_b'); if(sb) sb.addEventListener('input',function(){ p.b=+this.value; draw(); });
+      var sf=$('#sl_f'); if(sf) sf.addEventListener('input',function(){ p.find=this.value; draw(); });
+      var ctl=$('#slabCtrl');
+      ctl.addEventListener('click',function(e){
+        var b=e.target.closest('button[data-f]'); if(b){ p.find=b.dataset.f; draw(); }
+      });
+    }
+    $('#slabTabs').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      mode=b.dataset.t;
+      $$('button',$('#slabTabs')).forEach(function(x){ x.classList.toggle('on', x===b); });
+      draw();
+    });
+    sIn.addEventListener('input',draw);
+    draw();
+  })();
+})();
+</script>
+</body>
+</html>

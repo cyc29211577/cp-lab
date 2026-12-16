@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 2 ｜ 註解・基本架構・執行順序</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* 巢狀架構圖 */
+.nest{ padding:13px 15px; border:1.5px solid var(--rule); border-radius:4px; transition:all .18s; background:#fff; }
+.nest + .nest{ margin-top:0; }
+.nest > .hd{ font-family:var(--mono); font-size:13px; font-weight:700; color:var(--ink-3); margin-bottom:9px; letter-spacing:.03em; }
+.nest.on{ border-color:var(--accent); background:var(--accent-bg); }
+.nest.on > .hd{ color:var(--accent); }
+.nest.dash{ border-style:dashed; }
+.nest .inner{ background:rgba(255,255,255,.6); }
+
+/* 關鍵字拆解 */
+.kwrow{ display:flex; gap:0; flex-wrap:wrap; font-family:var(--mono); font-size:19px; align-items:center; }
+.kwrow .k{ padding:6px 8px; border-radius:3px; cursor:pointer; transition:all .15s; border:1.5px solid transparent; }
+.kwrow .k:hover{ background:#f1f0ea; }
+.kwrow .k.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.kwrow .pl{ padding:6px 2px; color:var(--ink-3); }
+
+/* 括號配對 */
+.brace{ font-family:var(--mono); font-size:15px; line-height:1.75; white-space:pre; color:var(--ink-2); }
+.brace .b{ cursor:pointer; padding:0 2px; border-radius:2px; font-weight:700; }
+.brace .b:hover{ background:#eceae2; }
+.brace .b.m{ background:var(--accent); color:#fff; }
+.brace .b.m2{ background:var(--teal); color:#fff; }
+.brace .seg.lit{ background:rgba(192,95,29,.09); }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>Week 2</h1>
+  <p class="sub">註解　｜　程式基本架構　｜　執行順序與區塊</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="code sm" style="width:250px">
+      <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>public class Demo {
+    public static void main(String[] a) {
+        // 這一行電腦看不到
+        System.out.println("A");
+    }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="本週內容">
+  <div class="s-head"><p class="eyebrow">課程導覽</p><h2>本週內容<small>本單元語法增加不多，重點在理解 HelloWorld 程式骨架的結構與執行方式</small></h2></div>
+  <div class="s-body">
+    <div class="grid g4">
+      <div class="topic"><div class="idx">01</div><h3>註解</h3><div class="en">COMMENT</div><p>寫給人看的字，電腦會直接跳過。</p></div>
+      <div class="topic"><div class="idx">02</div><h3>基本架構</h3><div class="en">STRUCTURE</div><p>package、class、main 的包覆關係。</p></div>
+      <div class="topic"><div class="idx">03</div><h3>執行順序</h3><div class="en">TOP-DOWN</div><p>程式由上往下，一行一行往下跑。</p></div>
+      <div class="topic"><div class="idx">04</div><h3>區塊</h3><div class="en">BLOCK</div><p>一對大括號 <code class="inl">{ }</code> 就是一個範圍。</p></div>
+    </div>
+    <div class="note mt16">第四項的區塊概念是後續 <code class="inl">if</code> 與 <code class="inl">for</code> 的基礎：兩者都以大括號界定其作用範圍。</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide chapter" data-title="01 程式的註解">
+  <p class="num">01</p><h2>程式的註解</h2>
+  <p>Comment：寫給人看的說明文字。從註解開始，因為它最沒有壓力 —— 寫錯也不會影響程式。</p>
+</section>
+
+<!-- 4 註解互動 -->
+<section class="slide" data-title="註解：編譯器會忽略的文字">
+  <div class="s-head tight"><p class="eyebrow">註解</p><h2>註解：編譯器會忽略的文字<small>點選各行開關，模擬 Ctrl + / 的註解切換</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="code sm" id="cmtCode"><div class="bar"><span class="dot"></span><span class="name">Demo.java</span><span class="right" id="cmtHint">點下方按鈕切換註解</span></div><pre data-done="1"></pre></div>
+        <div class="ctrl mt8" id="cmtBtns"></div>
+      </div>
+      <div class="stack">
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="cmtOut"></div></div>
+        <div class="card">
+          <div class="lbl">定義</div>
+          <p class="small">原始碼中<b>不會被執行</b>的文字。編譯器在詞法分析階段即予略過，因此註解內容不受語法規則限制。</p>
+          <div class="hr"></div>
+          <div class="lbl">用途</div>
+          <ul style="padding-left:17px">
+            <li>記錄當下的設計意圖，供日後維護時參考</li>
+            <li>程式碼的閱讀者不只有作者本人</li>
+            <li>除錯時暫時停用特定幾行程式碼</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><b>快捷鍵</b>　選取程式碼後按 <span class="kbd">Ctrl</span>+<span class="kbd">/</span>（macOS：<span class="kbd">⌘</span>+<span class="kbd">/</span>）可切換註解狀態。除錯時常用來暫時停用部分程式碼。</div>
+</section>
+
+<!-- 5 註解寫法 -->
+<section class="slide" data-title="註解的兩種寫法">
+  <div class="s-head"><p class="eyebrow">註解</p><h2>兩種寫法</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:22px">
+      <div class="card">
+        <div class="row mid mb8"><span class="n">1</span><b class="mono" style="font-size:19px">//</b><span class="pill ghost" style="margin-left:auto">單行註解</span></div>
+        <p class="small">自 <code class="inl">//</code> 起至<b>該行結束</b>皆為註解。這是最常用的形式。
+        <div class="code sm nonum mt8"><pre>// 印出問候語
+System.out.println("Hi");
+
+System.out.println("Hi");  // 也可以放行尾</pre></div>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n">2</span><b class="mono" style="font-size:19px">/*&nbsp;&nbsp;*/</b><span class="pill ghost" style="margin-left:auto">多行註解</span></div>
+        <p class="small">自 <code class="inl">/*</code> 起至 <code class="inl">*/</code> 止，可<b>跨越多行</b>，通常用於說明一整段程式的功能。</p>
+        <div class="code sm nonum mt8"><pre>/* 這裡是
+   多行說明
+   想寫幾行都可以 */
+System.out.println("Hi");</pre></div>
+      </div>
+    </div>
+    <div class="note mt16"><b>注意</b>　<code class="inl">/* */</code> 不可巢狀，內部再出現一組會造成語法錯誤。另有文件註解 <code class="inl">/** */</code>，本週僅需辨識其形式。</div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide chapter" data-title="02 Java 程式的基本架構">
+  <p class="num">02</p><h2>Java 程式的基本架構</h2>
+  <p>Package、Class、Method 的包覆關係。以先前的 HelloWorld 為例，逐層拆解其結構。</p>
+</section>
+
+<!-- 7 巢狀架構 -->
+<section class="slide" data-title="由外而內的包覆關係">
+  <div class="s-head tight"><p class="eyebrow">基本架構</p><h2>由外而內的包覆關係<small>將游標移至各層可檢視說明</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:22px">
+      <div class="nest dash" data-l="project">
+        <div class="hd">project　專案</div>
+        <div class="nest inner" data-l="package">
+          <div class="hd">package　套件</div>
+          <div class="nest inner" data-l="class">
+            <div class="hd">class　類別</div>
+            <div class="nest inner" data-l="method">
+              <div class="hd">method　方法（main）</div>
+              <div class="nest inner" data-l="stmt" style="border-style:solid">
+                <div class="hd" style="margin-bottom:0">statement　敘述&nbsp;&nbsp;<span style="font-weight:400">System.out.println("Hi");</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="stack" id="nestInfo" style="gap:9px"></div>
+    </div>
+  </div>
+  <div class="s-foot">五層的對應關係：project 為 IDE 的管理單位，package 對應硬碟上的目錄，class 對應單一原始碼檔案，method 為一段具名的流程，statement 為一個動作。<b>project 以虛線表示</b>，因其屬於 IDE 的概念，不屬於 Java 語言規範。</div>
+</section>
+
+<!-- 8 package -->
+<section class="slide" data-title="package：類別的分類單位">
+  <div class="s-head"><p class="eyebrow">基本架構</p><h2>package：類別的分類單位</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="code">
+        <div class="bar"><span class="dot"></span><span class="name">HelloWorld.java</span></div>
+<pre>package week02;        // 一定要在第一行
+
+public class HelloWorld {
+    public static void main(String[] args) {
+
+    }
+}</pre>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="lbl">package 是什麼</div>
+          <p class="small mb0">把功能相關的 class 收在一起的<b>分類夾</b>。對應到硬碟上就是 <code class="inl">src</code> 底下的資料夾。宣告要寫在 .java 檔的<b>第一行</b>。</p>
+        </div>
+        <div class="card tint">
+          <div class="lbl">沒有寫 package 會怎樣</div>
+          <p class="small mb0">class 會被放進 <b>default package</b>。先前的 HelloWorld 即屬此種情況，語法上並無問題。</p>
+        </div>
+        <div class="note">本課程<b>不會使用 package</b>，僅須能辨識其形式。作答時建議省略，以免檔案路徑與類別宣告不符。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">建議實際開啟 <code class="inl">src</code> 目錄比對，確認 package 宣告與硬碟上的目錄結構一致。</div>
+</section>
+
+<!-- 9 class 拆解 -->
+<section class="slide" data-title="class：類別宣告">
+  <div class="s-head tight"><p class="eyebrow">基本架構</p><h2>class：類別宣告<small>點選下列各組成部分可檢視說明</small></h2></div>
+  <div class="s-body">
+    <div class="kwrow mb12" id="clsRow">
+      <span class="k" data-k="public">public</span><span class="pl">&nbsp;</span>
+      <span class="k" data-k="class">class</span><span class="pl">&nbsp;</span>
+      <span class="k" data-k="name">HelloWorld</span><span class="pl">&nbsp;</span>
+      <span class="k" data-k="brace">{ … }</span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div class="card" id="clsInfo" style="min-height:120px"></div>
+      <div class="stack">
+        <div class="cmp good">
+          <h4>檔名 ＝ 類別名（大小寫也要一樣）</h4>
+          <p class="mono"><code class="inl">class HelloWorld</code> → 必須存成 <code class="inl">HelloWorld.java</code></p>
+        </div>
+        <div class="card flat">
+          <div class="lbl">命名建議</div>
+          <ul style="padding-left:17px">
+            <li>類別名用<b>大寫開頭</b>的駝峰式，例如 <code class="inl">MyFirstApp</code></li>
+            <li>不要用中文，不要有空格</li>
+            <li>（對照：<b>變數</b>名用小寫開頭）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">可將檔名暫時改為與類別名不一致，觀察編譯錯誤出現的位置與訊息，再改回原狀。</div>
+</section>
+
+<!-- 10 main -->
+<section class="slide" data-title="main：程式的進入點">
+  <div class="s-head tight"><p class="eyebrow">基本架構</p><h2>main：程式的進入點<small>點選各關鍵字可檢視其作用</small></h2></div>
+  <div class="s-body">
+    <div class="kwrow mb12" id="mainRow" style="font-size:21px">
+      <span class="k" data-k="public">public</span><span class="pl">&nbsp;</span>
+      <span class="k" data-k="static">static</span><span class="pl">&nbsp;</span>
+      <span class="k" data-k="void">void</span><span class="pl">&nbsp;</span>
+      <span class="k" data-k="main">main</span>
+      <span class="pl">(</span><span class="k" data-k="args">String[] args</span><span class="pl">) {</span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div class="card" id="mainInfo" style="min-height:116px"></div>
+      <div class="stack">
+        <table class="t compact" id="mainTable"></table>
+      </div>
+    </div>
+    <div class="note mt12">這五個關鍵字此處先視為固定寫法，其語意待物件導向的單元再行說明。</div>
+  </div>
+  <div class="s-foot">main 方法的簽章必須完全相符。任一字元或大小寫不符，JVM 即無法辨識進入點，並產生 <code class="inl">could not find or load main class</code>。</div>
+</section>
+
+<!-- 11 四層合起來 -->
+<section class="slide" data-title="四層結構的完整對照">
+  <div class="s-head"><p class="eyebrow">基本架構</p><h2>四層結構的完整對照</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="code" id="allCode">
+        <div class="bar"><span class="dot"></span><span class="name">HelloWorld.java</span></div>
+<pre>package week02;   // 這學期的課程不用
+
+public class HelloWorld {
+
+    public static void main(String[] args) {
+        // 程式從這裡開始
+        System.out.println("Hello, World!");
+    }
+}</pre>
+      </div>
+      <div class="stack" id="allCards" style="gap:9px">
+        <div class="card" data-l="0" style="cursor:pointer"><div class="row mid mb4"><span class="n">1</span><b>套件宣告</b></div><p class="small mb0">第 1 行，宣告這支程式屬於 week02。</p></div>
+        <div class="card" data-l="2" style="cursor:pointer"><div class="row mid mb4"><span class="n">2</span><b>類別宣告</b></div><p class="small mb0">檔名必須是 <code class="inl">HelloWorld.java</code>。</p></div>
+        <div class="card" data-l="4" style="cursor:pointer"><div class="row mid mb4"><span class="n">3</span><b>主方法</b></div><p class="small mb0">JVM 從 main 的第一行開始執行。</p></div>
+        <div class="card" data-l="6" style="cursor:pointer"><div class="row mid mb4"><span class="n alt">4</span><b>敘述</b></div><p class="small mb0">真正被執行的一行，結尾有<b>分號</b>。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">後續所有 Java 程式皆建構於此骨架之上。建議實際輸入一次本頁程式碼以熟悉其結構。</div>
+</section>
+
+<!-- 12 -->
+<section class="slide chapter" data-title="03 執行順序與區塊">
+  <p class="num">03</p><h2>執行順序與區塊</h2>
+  <p>由上往下一行一行跑，大括號決定範圍。這是今天最重要的觀念，直接關係到之後的 if 判斷。</p>
+</section>
+
+<!-- 13 執行順序 trace -->
+<section class="slide" data-title="循序執行">
+  <div class="s-head tight"><p class="eyebrow">執行順序</p><h2>循序執行：由上而下逐行進行<small>按「下一步」可觀察目前執行的行數與主控台輸出</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+      <script type="application/json">
+      {
+        "file":"Demo.java", "sm":true, "speed":900,
+        "code":[
+          "public class Demo {",
+          "    public static void main(String[] args) {",
+          "        System.out.println(\"我是第一行\");",
+          "        System.out.println(\"我是第二行\");",
+          "        System.out.println(\"掰掰\");",
+          "    }",
+          "}"
+        ],
+        "steps":[
+          {"l":1,"note":"JVM 從 main 的第一行開始"},
+          {"l":2,"out":"我是第一行\n","note":"執行第 3 行 → 印出並換行"},
+          {"l":3,"out":"我是第二行\n","note":"執行第 4 行"},
+          {"l":4,"out":"掰掰\n","note":"執行第 5 行"},
+          {"l":5,"note":"碰到 } ，main 結束，程式停止"}
+        ]
+      }
+      </script>
+    </div>
+    <div class="note mt12"><b>誰先寫，誰就先被執行。</b>把第 3 行和第 5 行對調，Console 的輸出順序就跟著換 —— 當場試一次，比講十遍有效。</div>
+  </div>
+</section>
+
+<!-- 14 分號 -->
+<section class="slide" data-title="敘述以分號結束">
+  <div class="s-head"><p class="eyebrow">執行順序</p><h2>敘述以分號結束<small>Java 以分號而非換行字元判定一個敘述的結尾</small></h2></div>
+  <div class="s-body">
+    <div class="grid g3" style="gap:14px">
+      <div class="cmp bad">
+        <h4>忘記分號</h4>
+        <div class="code xs nonum mb8"><pre>System.out.println("Hi")</pre></div>
+        <p class="mono xsmall mb0" style="color:var(--bad)">Syntax error, insert ";" to complete</p>
+      </div>
+      <div class="cmp bad">
+        <h4>用了全形分號</h4>
+        <div class="code xs nonum mb8"><pre>System.out.println("Hi")；</pre></div>
+        <p class="xsmall mb0" style="color:var(--bad)">全形 <b>；</b> 不是分號，Eclipse 會直接報錯。中文輸入法造成的，檢查輸入法狀態。</p>
+      </div>
+      <div class="cmp bad">
+        <h4>多打一個分號</h4>
+        <div class="code xs nonum mb8"><pre>int x = 5;;</pre></div>
+        <p class="xsmall mb0" style="color:var(--bad)">多出來的 <code class="inl">;</code> 是一個<b>空敘述</b>，通常無害但不要寫。</p>
+      </div>
+    </div>
+    <div class="grid g2 mt16" style="gap:18px">
+      <div class="card flat">
+        <div class="lbl">換行只是排版，分號才是斷句</div>
+        <div class="code sm nonum"><pre>// 寫成一行也完全合法
+System.out.print("A"); System.out.print("B");
+
+// 但沒人這樣寫，因為很難讀</pre></div>
+      </div>
+      <div class="note teal" style="align-self:center">
+        編譯錯誤以紅色標記呈現，將游標停留其上即可顯示完整訊息。<br><br>
+        訊息中的 <code class="inl">insert ";"</code> 即為編譯器提出的修正建議：應在該位置補上分號。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 括號配對 -->
+<section class="slide" data-title="大括號構成一個區塊">
+  <div class="s-head tight"><p class="eyebrow">區塊</p><h2>大括號構成一個區塊<small>點選任一括號可標示出與其配對的括號</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="card flat" style="padding:14px 16px"><div class="brace" id="braceDemo"></div></div>
+        <p class="small mt8 mb0" id="braceMsg" style="color:var(--accent);min-height:22px;font-weight:600"></p>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="card"><div class="row mid mb4"><span class="n">1</span><b>成對出現</b></div><p class="small mb0">有 <code class="inl">{</code> 就一定要有 <code class="inl">}</code>，少一個就會整片標紅。</p></div>
+        <div class="card"><div class="row mid mb4"><span class="n">2</span><b>可以巢狀</b></div><p class="small mb0">內層必須<b>完整包在外層裡</b>，不可以交錯。</p></div>
+        <div class="card"><div class="row mid mb4"><span class="n">3</span><b>決定範圍</b></div><p class="small mb0">括號之間的程式屬於同一個區塊。</p></div>
+        <div class="card"><div class="row mid mb4"><span class="n">4</span><b>用縮排看層次</b></div><p class="small mb0">每進一層就往右縮排一次。</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">在 Eclipse 中將游標置於任一括號上，IDE 會標示出與其配對的括號，可用於檢查括號是否成對。</div>
+</section>
+
+<!-- 16 縮排 -->
+<section class="slide" data-title="縮排與可讀性">
+  <div class="s-head tight"><p class="eyebrow">區塊</p><h2>縮排：影響可讀性，不影響語意</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill r">難讀</span><span class="small muted">（但可以執行）</span></div>
+        <div class="code sm"><pre>public class Demo {
+public static void main(String[] a) {
+System.out.println("A");
+System.out.println("B");
+}
+}</pre></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill g">好讀</span><span class="small muted">（同一支程式）</span></div>
+        <div class="code sm"><pre>public class Demo {
+    public static void main(String[] a) {
+        System.out.println("A");
+        System.out.println("B");
+    }
+}</pre></div>
+      </div>
+    </div>
+    <div class="grid g-6-4 mt16" style="gap:20px">
+      <div class="note">
+        編譯器會<b>忽略空白與換行</b>，因此兩者的執行結果完全相同。但程式規模增加後，左側的寫法難以辨識括號的配對關係。
+      </div>
+      <div class="card tint">
+        <div class="lbl">一鍵自動排版</div>
+        <p class="small mb0">Windows　<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span><br>
+        macOS　<span class="kbd">⌘</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">可將既有程式的縮排打亂後，使用自動排版還原，以確認縮排不影響程式的語意。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+
+  /* ---- 4 註解切換 ---- */
+  (function(){
+    var host=$('#cmtBtns'); if(!host) return;
+    var lines=[
+      {t:'public class Demo {',fix:true},
+      {t:'    public static void main(String[] args) {',fix:true},
+      {t:'        System.out.println("早安");',out:'早安\n',c:false},
+      {t:'        System.out.println("午安");',out:'午安\n',c:true},
+      {t:'        System.out.println("晚安");',out:'晚安\n',c:false},
+      {t:'    }',fix:true},{t:'}',fix:true}
+    ];
+    function draw(){
+      var src=lines.map(function(l){
+        if(l.fix) return l.t;
+        return l.c ? l.t.replace(/^(\s*)/,'$1// ') : l.t;
+      }).join('\n');
+      $('#cmtCode').querySelector('pre').innerHTML=Deck.hl(src);
+      var o=''; lines.forEach(function(l){ if(!l.fix && !l.c) o+=l.out; });
+      $('#cmtOut').innerHTML=esc(o)+'<span class="cursor"></span>';
+      host.innerHTML=lines.map(function(l,i){
+        if(l.fix) return '';
+        return '<button class="btn sm '+(l.c?'':'on')+'" data-i="'+i+'">'+
+               (l.c?'取消註解':'註解掉')+' 第 '+(i+1)+' 行</button>';
+      }).join('');
+      $('#cmtHint').textContent = lines.filter(function(l){return !l.fix&&l.c}).length+' 行被註解掉';
+    }
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return;
+      lines[+b.dataset.i].c=!lines[+b.dataset.i].c; draw();
+    });
+    draw();
+  })();
+
+  /* ---- 7 巢狀架構 ---- */
+  (function(){
+    var info={
+      project:{t:'project　專案',d:'<b>Eclipse 的管理單位</b>（虛線），不屬於 Java 語法。用記事本寫 Java 也不需要它。'},
+      package:{t:'package　套件',d:'放 class 的<b>資料夾</b>，用來分類程式。（這學期不會用到）'},
+      class  :{t:'class　類別',d:'一個 .java 檔一個主類別，<b>檔名要一致</b>。'},
+      method :{t:'method　方法',d:'一段<b>具名的工作</b>。main 是程式的起點。'},
+      stmt   :{t:'statement　敘述',d:'真正做事的程式碼，<b>每一句用分號 ; 結尾</b>。'}
+    };
+    var order=['project','package','class','method','stmt'];
+    function draw(k){
+      $('#nestInfo').innerHTML=order.map(function(x){
+        var i=info[x], on=x===k;
+        return '<div class="card'+(on?' warn':'')+'" data-l="'+x+'" style="cursor:pointer;padding:10px 14px">'+
+          '<b class="mono small">'+i.t+'</b><p class="small mb0 mt4">'+i.d+'</p></div>';
+      }).join('');
+      $$('.nest').forEach(function(n){ n.classList.toggle('on', n.dataset.l===k); });
+    }
+    document.addEventListener('mouseover',function(e){
+      var n=e.target.closest('.nest, #nestInfo [data-l]');
+      if(n) draw(n.dataset.l);
+    });
+    draw('class');
+  })();
+
+  /* ---- 9 class 拆解 ---- */
+  (function(){
+    var row=$('#clsRow'); if(!row) return;
+    var info={
+      public:{t:'public',d:'<b>存取修飾子</b>。代表這個類別公開給所有人用。'},
+      class :{t:'class',d:'<b>關鍵字</b>，告訴編譯器：接下來要宣告一個類別。'},
+      name  :{t:'HelloWorld',d:'<b>類別名稱</b>。習慣用大寫開頭的駝峰式，例如 MyFirstApp。<b>檔名必須一模一樣</b>。'},
+      brace :{t:'{ … }',d:'類別的「<b>身體</b>」。這對大括號之間的所有東西都屬於這個類別。'}
+    };
+    function draw(k){
+      $$('.k',row).forEach(function(x){ x.classList.toggle('on', x.dataset.k===k); });
+      var i=info[k];
+      $('#clsInfo').innerHTML='<div class="lbl">說明</div><div class="mono" style="font-size:21px;color:var(--accent);font-weight:700;margin-bottom:8px">'+esc(i.t)+'</div><p class="mb0">'+i.d+'</p>';
+    }
+    row.addEventListener('click',function(e){ var k=e.target.closest('.k'); if(k) draw(k.dataset.k); });
+    row.addEventListener('mouseover',function(e){ var k=e.target.closest('.k'); if(k) draw(k.dataset.k); });
+    draw('class');
+  })();
+
+  /* ---- 10 main 拆解 ---- */
+  (function(){
+    var row=$('#mainRow'); if(!row) return;
+    var items=[
+      ['public','公開的，JVM 從外面才叫得到它。'],
+      ['static','不需要先建立物件就能執行。'],
+      ['void','執行完<b>不回傳</b>任何結果。'],
+      ['main','固定名稱。Java <b>只認這個名字</b>當進入點。'],
+      ['args','從外部傳進來的參數（<code class="inl">String[] args</code>）。']
+    ];
+    var map={public:0,static:1,void:2,main:3,args:4};
+    $('#mainTable').innerHTML='<thead><tr><th style="width:34px"></th><th>關鍵字</th><th>意思</th></tr></thead><tbody>'+
+      items.map(function(it,i){ return '<tr data-k="'+Object.keys(map)[i]+'"><td class="m">'+(i+1)+'</td><td class="m"><b>'+it[0]+'</b></td><td>'+it[1]+'</td></tr>'; }).join('')+'</tbody>';
+    function draw(k){
+      $$('.k',row).forEach(function(x){ x.classList.toggle('on', x.dataset.k===k); });
+      $$('#mainTable tbody tr').forEach(function(tr){ tr.classList.toggle('hl', tr.dataset.k===k); });
+      var i=items[map[k]];
+      $('#mainInfo').innerHTML='<div class="lbl">說明</div><div class="mono" style="font-size:22px;color:var(--accent);font-weight:700;margin-bottom:8px">'+esc(i[0])+'</div><p class="mb0">'+i[1]+'</p>';
+    }
+    row.addEventListener('mouseover',function(e){ var k=e.target.closest('.k'); if(k) draw(k.dataset.k); });
+    $('#mainTable').addEventListener('mouseover',function(e){ var tr=e.target.closest('tr[data-k]'); if(tr) draw(tr.dataset.k); });
+    draw('main');
+  })();
+
+  /* ---- 11 四層對照 ---- */
+  (function(){
+    var wrap=$('#allCards'); if(!wrap) return;
+    var lines=$$('.ln', $('#allCode'));
+    function set(n){
+      lines.forEach(function(l){ l.classList.remove('cur'); });
+      $$('[data-l]',wrap).forEach(function(c){ c.classList.remove('warn'); });
+      var card=wrap.querySelector('[data-l="'+n+'"]'); if(card) card.classList.add('warn');
+      var map={0:[0],2:[2,8],4:[4,7],6:[6]};
+      (map[n]||[n]).forEach(function(i){ if(lines[i]) lines[i].classList.add('cur'); });
+    }
+    wrap.addEventListener('mouseover',function(e){ var c=e.target.closest('[data-l]'); if(c) set(+c.dataset.l); });
+    set(6);
+  })();
+
+  /* ---- 15 括號配對 ---- */
+  (function(){
+    var host=$('#braceDemo'); if(!host) return;
+    var src=[
+      'public class Demo {',
+      '    public static void main(String[] a) {',
+      '        System.out.println("A");',
+      '        System.out.println("B");',
+      '    }   // main 的結尾',
+      '}       // class 的結尾'
+    ].join('\n');
+    var html='', stack=[], pairs={}, id=0;
+    for(var i=0;i<src.length;i++){
+      var ch=src[i];
+      if(ch==='{'||ch==='}'){
+        if(ch==='{'){ stack.push(id); html+='<span class="b" data-id="'+id+'">{</span>'; id++; }
+        else { var o=stack.pop(); pairs[o]=id; pairs[id]=o; html+='<span class="b" data-id="'+id+'">}</span>'; id++; }
+      } else html+=esc(ch);
+    }
+    host.innerHTML=html;
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('.b'); if(!b) return;
+      var a=+b.dataset.id, p=pairs[a];
+      $$('.b',host).forEach(function(x){ x.classList.remove('m','m2'); });
+      b.classList.add('m');
+      var o=host.querySelector('.b[data-id="'+p+'"]'); if(o) o.classList.add('m2');
+      var depth = Math.min(a,p)===0 ? 'class' : 'main';
+      $('#braceMsg').textContent = '這對括號是 '+depth+' 區塊的範圍 —— 中間所有程式都屬於它。';
+    });
+    $('#braceMsg').textContent='點一個括號試試。';
+  })();
+})();
+</script>
+</body>
+</html>

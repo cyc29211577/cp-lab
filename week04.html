@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 4 ｜ Math 類別・printf・解題技巧</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.machine{ display:flex; align-items:center; gap:0; }
+.machine .pipe{ flex:0 0 42px; height:2px; background:var(--rule); position:relative; }
+.machine .pipe::after{ content:""; position:absolute; right:0; top:50%; transform:translateY(-50%);
+  border:5px solid transparent; border-left-color:var(--rule); }
+.machine .pipe.on{ background:var(--accent); } .machine .pipe.on::after{ border-left-color:var(--accent); }
+.machine .mbox{ border:2px solid var(--ink); border-radius:4px; padding:16px 20px; background:#fff; text-align:center; min-width:152px; }
+.machine .mbox .nm{ font-family:var(--mono); font-size:17px; font-weight:700; color:var(--ink); }
+.machine .mbox .sub{ font-size:11.5px; color:var(--ink-3); margin-top:3px; }
+.machine .chip{ border:1.5px solid var(--rule); border-radius:3px; padding:9px 13px; font-family:var(--mono);
+  font-size:17px; font-weight:700; background:#fff; color:var(--ink-3); min-width:66px; text-align:center; transition:all .3s; }
+.machine .chip.on{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent); }
+
+.fmt .seg{ padding:1px 2px; border-radius:2px; }
+.fmt .s0{ background:rgba(192,95,29,.22); }
+.fmt .s1{ background:rgba(45,110,120,.22); }
+.fmt .s2{ background:rgba(63,122,74,.22); }
+.fmt .s3{ background:rgba(168,54,44,.2); }
+.argchip{ font-family:var(--mono); font-size:13.5px; padding:3px 9px; border-radius:3px; border:1px solid var(--rule); background:#fff; }
+.argchip.a0{ background:rgba(192,95,29,.18); border-color:#e0bb99; }
+.argchip.a1{ background:rgba(45,110,120,.18); border-color:#a9c8cc; }
+.argchip.a2{ background:rgba(63,122,74,.18); border-color:#b0ccb5; }
+.argchip.a3{ background:rgba(168,54,44,.16); border-color:#dcb4ae; }
+
+.diffbox{ font-family:var(--mono); font-size:15px; padding:9px 12px; border:1px solid var(--rule);
+  border-radius:3px; background:#fff; white-space:pre-wrap; word-break:break-all; min-height:38px; }
+.diffbox .d{ background:#f7cfca; color:var(--bad); border-radius:2px; }
+.diffbox .sp{ background:#eceae2; border-radius:2px; }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>Week 4</h1>
+  <p class="sub">Math 類別　｜　printf 格式化輸出　｜　解題技巧</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="code sm" style="width:250px">
+      <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>double r = Math.sqrt(16);
+System.out.printf("%.2f%n", r);
+
+// 4.00</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="本週內容">
+  <div class="s-head"><p class="eyebrow">課程導覽</p><h2>本週內容<small>先前使用的 println 與 nextInt 皆為方法呼叫，本週說明其共通形式</small></h2></div>
+  <div class="s-body">
+    <div class="grid g3">
+      <div class="topic"><div class="idx">01</div><h3>Math 類別</h3><div class="en">JAVA.LANG.MATH</div><p>平方根、次方、絕對值、四捨五入…放數字進去，拿一個數字出來。</p></div>
+      <div class="topic"><div class="idx">02</div><h3>printf</h3><div class="en">格式化輸出</div><p>控制小數位數與欄寬，讓結果好看又好讀。</p></div>
+      <div class="topic"><div class="idx">03</div><h3>解題技巧</h3><div class="en">PROBLEM SOLVING</div><p>讀題、宣告、計算輸出。三個常見陷阱與錯誤訊息對照。</p></div>
+    </div>
+    <div class="note mt16">使用一個方法只需掌握三項資訊：<b>方法名稱、參數的個數與型態、回傳值的型態</b>。本單元著重於方法的呼叫，方法的定義另行說明。</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide chapter" data-title="01 Math 類別">
+  <p class="num">01</p><h2>Math 類別</h2><p>Java 內建的數學工具箱，不用 import。每介紹一個方法，都問自己：參數幾個、什麼型態、回傳什麼型態。</p>
+</section>
+
+<!-- 4 Math 一覽 + 試算 -->
+<section class="slide" data-title="Math 類別的常用方法">
+  <div class="s-head tight"><p class="eyebrow">Math 類別</p><h2>Math 類別的常用方法<small>點選左側表格任一列，右側可代入參數試算</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <table class="t compact" id="mathTable">
+        <thead><tr><th>方法</th><th>功能</th><th>範例</th><th>結果</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="stack">
+        <div class="card flat">
+          <div class="lbl">試算器</div>
+          <div class="calcline mono" style="font-size:17px;gap:5px" id="mathCall"></div>
+          <div class="row mid mt8" style="gap:9px" id="mathArgs"></div>
+          <div class="hr"></div>
+          <div class="row mid" style="gap:12px">
+            <div><div class="lbl">回傳值</div><div class="mono" style="font-size:25px;font-weight:700;color:var(--accent)" id="mathRes">—</div></div>
+            <div><div class="lbl">回傳型態</div><div><span class="tybadge" id="mathTy" style="font-size:14px;padding:4px 10px">—</span></div></div>
+          </div>
+        </div>
+        <div class="note teal">方法名稱不需記誦。在 Eclipse 中輸入 <code class="inl">Math.</code> 後，自動完成會列出所有可用的方法及其簽章。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">命名取自字面意義：<code class="inl">ceil</code>（ceiling，天花板）向上取整，<code class="inl">floor</code>（地板）向下取整，<code class="inl">cbrt</code> 為 cube root（立方根）。</div>
+</section>
+
+<!-- 5 呼叫寫法 -->
+<section class="slide" data-title="方法呼叫的語法">
+  <div class="s-head"><p class="eyebrow">Method</p><h2>呼叫 Method 的寫法</h2></div>
+  <div class="s-body">
+    <table class="t mb16">
+      <thead><tr><th class="m">Math</th><th class="m">.</th><th class="m">pow</th><th class="m">(2, 3)</th><th class="m">;</th></tr></thead>
+      <tbody><tr>
+        <td><b>類別名稱</b><br><span class="xsmall muted">方法放在哪個類別</span></td>
+        <td><b>點</b><br><span class="xsmall muted">「的」</span></td>
+        <td><b>方法名稱</b><br><span class="xsmall muted">要做的工作</span></td>
+        <td><b>參數</b><br><span class="xsmall muted">放進去的資料，用逗號隔開</span></td>
+        <td><b>分號</b><br><span class="xsmall muted">敘述結束</span></td>
+      </tr></tbody>
+    </table>
+    <div class="grid g2" style="gap:20px">
+      <div class="card">
+        <div class="row mid mb8"><span class="pill t">Math 的方法</span></div>
+        <div class="code sm nonum mb8"><pre>Math.pow(2, 3)</pre></div>
+        <p class="small mb0">直接用「<b>類別名.方法名</b>」，<b>不用先 new</b>。</p>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="pill t">Scanner 的方法</span></div>
+        <div class="code sm nonum mb8"><pre>sc.nextInt()</pre></div>
+        <p class="small mb0">要先 <code class="inl">new</code> 一個 Scanner，再用「<b>變數名.方法名</b>」。</p>
+      </div>
+    </div>
+    <div class="note mt16"><b>Math 的 M 要大寫</b>：它是類別名稱，而類別名以大寫開頭。<br>Math 的方法皆宣告為 <code class="inl">static</code>，屬於類別本身而非個別物件，因此不需先建立實例；Scanner 的方法則需先有物件。static 的完整語意待物件導向的單元再行說明。</div>
+  </div>
+</section>
+
+<!-- 6 販賣機 -->
+<section class="slide" data-title="方法的黑箱模型">
+  <div class="s-head tight"><p class="eyebrow">Method</p><h2>方法可視為一個黑箱<small>按「代入參數」觀察參數與回傳值的流向</small></h2></div>
+  <div class="s-body">
+    <div class="card flat mb16" style="padding:22px">
+      <div class="machine" style="justify-content:center" id="vend">
+        <div class="chip" data-p="in">16</div>
+        <div class="pipe" data-p="p1"></div>
+        <div class="mbox" data-p="box"><div class="nm">Math.sqrt()</div><div class="sub">平方根　實作細節對呼叫端透明</div></div>
+        <div class="pipe" data-p="p2"></div>
+        <div class="chip" data-p="out">?</div>
+      </div>
+      <div class="row mid mt16" style="justify-content:center;gap:10px">
+        <span class="small muted">輸入　參數 Parameter</span>
+        <button class="btn acc sm" id="vendGo">▶ 代入參數</button>
+        <span class="small muted">輸出　回傳值 Return</span>
+      </div>
+    </div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div class="code sm nonum"><pre>double r = Math.sqrt(16);
+System.out.println(r);   // 4.0</pre></div>
+      <div class="card tint">
+        <div class="lbl">方法的意義</div>
+        <p class="small mb0">平方根的數值計算相當複雜，但該實作已封裝於 <code class="inl">sqrt</code> 之中，呼叫端只需提供參數並接收結果。這種「隱藏實作細節、僅對外提供介面」的設計稱為<b>抽象化</b>。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">黑箱模型：給定輸入（參數）→ 執行運算（方法本體）→ 產生輸出（回傳值）。呼叫端不需理解內部實作，只須遵守其介面規格。</div>
+</section>
+
+<!-- 7 回傳型態 -->
+<section class="slide" data-title="回傳值的型態">
+  <div class="s-head"><p class="eyebrow">Method</p><h2>回傳值的型態<small>回傳型態決定接收結果時應使用何種變數</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>呼叫</th><th>回傳型態</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td class="m">Math.sqrt(16)</td><td class="m">double</td><td class="m">4.0</td></tr>
+          <tr><td class="m">Math.pow(2, 3)</td><td class="m">double</td><td class="m">8.0</td></tr>
+          <tr><td class="m">Math.abs(-7)</td><td class="m">int</td><td class="m">7</td></tr>
+          <tr><td class="m">Math.abs(-2.5)</td><td class="m">double</td><td class="m">2.5</td></tr>
+          <tr><td class="m">Math.max(3, 8)</td><td class="m">int</td><td class="m">8</td></tr>
+          <tr><td class="m">Math.max(3, 8.0)</td><td class="m">double</td><td class="m">8.0</td></tr>
+          <tr class="hl"><td class="m">Math.round(3.7)</td><td class="m"><b>long</b></td><td class="m">4</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="cmp bad">
+          <h4>常見錯誤</h4>
+          <div class="code xs nonum mb8"><pre>int n = Math.sqrt(16);</pre></div>
+          <p class="mono xsmall mb0">Type mismatch: cannot convert from double to int</p>
+        </div>
+        <div class="cmp good">
+          <h4>兩種改法</h4>
+          <div class="code xs nonum"><pre>double n = Math.sqrt(16);     // 用對型態接
+int    n = (int) Math.sqrt(16); // 強制轉換</pre></div>
+        </div>
+        <div class="note"><code class="inl">round</code> 回傳 <b>long</b> 是個小陷阱：<code class="inl">int r = Math.round(3.7);</code> 會出現 <code class="inl">cannot convert from long to int</code>，要寫 <code class="inl">(int) Math.round(3.7)</code>。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">Math.max(3, 8.0)</code> 中有一個引數為 double，另一個 int 會先<b>放寬</b>為 double，故結果為 8.0。此即<b>型態提升</b>規則：<b>運算元中只要有一個為浮點數，結果即為浮點數</b>。</div>
+</section>
+
+<!-- 8 -->
+<section class="slide chapter" data-title="02 printf 格式化輸出">
+  <p class="num">02</p><h2>printf 格式化輸出</h2><p>讓 12.566370614359172 變成 12.57。它本身也是一個 Method，剛好複習今天的參數觀念。</p>
+</section>
+
+<!-- 9 printf 對應 -->
+<section class="slide" data-title="printf 的格式字串">
+  <div class="s-head tight"><p class="eyebrow">printf</p><h2>printf：以格式字串指定輸出樣式<small>顏色標示各格式符號與其對應的引數</small></h2></div>
+  <div class="s-body">
+    <div class="grid g2 mb16" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill t">printf</span><span class="small muted">指定小數兩位</span></div>
+        <div class="code sm nonum"><pre>System.out.printf("%.2f%n", area);</pre></div>
+        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out">12.57</div></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill ghost">println</span><span class="small muted">有幾位印幾位</span></div>
+        <div class="code sm nonum"><pre>System.out.println(area);</pre></div>
+        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out">12.566370614359172</div></div>
+      </div>
+    </div>
+    <div class="card flat">
+      <div class="lbl">對應關係</div>
+      <div class="code sm nonum mb12"><pre data-done="1" id="fmtDemo"></pre></div>
+      <div class="row mid wrap" style="gap:12px">
+        <span class="small muted">填入：</span>
+        <span class="argchip a0">"Amy"</span><span class="muted">→</span><span class="argchip a0">%s</span>
+        <span style="width:12px"></span>
+        <span class="argchip a1">18</span><span class="muted">→</span><span class="argchip a1">%d</span>
+        <span style="width:12px"></span>
+        <span class="argchip a2">152.5</span><span class="muted">→</span><span class="argchip a2">%.1f</span>
+      </div>
+      <div class="console sm mt12"><div class="bar">Console<span class="sq"></span></div><div class="out">Amy 今年 18 歲，身高 152.5</div></div>
+    </div>
+  </div>
+  <div class="s-foot">與 println 不同，printf 接受<b>可變數量的引數</b>：格式符號的數量、型態與順序皆須與後方引數一一對應。</div>
+</section>
+
+<!-- 10 格式符號 -->
+<section class="slide" data-title="常用的格式符號">
+  <div class="s-head"><p class="eyebrow">printf</p><h2>常用的格式符號</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>符號</th><th>用途</th><th>範例</th><th>輸出</th></tr></thead>
+        <tbody>
+          <tr><td class="m">%d</td><td>整數 int</td><td class="m">printf("%d 歲", 18)</td><td class="m">18 歲</td></tr>
+          <tr><td class="m">%f</td><td>小數，預設 6 位</td><td class="m">printf("%f", 3.14159)</td><td class="m">3.141590</td></tr>
+          <tr class="hl"><td class="m">%.3f</td><td>小數 3 位，<b>四捨五入</b></td><td class="m">printf("%.3f", Math.PI)</td><td class="m">3.142</td></tr>
+          <tr><td class="m">%s</td><td>字串 String</td><td class="m">printf("%s 你好", "Amy")</td><td class="m">Amy 你好</td></tr>
+          <tr><td class="m">%c</td><td>字元 char</td><td class="m">printf("%c", 'A')</td><td class="m">A</td></tr>
+          <tr class="hl"><td class="m">%n</td><td>換行</td><td class="m">printf("Hi%n")</td><td class="m">Hi 然後換行</td></tr>
+          <tr><td class="m">%%</td><td>印出 % 本身</td><td class="m">printf("%d%%", 85)</td><td class="m">85%</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="note"><b>printf 不會自動換行</b>，須於格式字串結尾加上 <code class="inl">%n</code>（或 <code class="inl">\n</code>）。</div>
+        <div class="card">
+          <div class="lbl">對照五種常用型態</div>
+          <p class="small mb0">int → <code class="inl">%d</code>　double → <code class="inl">%f</code><br>String → <code class="inl">%s</code>　char → <code class="inl">%c</code></p>
+        </div>
+        <div class="card warn">
+          <div class="lbl">只改外觀，不改值</div>
+          <p class="small mb0"><code class="inl">%.2f</code> 只影響「<b>印出來的樣子</b>」，變數本身的值<b>沒有改變</b>。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 printf playground -->
+<section class="slide" data-title="printf 格式化測試">
+  <div class="s-head tight"><p class="eyebrow">printf</p><h2>printf 格式化測試<small>修改格式字串或引數，可即時檢視輸出結果</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="card flat">
+          <div class="lbl">格式字串</div>
+          <input type="text" id="pfFmt" maxlength="60" value="%s 今年 %d 歲，身高 %.1f 公分%n" style="width:100%;font-size:15px" spellcheck="false">
+          <div class="lbl mt12">依序填入的值（用逗號分隔）</div>
+          <input type="text" id="pfArgs" maxlength="60" value='"Amy", 18, 152.5' style="width:100%;font-size:15px" spellcheck="false">
+        </div>
+        <div class="row wrap mt8" style="gap:6px" id="pfPresets"></div>
+      </div>
+      <div class="stack">
+        <div class="code sm nonum"><pre data-done="1" id="pfCode"></pre></div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="pfOut" style="min-height:62px"></div></div>
+        <p class="small mb0" id="pfMsg" style="color:var(--accent);font-weight:600;min-height:22px"></p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">可嘗試將 <code class="inl">%.1f</code> 改為 <code class="inl">%.3f</code>、以 <code class="inl">%d</code> 搭配浮點數引數，或移除 <code class="inl">%n</code>，觀察輸出的差異與錯誤訊息。</div>
+</section>
+
+<!-- 12 -->
+<section class="slide chapter" data-title="03 解題技巧">
+  <p class="num">03</p><h2>解題技巧</h2><p>拿到題目不要急著打字。先想清楚三件事，寫出來的程式會少改很多次。</p>
+</section>
+
+<!-- 13 三步驟 -->
+<section class="slide" data-title="解題的三個步驟">
+  <div class="s-head"><p class="eyebrow">解題流程</p><h2>解題的三個步驟</h2></div>
+  <div class="s-body">
+    <div class="grid g3" style="gap:16px">
+      <div class="card">
+        <div class="row mid mb8"><span class="n">1</span><b>仔細讀題目</b></div>
+        <p class="small">先確認題目的需求。</p>
+        <ul style="padding-left:17px">
+          <li>要<b>輸入</b>什麼</li><li>要<b>計算</b>什麼</li><li>要<b>輸出</b>什麼</li><li>是否要使用 Scanner</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n">2</span><b>宣告變數</b></div>
+        <p class="small">規劃程式所需的儲存空間。</p>
+        <ul style="padding-left:17px">
+          <li>要宣告哪些變數</li><li>各是什麼 <b>data type</b></li><li>哪些是使用者輸入，哪些直接寫在程式裡</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="n alt">3</span><b>寫程式計算</b></div>
+        <p class="small">依規格完成運算並產生輸出。</p>
+        <ul style="padding-left:17px">
+          <li>要進行哪些計算</li><li>注意單位換算、先乘除後加減</li><li>需不需要 Math 系列的方法</li><li><b>輸出格式有沒有要求</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="note mt16">程式完成後須以測試資料驗證。以華氏轉攝氏為例，輸入 212 即可偵測出 <code class="inl">5/9</code> 的整數除法錯誤。</div>
+  </div>
+</section>
+
+<!-- 14 骨架 -->
+<section class="slide" data-title="技巧 1：先建立程式骨架">
+  <div class="s-head"><p class="eyebrow">技巧 1</p><h2>先建立程式骨架，再填入內容</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="code">
+        <div class="bar"><span class="dot"></span><span class="name">Main.java</span><span class="right">作答時建議先完成此骨架</span></div>
+<pre>import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        // 1. 讀入
+        // 2. 計算
+        // 3. 印出
+    }
+}</pre>
+      </div>
+      <div class="stack">
+        <ul style="padding-left:18px">
+          <li><b>不要有 package</b></li>
+          <li>善用 IDE 自動生成 main method</li>
+          <li>如果要用 Scanner，直接把 <code class="inl">import</code> 跟 <code class="inl">new Scanner</code> 一起寫上去</li>
+          <li>忘記 import → <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">O</span> 自動匯入</li>
+        </ul>
+        <div class="note teal mt8">骨架完成後，再將三行註解逐一替換為程式碼。類別名稱依題目規定（如 Main），<b>檔名須與類別名一致</b>。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 型態線索 -->
+<section class="slide" data-title="技巧 2：從題目線索決定型態">
+  <div class="s-head"><p class="eyebrow">技巧 2</p><h2>從題目線索決定型態</h2></div>
+  <div class="s-body">
+    <table class="t">
+      <thead><tr><th>題目線索</th><th>型態</th><th>讀法</th><th>注意</th></tr></thead>
+      <tbody>
+        <tr><td>人數、次數、<b>沒有小數</b></td><td class="m">int</td><td class="m">sc.nextInt()</td><td>整數 ÷ 整數會<b>捨去小數</b></td></tr>
+        <tr class="hl"><td>身高、溫度、「<b>可能是小數</b>」</td><td class="m">double</td><td class="m">sc.nextDouble()</td><td>輸入整數也讀得進來</td></tr>
+        <tr><td>名字、一個單字</td><td class="m">String</td><td class="m">sc.next()</td><td>S 大寫、用<b>雙引號</b></td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2 mt16" style="gap:18px">
+      <div class="note teal">型態難以判斷時應選用 <code class="inl">double</code>：多餘的小數位通常不影響正確性，但應為浮點數卻宣告為 <code class="inl">int</code> 會導致結果錯誤。</div>
+      <div class="cmp bad"><h4>型態不符會拋出例外</h4><p>用 <code class="inl">nextInt()</code> 卻輸入 3.5 → <code class="inl">InputMismatchException</code>。</p></div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">nextInt()</code> 不會消耗該行尾端的換行字元，緊接 <code class="inl">nextLine()</code> 會讀到空字串。本階段讀取文字一律使用 <code class="inl">next()</code>。</div>
+</section>
+
+<!-- 16 Console 流程 -->
+<section class="slide" data-title="主控台與程式的資料流">
+  <div class="s-head tight"><p class="eyebrow">觀念</p><h2>主控台與程式之間的資料流<small>按「執行」可檢視華氏轉攝氏的完整流程</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-7-5" style="gap:22px">
+      <div class="flow" id="ftcFlow">
+        <div class="fnode" data-s="0" style="min-width:290px">使用者在 Console 輸入華氏溫度 F</div>
+        <div class="farr" data-a="0"></div>
+        <div class="fnode" data-s="1" style="min-width:290px">double f = sc.nextDouble();</div>
+        <div class="farr" data-a="1"></div>
+        <div class="fnode" data-s="2" style="min-width:290px">double c = (f - 32) * 5 / 9;</div>
+        <div class="farr" data-a="2"></div>
+        <div class="fnode" data-s="3" style="min-width:290px">System.out.println(c);</div>
+        <div class="farr" data-a="3"></div>
+        <div class="fnode" data-s="4" style="min-width:290px">Console 顯示攝氏溫度</div>
+      </div>
+      <div class="stack">
+        <div class="card flat">
+          <div class="lbl">輸入</div>
+          <input type="number" id="ftcIn" value="212" style="width:120px;font-size:18px">
+          <button class="btn acc sm" id="ftcGo" style="margin-left:8px">▶ 執行</button>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="ftcOut" style="min-height:62px"></div></div>
+        <div class="card" id="ftcWhy" style="padding:11px 14px;min-height:60px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">Console 即主控台，為標準輸入與標準輸出的介面：使用者由此輸入資料，程式由此輸出結果。</div>
+</section>
+
+<!-- 17 陷阱 1 2 -->
+<section class="slide" data-title="兩類高頻錯誤">
+  <div class="s-head"><p class="eyebrow">陷阱</p><h2>兩類高頻錯誤</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:20px">
+      <div>
+        <div class="row mid mb8"><span class="pill r">陷阱 1</span><b>整數 ÷ 整數 ＝ 整數</b></div>
+        <div class="code sm nonum mb8"><pre>System.out.println(7 / 2);           // 3
+System.out.println(7 / 2.0);         // 3.5
+System.out.println((double) 7 / 2);  // 3.5
+System.out.println(1 / 2 * 10);      // 0</pre></div>
+        <div class="cmp bad"><h4>實際發生過的錯誤</h4>
+          <p>寫成 <code class="inl">5 / 9 * (f - 32)</code>：<code class="inl">5 / 9</code> 先算出 <b>0</b>，不管輸入多少都印 0.0。<br>改成 <code class="inl">(f - 32) * 5 / 9</code> 或 <code class="inl">5.0 / 9</code> 就對了。</p></div>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="pill r">陷阱 2</span><b>先乘除後加減，同一級由左往右</b></div>
+        <div class="cmp bad mb8"><h4>錯誤寫法</h4>
+          <div class="code xs nonum"><pre>double bmi = w / h * h;</pre></div>
+          <p class="mt8 mb0">由左往右算成 <code class="inl">(w / h) * h</code>，結果又變回 w。</p></div>
+        <div class="cmp good"><h4>正確寫法</h4>
+          <div class="code xs nonum"><pre>double bmi = w / (h * h);
+double bmi = w / h / h;      // 也可以</pre></div>
+          <p class="mt8 mb0"><b>分母只要不是單一數字，就加括號。</b></p></div>
+      </div>
+    </div>
+    <div class="note mt16"><b>原則</b>　公式中出現除法時，應檢查兩側運算元的型態是否皆為整數；運算順序不明確時應加上括號。</div>
+  </div>
+</section>
+
+<!-- 18 陷阱 3 輸出比對 -->
+<section class="slide" data-title="輸出須與規格完全一致">
+  <div class="s-head tight"><p class="eyebrow">陷阱 3</p><h2>輸出須與規格完全一致<small>修改下方兩行可檢視逐字比對的結果</small></h2></div>
+  <div class="s-body">
+    <div class="card flat mb12">
+      <div class="lbl">題目要求的輸出</div>
+      <input type="text" id="dfA" maxlength="56" value="monthlyPayment： 88849" style="width:100%;font-size:15px" spellcheck="false">
+      <div class="lbl mt12">實際輸出</div>
+      <input type="text" id="dfB" maxlength="56" value="monthlyPayment: 88849" style="width:100%;font-size:15px" spellcheck="false">
+    </div>
+    <div class="grid g-7-5" style="gap:20px">
+      <div>
+        <div class="lbl">逐字比對結果</div>
+        <div class="diffbox" id="dfOut"></div>
+        <p class="small mt8 mb0" id="dfMsg" style="font-weight:600"></p>
+      </div>
+      <div class="stack">
+        <div class="cmp bad"><h4>半形冒號</h4><p class="mono">monthlyPayment<b>:</b> 88849</p></div>
+        <div class="cmp good"><h4>全形冒號（本題要求）</h4><p class="mono">monthlyPayment<b>：</b> 88849</p></div>
+        <div class="note"><b>全／半形切換</b>　<span class="kbd">Shift</span>+<span class="kbd">Space</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">線上判題系統採逐字比對：多餘空白、大小寫不符或全半形不一致皆會判定為錯誤。建議直接複製題目的範例輸出再行修改，以避免格式差異。</div>
+</section>
+
+<!-- 19 技巧 3 -->
+<section class="slide" data-title="技巧 3：以乘除法控制小數位數">
+  <div class="s-head tight"><p class="eyebrow">技巧 3</p><h2>以乘除法控制小數位數<small>調整參數可檢視各步驟的中間值</small></h2></div>
+  <div class="s-body">
+    <div class="card flat mb16">
+      <div class="row mid mb12" style="gap:14px">
+        <label class="fld">原始數字</label>
+        <input type="number" id="rdIn" value="2.16973" step="0.00001" style="width:130px;font-size:17px">
+        <label class="fld" style="margin-left:14px">保留小數位數</label>
+        <input type="range" id="rdN" min="0" max="4" value="2" style="width:130px">
+        <span class="mono" id="rdNv" style="font-weight:700;color:var(--accent)">2</span>
+      </div>
+      <div class="row mid wrap" style="gap:0" id="rdChain"></div>
+    </div>
+    <div class="grid g2" style="gap:20px">
+      <div class="code sm nonum"><pre data-done="1" id="rdCode"></pre></div>
+      <div class="note teal">
+        <b>(int)</b> 是直接捨去、<b>Math.round()</b> 是四捨五入，依題目要求選。<br><br>
+        <b>最後一定要除以 100.0 而不是 100</b>，否則又變成整數除法，小數再度消失。
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">若須保留至小數點後第三位，則改為乘除 1000，其餘位數依此類推。</div>
+</section>
+
+<!-- 20 錯誤訊息 -->
+<section class="slide dense" data-title="技巧 4：常見錯誤訊息對照">
+  <div class="s-head tight"><p class="eyebrow">技巧 4</p><h2>常見錯誤訊息對照<small>可於下方輸入關鍵字篩選</small></h2></div>
+  <div class="s-body">
+    <input type="text" id="errSearch" placeholder="例如 mismatch、分號、Scanner…" style="width:290px;margin-bottom:12px" spellcheck="false">
+    <div class="fixbox" style="height:408px"><table class="t compact" id="errTable">
+      <thead><tr><th style="width:38%">錯誤訊息</th><th>原因</th><th>怎麼修</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+  <div class="s-foot">編譯錯誤會以紅色標記呈現，將游標停留其上即可顯示完整訊息。<code class="inl">InputMismatchException</code> 屬於<b>執行時期例外</b>，編譯階段不會出現標記。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+
+  /* ---- 4 Math 表 + 試算 ---- */
+  (function(){
+    var tb=$('#mathTable'); if(!tb) return;
+    var M=[
+      {n:'abs',  f:'絕對值 (absolute value)', ex:'Math.abs(-7)',   r:'7',    args:[-7],      ty:function(a){return Number.isInteger(a[0])?'int':'double';}, calc:function(a){return Math.abs(a[0]);}, int:true},
+      {n:'pow',  f:'a 的 b 次方 (power)',     ex:'Math.pow(2, 10)',r:'1024.0',args:[2,10],   ty:function(){return 'double';}, calc:function(a){return Math.pow(a[0],a[1]);}, dbl:true},
+      {n:'sqrt', f:'平方根 (square root)',    ex:'Math.sqrt(25)',  r:'5.0',  args:[25],      ty:function(){return 'double';}, calc:function(a){return Math.sqrt(a[0]);}, dbl:true},
+      {n:'cbrt', f:'立方根 (cube root)',      ex:'Math.cbrt(27)',  r:'3.0',  args:[27],      ty:function(){return 'double';}, calc:function(a){return Math.cbrt(a[0]);}, dbl:true},
+      {n:'max',  f:'兩數取大',                ex:'Math.max(3, 8)', r:'8',    args:[3,8],     ty:function(a){return (Number.isInteger(a[0])&&Number.isInteger(a[1]))?'int':'double';}, calc:function(a){return Math.max(a[0],a[1]);}, int:true},
+      {n:'min',  f:'兩數取小',                ex:'Math.min(3, 8)', r:'3',    args:[3,8],     ty:function(a){return (Number.isInteger(a[0])&&Number.isInteger(a[1]))?'int':'double';}, calc:function(a){return Math.min(a[0],a[1]);}, int:true},
+      {n:'round',f:'四捨五入',                ex:'Math.round(3.5)',r:'4',    args:[3.5],     ty:function(){return 'long';}, calc:function(a){return Math.round(a[0]);}, int:true},
+      {n:'ceil', f:'無條件進位',              ex:'Math.ceil(3.2)', r:'4.0',  args:[3.2],     ty:function(){return 'double';}, calc:function(a){return Math.ceil(a[0]);}, dbl:true},
+      {n:'floor',f:'無條件捨去',              ex:'Math.floor(3.7)',r:'3.0',  args:[3.7],     ty:function(){return 'double';}, calc:function(a){return Math.floor(a[0]);}, dbl:true}
+    ];
+    var ci=2, args=M[2].args.slice();
+    tb.querySelector('tbody').innerHTML=M.map(function(m,i){
+      return '<tr data-i="'+i+'" style="cursor:pointer"><td class="m"><b>'+m.n+'(…)</b></td><td>'+m.f+'</td><td class="m">'+m.ex+'</td><td class="m">'+m.r+'</td></tr>';
+    }).join('');
+    function fmt(v,m){
+      var t=m.ty(args);
+      if(t==='double') return Number.isInteger(v)? v.toFixed(1) : String(parseFloat(v.toFixed(6)));
+      return String(v);
+    }
+    function draw(){
+      var m=M[ci];
+      $$('#mathTable tbody tr').forEach(function(tr,i){ tr.classList.toggle('hl', i===ci); });
+      $('#mathCall').innerHTML='Math.<span style="color:var(--accent)">'+m.n+'</span>('+args.map(function(a){return a;}).join(', ')+')';
+      $('#mathArgs').innerHTML=args.map(function(a,i){
+        return '<label class="fld">參數 '+(i+1)+' <input type="number" step="0.1" data-k="'+i+'" value="'+a+'" style="width:92px"></label>';
+      }).join('');
+      var v=m.calc(args);
+      $('#mathRes').textContent=fmt(v,m);
+      $('#mathTy').textContent=m.ty(args);
+    }
+    tb.addEventListener('click',function(e){
+      var tr=e.target.closest('tr[data-i]'); if(!tr) return;
+      ci=+tr.dataset.i; args=M[ci].args.slice(); draw();
+    });
+    $('#mathArgs').addEventListener('input',function(e){
+      if(e.target.tagName!=='INPUT') return;
+      args[+e.target.dataset.k]=parseFloat(e.target.value)||0;
+      var m=M[ci];
+      $('#mathCall').innerHTML='Math.<span style="color:var(--accent)">'+m.n+'</span>('+args.join(', ')+')';
+      var v=m.calc(args); $('#mathRes').textContent=fmt(v,m); $('#mathTy').textContent=m.ty(args);
+    });
+    draw();
+  })();
+
+  /* ---- 6 黑箱模型 ---- */
+  (function(){
+    var go=$('#vendGo'); if(!go) return;
+    var v=$('#vend');
+    function reset(){
+      v.querySelector('[data-p=out]').textContent='?';
+      v.querySelector('[data-p=out]').classList.remove('on');
+      v.querySelector('[data-p=in]').classList.remove('on');
+      $$('.pipe',v).forEach(function(p){p.classList.remove('on')});
+    }
+    go.addEventListener('click',function(){
+      reset();
+      var seq=[
+        function(){ v.querySelector('[data-p=in]').classList.add('on'); },
+        function(){ v.querySelector('[data-p=p1]').classList.add('on'); },
+        function(){ v.querySelector('[data-p=box]').style.borderColor='var(--accent)'; },
+        function(){ v.querySelector('[data-p=p2]').classList.add('on'); v.querySelector('[data-p=box]').style.borderColor=''; },
+        function(){ var o=v.querySelector('[data-p=out]'); o.textContent='4.0'; o.classList.add('on','pop'); setTimeout(function(){o.classList.remove('pop')},400); }
+      ];
+      seq.forEach(function(f,i){ setTimeout(f, i*360); });
+    });
+  })();
+
+  /* ---- 9 printf 對應上色 ---- */
+  (function(){
+    var el=$('#fmtDemo'); if(!el) return;
+    el.innerHTML='<span class="tk-va">System</span>.<span class="tk-va">out</span>.<span class="tk-fn">printf</span>(' +
+      '<span class="tk-st">"<span class="fmt"><span class="seg s0">%s</span> 今年 <span class="seg s1">%d</span> 歲，身高 <span class="seg s2">%.1f</span>%n</span>"</span>, '+
+      '<span class="tk-st">"Amy"</span>, <span class="tk-nu">18</span>, <span class="tk-nu">152.5</span>);';
+  })();
+
+  /* ---- 11 printf playground ---- */
+  (function(){
+    var f=$('#pfFmt'); if(!f) return;
+    function parseArgs(s){
+      var out=[], buf='', q=false;
+      for(var i=0;i<s.length;i++){
+        var c=s[i];
+        if(c==='"'){ q=!q; buf+=c; continue; }
+        if(c===',' && !q){ out.push(buf.trim()); buf=''; continue; }
+        buf+=c;
+      }
+      if(buf.trim()) out.push(buf.trim());
+      return out.map(function(t){
+        if(/^".*"$/.test(t)) return {t:'String', v:t.slice(1,-1)};
+        if(/^'.'$/.test(t))  return {t:'char',   v:t.slice(1,-1)};
+        if(/^-?\d+$/.test(t))return {t:'int',    v:parseInt(t,10)};
+        if(/^-?\d*\.\d+$/.test(t)) return {t:'double', v:parseFloat(t)};
+        return {t:'?', v:t};
+      });
+    }
+    function run(){
+      var fmt=f.value, args=parseArgs($('#pfArgs').value);
+      $('#pfCode').innerHTML=Deck.hl('System.out.printf("'+fmt+'", '+$('#pfArgs').value+');');
+      var i=0, err=null, out='';
+      out = fmt.replace(/%(?:%|n|(?:\.(\d+))?([dfsc]))/g, function(m, prec, conv){
+        if(m==='%%') return '%';
+        if(m==='%n') return '\n';
+        var a=args[i++];
+        if(!a){ err='參數不夠：格式字串需要 '+(i)+' 個值，但只給了 '+args.length+' 個'; return '?'; }
+        if(conv==='d'){
+          if(a.t!=='int'){ err='IllegalFormatConversionException: d != java.lang.'+(a.t==='double'?'Double':'String'); return '?'; }
+          return String(a.v);
+        }
+        if(conv==='f'){
+          if(a.t!=='double' && a.t!=='int'){ err='IllegalFormatConversionException: f != java.lang.String'; return '?'; }
+          return Number(a.v).toFixed(prec==null?6:+prec);
+        }
+        if(conv==='c'){ return String(a.v).charAt(0); }
+        return String(a.v);
+      });
+      if(!err && i<args.length) err=null; /* 多給的值 Java 會忽略 */
+      $('#pfOut').innerHTML = err
+        ? '<span style="color:#e06c5f">'+esc(err)+'</span>'
+        : esc(out)+'<span class="cursor"></span>';
+      $('#pfMsg').textContent = err ? '型態或數量對不上，程式會在執行時拋出例外。'
+        : (/%n|\\n/.test(fmt) ? '' : '提示：格式字串結尾沒有 %n，下一次輸出會黏在同一行。');
+    }
+    [['%.2f%n','3.14159'],['%d 歲，%s 你好%n','18, "Amy"'],['%d%%%n','85'],['%s→%.3f%n','"PI", 3.14159265'],['%d%n','3.5']].forEach(function(){});
+    $('#pfPresets').innerHTML=[
+      ['小數兩位','%.2f%n','3.14159'],
+      ['百分比','%d%%%n','85'],
+      ['混合型態','%s 考了 %d 分，平均 %.2f%n','"Amy", 95, 88.456'],
+      ['故意出錯','%d%n','3.5']
+    ].map(function(p,i){ return '<button class="btn sm" data-f="'+esc(p[1])+'" data-a="'+esc(p[2])+'">'+p[0]+'</button>'; }).join('');
+    $('#pfPresets').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-f]'); if(!b) return;
+      f.value=b.dataset.f; $('#pfArgs').value=b.dataset.a; run();
+    });
+    f.addEventListener('input',run); $('#pfArgs').addEventListener('input',run);
+    run();
+  })();
+
+  /* ---- 16 F to C 流程 ---- */
+  (function(){
+    var go=$('#ftcGo'); if(!go) return;
+    var flow=$('#ftcFlow');
+    function clear(){ $$('.fnode',flow).forEach(function(n){n.classList.remove('on','done')});
+                      $$('.farr',flow).forEach(function(a){a.classList.remove('on')}); }
+    go.addEventListener('click',function(){
+      clear(); $('#ftcOut').innerHTML='';
+      var fv=parseFloat($('#ftcIn').value)||0;
+      var cv=(fv-32)*5/9;
+      var texts=[
+        '使用者輸入 '+fv,
+        'f 這個盒子現在裝著 '+fv,
+        'c = ('+fv+' − 32) × 5 ÷ 9 = '+cv,
+        '把 c 印出去',
+        'Console 顯示結果'
+      ];
+      [0,1,2,3,4].forEach(function(i){
+        setTimeout(function(){
+          $$('.fnode',flow).forEach(function(n,j){ n.classList.toggle('on', j===i); n.classList.toggle('done', j<i); });
+          var a=flow.querySelector('.farr[data-a="'+(i-1)+'"]'); if(a) a.classList.add('on');
+          $('#ftcWhy').innerHTML='<p class="small mb0">'+esc(texts[i])+'</p>';
+          if(i===0) $('#ftcOut').innerHTML='<span class="in">'+fv+'</span>';
+          if(i===4) $('#ftcOut').innerHTML='<span class="in">'+fv+'</span>\n'+cv;
+        }, i*620);
+      });
+    });
+    $('#ftcWhy').innerHTML='<p class="small muted mb0">按「執行」看資料怎麼流動。</p>';
+  })();
+
+  /* ---- 18 輸出比對 ---- */
+  (function(){
+    var a=$('#dfA'); if(!a) return;
+    function draw(){
+      var A=$('#dfA').value, B=$('#dfB').value, html='', bad=0;
+      var n=Math.max(A.length,B.length);
+      for(var i=0;i<n;i++){
+        var ca=A[i], cb=B[i];
+        if(cb===undefined){ html+='<span class="d">␣</span>'; bad++; continue; }
+        var same = ca===cb;
+        if(!same) bad++;
+        var disp = cb===' ' ? '<span class="sp">·</span>' : esc(cb);
+        html += same ? disp : '<span class="d">'+disp+'</span>';
+      }
+      $('#dfOut').innerHTML=html||'<span class="muted">（空）</span>';
+      $('#dfMsg').innerHTML = bad===0
+        ? '<span style="color:var(--good)">✓ 完全一致，這題會過。</span>'
+        : '<span style="color:var(--bad)">✗ 有 '+bad+' 個字元對不上 —— 判題系統會直接算錯。</span>';
+    }
+    $('#dfA').addEventListener('input',draw); $('#dfB').addEventListener('input',draw); draw();
+  })();
+
+  /* ---- 19 乘除 100 ---- */
+  (function(){
+    var inp=$('#rdIn'); if(!inp) return;
+    function draw(){
+      var v=parseFloat(inp.value)||0, n=+$('#rdN').value, p=Math.pow(10,n);
+      $('#rdNv').textContent=n;
+      var m=v*p, t=Math.trunc(m), r=Math.round(m);
+      var steps=[
+        ['原始', String(v)],
+        ['× '+p, String(parseFloat(m.toFixed(8)))],
+        ['(int) 捨去', String(t)],
+        ['÷ '+p+'.0', String(t/p)]
+      ];
+      var steps2=[['Math.round 四捨五入', String(r)],['÷ '+p+'.0', String(r/p)]];
+      $('#rdChain').innerHTML=steps.map(function(s,i){
+        return (i?'<span class="muted mono" style="padding:0 9px">→</span>':'')+
+          '<div class="box"><div class="cap">'+esc(s[0])+'</div><div class="val'+(i===3?' active':'')+'" style="font-size:16px">'+esc(s[1])+'</div></div>';
+      }).join('')+'<span style="width:26px"></span>'+steps2.map(function(s,i){
+        return (i?'<span class="muted mono" style="padding:0 9px">→</span>':'')+
+          '<div class="box"><div class="cap">'+esc(s[0])+'</div><div class="val'+(i===1?' active':'')+'" style="font-size:16px">'+esc(s[1])+'</div></div>';
+      }).join('');
+      $('#rdCode').innerHTML=Deck.hl(
+        'double v = '+v+';\n'+
+        'double a = (int) (v * '+p+') / '+p+'.0;        // '+(t/p)+'\n'+
+        'double b = Math.round(v * '+p+') / '+p+'.0;    // '+(r/p));
+    }
+    inp.addEventListener('input',draw); $('#rdN').addEventListener('input',draw); draw();
+  })();
+
+  /* ---- 20 錯誤訊息表 ---- */
+  (function(){
+    var s=$('#errSearch'); if(!s) return;
+    var rows=[
+      ['Syntax error, insert ";" to complete','少分號、或用了全形 ；','補上半形 ;'],
+      ['Syntax error, insert "}" to complete ClassBody','大括號沒成對','補一個 }'],
+      ['Type mismatch: cannot convert from double to int','把小數放進 int','改用 double，或加 (int)'],
+      ['cannot convert from long to int','Math.round() 回傳 long','寫成 (int) Math.round(x)'],
+      ['Scanner cannot be resolved to a type','沒有 import','Ctrl+Shift+O 自動匯入'],
+      ['variable might not have been initialized','宣告後沒給值就使用','宣告時先給初始值'],
+      ['InputMismatchException','nextInt() 卻輸入小數或文字','可能有小數就用 nextDouble()'],
+      ['IllegalFormatConversionException','printf 的 %d 配到小數','%d 配 int、%f 配 double'],
+      ['could not find or load main class','main 拼錯，或檔名 ≠ 類別名','對照骨架逐字檢查'],
+      ['ArithmeticException: / by zero','整數除以 0','除之前先確認分母不是 0'],
+      ['The method xxx is undefined for the type','方法名稱拼錯或大小寫錯','打點讓 Eclipse 列出選單'],
+      ['StringIndexOutOfBoundsException','字串索引超出範圍','檢查編號是不是 ≥ length()']
+    ];
+    function draw(){
+      var q=s.value.trim().toLowerCase();
+      var list=rows.filter(function(r){ return !q || r.join(' ').toLowerCase().indexOf(q)>=0; });
+      $('#errTable').querySelector('tbody').innerHTML = list.length
+        ? list.map(function(r){ return '<tr><td class="m" style="font-size:12.5px">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td></tr>'; }).join('')
+        : '<tr><td colspan="3" class="muted">沒有符合的訊息 — 把 Eclipse 紅字的前幾個英文單字貼進來試試。</td></tr>';
+    }
+    s.addEventListener('input',draw); draw();
+  })();
+})();
+</script>
+</body>
+</html>

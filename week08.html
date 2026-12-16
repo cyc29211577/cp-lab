@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 8 ｜ SWAP・字串相等・小數相等</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.glassrow{ display:flex; gap:34px; justify-content:center; align-items:flex-end; }
+.gl{ text-align:center; }
+.gl .cup{ width:74px; height:96px; border:2.5px solid var(--ink); border-top:none;
+  border-radius:0 0 9px 9px; position:relative; background:#fff; overflow:hidden;
+  display:flex; align-items:flex-end; justify-content:center; transition:border-color .25s; }
+.gl .liq{ width:100%; height:0; background:var(--teal); display:flex; align-items:center; justify-content:center;
+  color:#fff; font-family:var(--mono); font-size:25px; font-weight:700; transition:height .45s ease, background .3s; }
+.gl.has .liq{ height:66%; }
+.gl.a .liq{ background:#2d6e78; } .gl.b .liq{ background:#a8562c; } .gl.t .liq{ background:#6b7b45; }
+.gl .nm{ font-family:var(--mono); font-size:15px; font-weight:700; color:var(--ink); margin-bottom:6px; }
+.gl .sub{ font-size:11px; color:var(--ink-3); margin-top:5px; }
+.gl.act .cup{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-bg); }
+
+.paper{ border:1px solid var(--rule); background:#fff; border-radius:3px; padding:13px 15px;
+  position:relative; box-shadow:2px 2px 0 rgba(30,59,66,.06); }
+.paper .ttl{ font-size:11.5px; letter-spacing:.1em; color:var(--ink-3); margin-bottom:7px; }
+.paper .val{ font-family:var(--mono); font-size:25px; font-weight:700; color:var(--ink); }
+.paper .ref{ font-size:11.5px; color:var(--ink-3); margin-top:7px; font-family:var(--mono); }
+
+.bits{ display:flex; gap:2px; flex-wrap:wrap; }
+.bits span{ width:13px; height:19px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--mono); font-size:11px; border:1px solid var(--rule-soft); background:#fff; color:var(--ink-2); }
+.bits span.cut{ background:var(--bad-bg); color:var(--bad); border-color:#e3c2bc; }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>Week 8</h1>
+  <p class="sub">SWAP　｜　字串的相等比較　｜　小數的相等比較</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="code sm" style="width:250px">
+      <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>int temp = a;
+a = b;
+b = temp;
+
+name.equals("Amy")
+Math.abs(a - b) < 1e-9</pre>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="本週內容">
+  <div class="s-head"><p class="eyebrow">課程導覽</p><h2>本週內容<small>== 適用於 int、char、boolean；本週處理它不適用的兩種情形</small></h2></div>
+  <div class="s-body">
+    <div class="grid g3">
+      <div class="topic"><div class="idx">01</div><h3>SWAP</h3><div class="en">交換兩個變數</div>
+        <p>少了第三個變數 <code class="inl">temp</code>，資料就會被蓋掉。</p></div>
+      <div class="topic"><div class="idx">02</div><h3>字串相等比較</h3><div class="en">STRING equals()</div>
+        <p>為什麼 <code class="inl">name == "Amy"</code> 會判斷錯？比字串內容要用 <b>equals()</b>。</p></div>
+      <div class="topic"><div class="idx">03</div><h3>小數相等比較</h3><div class="en">DOUBLE</div>
+        <p><code class="inl">0.1 + 0.2 == 0.3</code> 竟然是 false。改用「<b>差距夠小</b>」來判斷。</p></div>
+    </div>
+    <div class="note mt16">三個主題的共同點在於：程式碼的字面意義與實際的執行語意之間存在落差。本週的目的即在釐清這些落差。</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide chapter" data-title="01 SWAP">
+  <p class="num">01</p><h2>SWAP</h2><p>交換兩個變數的值：少不了第三個空杯子。</p>
+</section>
+
+<!-- 4 直覺失敗 -->
+<section class="slide" data-title="直接互相指定無法完成交換">
+  <div class="s-head tight"><p class="eyebrow">SWAP</p><h2>直接互相指定無法完成交換<small>按「下一步」逐行檢視變數狀態</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:24px">
+      <div>
+        <div class="glassrow mb16" id="swFailCups" style="min-height:140px"></div>
+        <div class="ctrl" style="justify-content:center">
+          <button class="btn sm" id="swFailReset">↺ 重設</button>
+          <button class="btn pri sm" id="swFailNext">下一步 ▶</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="code sm" id="swFailCode">
+          <div class="bar"><span class="dot"></span><span class="name">✗ 直覺寫法</span></div>
+<pre>int a = 3;
+int b = 5;
+a = b;
+b = a;
+System.out.println(a + " " + b);</pre>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="swFailOut" style="min-height:40px"></div></div>
+        <div class="card slot" id="swFailWhy" style="padding:11px 14px;height:76px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">第一行執行後，a 原本的值已被覆寫，第二行無從取回。指定運算一律以新值覆蓋原值。</div>
+</section>
+
+<!-- 5 正確 SWAP -->
+<section class="slide" data-title="交換需要暫存變數">
+  <div class="s-head tight"><p class="eyebrow">SWAP</p><h2>交換需要一個暫存變數<small>依「暫存、覆寫、回填」三個步驟進行</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-5-7" style="gap:24px">
+      <div>
+        <div class="glassrow mb16" id="swOkCups" style="min-height:140px"></div>
+        <div class="ctrl" style="justify-content:center">
+          <button class="btn sm" id="swOkReset">↺ 重設</button>
+          <button class="btn pri sm" id="swOkNext">下一步 ▶</button>
+          <button class="btn sm" id="swOkPlay">▶ 自動播放</button>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="code sm" id="swOkCode">
+          <div class="bar"><span class="dot"></span><span class="name">✓ 正確寫法</span></div>
+<pre>int a = 3;
+int b = 5;
+int temp = a;
+a = b;
+b = temp;
+System.out.println(a + " " + b);</pre>
+        </div>
+        <div class="card slot" id="swOkWhy" style="padding:11px 14px;height:84px"></div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="swOkOut" style="min-height:40px"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">三個步驟依序為暫存、覆寫、回填。暫存變數的名稱可自行決定，慣例上命名為 temp（temporary）。</div>
+</section>
+
+<!-- 6 追蹤表 -->
+<section class="slide" data-title="逐行追蹤變數狀態">
+  <div class="s-head tight"><p class="eyebrow">SWAP</p><h2>逐行追蹤變數狀態<small>橘色標示該行所修改的變數</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+      <script type="application/json">
+      {
+        "file":"Swap.java","sm":true,"table":true,"console":false,"speed":950,
+        "vars":["a","b","temp"],
+        "cols":["a","b","temp"],
+        "code":[
+          "int a = 3;",
+          "int b = 5;",
+          "int temp = a;",
+          "a = b;",
+          "b = temp;"
+        ],
+        "steps":[
+          {"l":0,"v":{"a":"3"},"note":"a 拿到 3"},
+          {"l":1,"v":{"b":"5"},"note":"b 拿到 5"},
+          {"l":2,"v":{"temp":"3"},"note":"先存：把 a 的 3 放進空杯 temp"},
+          {"l":3,"v":{"a":"5"},"note":"再蓋：b 的 5 倒進 a，3 已經有備份不怕"},
+          {"l":4,"v":{"b":"3"},"note":"放回：temp 的 3 倒回 b，交換完成"}
+        ]
+      }
+      </script>
+    </div>
+    <div class="grid g2 mt12" style="gap:18px">
+      <div class="note"><b>每一行只會改到 = 左邊的那個變數</b>，其他變數不動。看不懂程式在做什麼時，拿紙畫一張表，每跑一行就更新一次。</div>
+      <div class="note teal">交換完 temp 還留著 3 也沒關係：它只是暫存用的空杯，之後不會再用到。</div>
+    </div>
+  </div>
+  <div class="s-foot">追蹤表在後續學習<b>迴圈</b>時更形重要，是分析每一次迭代中變數變化的主要工具。</div>
+</section>
+
+<!-- 7 swap + if -->
+<section class="slide" data-title="結合 if：依大小排列">
+  <div class="s-head tight"><p class="eyebrow">SWAP 用途</p><h2>結合 if：將兩數依大小排列<small>修改輸入值可檢視是否執行交換</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div>
+        <div class="code sm" id="srtCode">
+          <div class="bar"><span class="dot"></span><span class="name">Sort2.java</span></div>
+<pre>int a = sc.nextInt();
+int b = sc.nextInt();
+
+if (a > b) {        // a 比較大才換
+    int temp = a;
+    a = b;
+    b = temp;
+}
+System.out.println(a + " " + b);</pre>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card flat">
+          <div class="row mid" style="gap:12px">
+            <label class="fld">輸入 <input type="number" id="srtA" value="8" style="width:72px"></label>
+            <label class="fld"><input type="number" id="srtB" value="3" style="width:72px"></label>
+          </div>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="srtOut" style="min-height:52px"></div></div>
+        <div class="card slot" id="srtWhy" style="padding:11px 14px;height:70px"></div>
+      </div>
+    </div>
+    <div class="note mt16">後續的<b>排序演算法</b>其核心動作即為「比較大小，順序不符則交換」，差別僅在於比較的對象與交換的時機。</div>
+  </div>
+  <div class="s-foot"><code class="inl">temp</code> 宣告於 if 的區塊內，其有效範圍僅限該區塊，離開大括號後即無法存取（參見區塊的概念）。</div>
+</section>
+
+<!-- 8 -->
+<section class="slide chapter" data-title="02 字串的相等比較">
+  <p class="num">02</p><h2>字串的相等比較</h2><p>String：比內容要用 <code class="inl">equals()</code>，不是 <code class="inl">==</code>。</p>
+</section>
+
+<!-- 9 問題 -->
+<section class="slide" data-title="== 為何無法比較字串內容">
+  <div class="s-head"><p class="eyebrow">字串比較</p><h2>內容相同的字串為何以 == 比較得到 false</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack">
+        <div class="code sm">
+          <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
+<pre>Scanner sc = new Scanner(System.in);
+String name = sc.next();   // 輸入 Amy
+
+System.out.println(name == "Amy");
+System.out.println(name.equals("Amy"));</pre>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div>
+          <div class="out"><span class="in">Amy</span>
+<span style="color:#e0a05f">false</span>
+<span style="color:#8fb98f">true</span></div></div>
+      </div>
+      <div class="stack">
+        <div class="card" style="border-left:3px solid var(--bad)">
+          <div class="row mid mb4"><span class="mono" style="font-size:21px;font-weight:700">==</span><span class="pill r" style="margin-left:auto">false</span></div>
+          <p class="small mb0">比較兩者是否<b>指向同一個物件</b>。</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--good)">
+          <div class="row mid mb4"><span class="mono" style="font-size:17px;font-weight:700">.equals()</span><span class="pill g" style="margin-left:auto">true</span></div>
+          <p class="small mb0">比較兩個字串的<b>內容</b>是否相同。</p>
+        </div>
+        <div class="note">先前已指出<b>字串相等須使用 equals()</b>，本節說明其原因。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">建議實際執行此程式並輸入 Amy，確認 == 的結果為 false 而 equals 為 true。</div>
+</section>
+
+<!-- 10 物件圖 -->
+<section class="slide" data-title="內容相同但非同一物件">
+  <div class="s-head tight"><p class="eyebrow">字串比較</p><h2>內容相同但不是同一個物件<small>兩者位於不同的記憶體位置</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb16" style="gap:30px;justify-content:center">
+      <div style="text-align:center">
+        <div class="paper"><div class="ttl">物件 A</div><div class="val">Amy</div><div class="ref">Scanner 讀進來時新做的一份</div></div>
+        <div class="small mt8 mono muted">name</div>
+      </div>
+      <div style="text-align:center">
+        <div class="mono" style="font-size:25px;color:var(--bad);font-weight:700">==</div>
+        <div class="small muted mt4">是同一張紙嗎？</div>
+        <div class="pill r mt8">false</div>
+        <div class="hr" style="margin:12px 0"></div>
+        <div class="mono" style="font-size:17px;color:var(--good);font-weight:700">.equals()</div>
+        <div class="small muted mt4">寫的字一樣嗎？</div>
+        <div class="pill g mt8">true</div>
+      </div>
+      <div style="text-align:center">
+        <div class="paper"><div class="ttl">物件 B</div><div class="val">Amy</div><div class="ref">程式裡直接寫的那一份</div></div>
+        <div class="small mt8 mono muted">"Amy"</div>
+      </div>
+    </div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div class="card warn">
+        <div class="lbl">原因</div>
+        <p class="small mb0">String 屬於<b>參考型態</b>（不在八種基本型態之列）。變數儲存的並非文字本身，而是該物件的<b>記憶體位址</b>。<br>因此 <code class="inl">==</code> 比較的是<b>位址</b>，<code class="inl">equals()</code> 比較的才是<b>內容</b>。</p>
+      </div>
+      <div class="card">
+        <div class="lbl">== 偶然成立的情形</div>
+        <div class="code xs nonum mb8"><pre>String a = "Amy";
+String b = "Amy";
+a == b   // true</pre></div>
+        <p class="xsmall mb0">編譯期可決定的字串常值會共用字串池（string pool）中的同一個物件，故 == 恰好成立。此行為不可作為依據，比較內容一律使用 equals()。</p>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">這正是 <code class="inl">==</code> 容易被誤用的原因：以常值測試時可能因字串池而恰好成立，<b>但經由 Scanner 讀入的字串必為新建立的物件</b>。</div>
+</section>
+
+<!-- 11 寫法 -->
+<section class="slide" data-title="字串的比較方式">
+  <div class="s-head tight"><p class="eyebrow">字串比較</p><h2>字串的比較方式<small>修改字串內容可檢視各寫法的結果</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:14px">
+      <label class="fld">String s = "<input type="text" id="eqS" maxlength="22" value="Java" style="width:140px;font-size:15px" spellcheck="false">"</label>
+      <label class="fld">要比較的對象 "<input type="text" id="eqT" maxlength="22" value="java" style="width:140px;font-size:15px" spellcheck="false">"</label>
+    </div>
+    <table class="t" id="eqTable"></table>
+    <div class="grid g2 mt16" style="gap:18px">
+      <div class="note teal">回傳 boolean，可以<b>直接放進 if</b>：<br><code class="inl">if (ans.equals("yes")) { ... }</code></div>
+      <div class="note">寫法與其他 String 方法相同，皆為「<b>變數名.方法名</b>」：<code class="inl">字串.equals(另一個字串)</code>。<br><code class="inl">"Java".equals(s)</code> 也可以，結果一樣。</div>
+    </div>
+  </div>
+  <div class="s-foot">方法名稱須注意大小寫：<code class="inl">equals</code> 首字母小寫，<code class="inl">equalsIgnoreCase</code> 採駝峰式命名。拼寫錯誤時編譯器會回報 The method … is undefined。</div>
+</section>
+
+<!-- 12 -->
+<section class="slide chapter" data-title="03 小數的相等比較">
+  <p class="num">03</p><h2>小數的相等比較</h2><p>double：差距夠小，就當作相等。</p>
+</section>
+
+<!-- 13 0.1+0.2 -->
+<section class="slide" data-title="0.1 + 0.2 不等於 0.3">
+  <div class="s-head tight"><p class="eyebrow">小數比較</p><h2>0.1 + 0.2 不等於 0.3<small>可更換運算元檢視實際結果</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div>
+        <div class="card flat mb12">
+          <div class="row mid" style="gap:10px">
+            <input type="number" id="fpA" value="0.1" step="0.1" style="width:94px;font-size:17px">
+            <select id="fpOp" style="font-size:17px;font-family:var(--mono)"><option>+</option><option>-</option><option>*</option><option>/</option></select>
+            <input type="number" id="fpB" value="0.2" step="0.1" style="width:94px;font-size:17px">
+            <span class="mono muted">==</span>
+            <input type="number" id="fpC" value="0.3" step="0.1" style="width:94px;font-size:17px">
+          </div>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="fpOut" style="min-height:82px"></div></div>
+      </div>
+      <div class="stack">
+        <div class="code sm nonum"><pre>System.out.println(1.1 * 3);
+System.out.println(1.1 * 3 == 3.3);
+
+// 3.3000000000000003
+// false</pre></div>
+        <div class="note">此現象非 Java 特有。凡採用 IEEE 754 二進位浮點表示法的語言（C、Python、JavaScript 等）結果皆相同。</div>
+        <div class="note teal">先前已指出浮點數不宜直接以 <code class="inl">==</code> 比較，本節說明其成因與處理方式。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">運算結果在最低有效位上存在微小誤差，而 <code class="inl">==</code> 要求位元層級完全相同，因此判定為 false。</div>
+</section>
+
+<!-- 14 為什麼 -->
+<section class="slide" data-title="浮點數的表示誤差">
+  <div class="s-head"><p class="eyebrow">小數比較</p><h2>部分十進位小數無法以二進位精確表示</h2></div>
+  <div class="s-body">
+    <div class="grid g2 mb16" style="gap:22px">
+      <div class="card">
+        <div class="lbl">十進位表示法</div>
+        <div class="mono mt8" style="font-size:21px">1 ÷ 3 = 0.3333…</div>
+        <p class="small mt8">小數部分為無限循環，有限位數下只能取近似值 <b>0.333</b>。</p>
+        <div class="hr"></div>
+        <div class="mono" style="font-size:17px;color:var(--bad)">0.333 × 3 = 0.999 ≠ 1</div>
+      </div>
+      <div class="card">
+        <div class="lbl">二進位表示法</div>
+        <div class="mono mt8" style="font-size:21px">0.1 = 0.000110011…</div>
+        <p class="small mt8">0.1 轉為二進位同樣是無限循環小數，在固定位元數下只能儲存最接近 0.1 的可表示值。</p>
+        <div class="hr"></div>
+        <div class="mono" style="font-size:15px;color:var(--bad)">0.1 + 0.2 = 0.30000000000000004</div>
+      </div>
+    </div>
+    <div class="card flat">
+      <div class="lbl">0.1 的二進位展開（超出位元數的部分被截斷）</div>
+      <div class="bits mt8" id="bitRow"></div>
+    </div>
+    <div class="note mt12">double 儲存的是<b>近似值</b>，誤差量級約為 10⁻¹⁷。由於 <code class="inl">==</code> 要求兩值在位元層級完全相同，故比較結果為 false。</div>
+  </div>
+  <div class="s-foot">0.5、0.25 等分母為 2 的冪次的小數可被精確表示，因此<b>並非所有浮點運算都會產生誤差</b>。但何者精確不易由字面判斷，故慣例上一律避免以 == 比較浮點數。</div>
+</section>
+
+<!-- 15 解法 -->
+<section class="slide" data-title="以容許誤差取代精確相等">
+  <div class="s-head tight"><p class="eyebrow">小數比較</p><h2>以容許誤差取代精確相等<small>調整參數可檢視誤差與門檻的關係</small></h2></div>
+  <div class="s-body">
+    <div class="code sm nonum mb12"><pre>Math.abs(a - b) < 1e-9</pre></div>
+    <div class="grid g3 mb16" style="gap:14px">
+      <div class="card"><div class="mono mb4" style="font-size:17px;color:var(--teal)"><b>a - b</b></div>
+        <p class="small mb0">兩數之差，其值<b>可能為負</b>。</p></div>
+      <div class="card"><div class="mono mb4" style="font-size:17px;color:var(--teal)"><b>Math.abs( )</b></div>
+        <p class="small mb0">取絕對值後即為兩數在數線上的<b>距離</b>。</p></div>
+      <div class="card"><div class="mono mb4" style="font-size:17px;color:var(--teal)"><b>&lt; 1e-9</b></div>
+        <p class="small mb0"><code class="inl">1e-9</code> 為科學記號表示法，即 0.000000001；差距小於此門檻即視為相等。</p></div>
+    </div>
+    <div class="card flat">
+      <div class="row mid mb12" style="gap:16px">
+        <label class="fld">a = <input type="number" id="epA" value="0.30000000000000004" step="0.0001" style="width:188px"></label>
+        <label class="fld">b = <input type="number" id="epB" value="0.3" step="0.0001" style="width:110px"></label>
+        <label class="fld">eps = 1e-<input type="range" id="epN" min="1" max="15" value="9" style="width:120px"><b class="mono" id="epNv" style="color:var(--accent)">9</b></label>
+      </div>
+      <div class="grid g2" style="gap:18px">
+        <div class="code sm nonum"><pre data-done="1" id="epCode"></pre></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="epOut" style="min-height:62px"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">eps</code> 取自 epsilon（ε），在數值分析中慣用於表示容許誤差。若題目已指定誤差範圍，則依題目規定設定門檻。</div>
+</section>
+
+<!-- 16 三個錯 -->
+<section class="slide" data-title="浮點數比較：三類常見錯誤">
+  <div class="s-head"><p class="eyebrow">小數比較</p><h2>三個容易錯的地方</h2></div>
+  <div class="s-body">
+    <div class="grid g3" style="gap:14px">
+      <div>
+        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">1</span><b>直接用 ==</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>if (a == 0.3)</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>Math.abs(a - 0.3) < 1e-9</pre></div></div>
+        <p class="xsmall mt8 mb0">算出來的小數幾乎都帶一點誤差，<code class="inl">==</code> 很容易失敗。</p>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">2</span><b>忘了 Math.abs</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>a - b < 1e-9</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>Math.abs(a - b) < 1e-9</pre></div></div>
+        <p class="xsmall mt8 mb0">a = 1、b = 5：<code class="inl">1 − 5 = −4</code>，比 1e-9 小，<b>竟然算「相等」</b>。少了絕對值，<b>什麼都「相等」</b>。</p>
+      </div>
+      <div>
+        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">3</span><b>eps 打錯</b></div>
+        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>1e9   → 十億</pre></div></div>
+        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>1e-9  → 0.000000001</pre></div></div>
+        <p class="xsmall mt8 mb0"><b>少了負號</b>，門檻變成十億，什麼都「相等」。</p>
+      </div>
+    </div>
+    <div class="note mt16">第 2 與第 3 項的徵狀相同：所有比較皆判定為相等。出現此現象時應優先檢查絕對值與門檻的寫法。</div>
+  </div>
+</section>
+
+<!-- 17 整理 -->
+<section class="slide" data-title="各型態的相等比較方式">
+  <div class="s-head"><p class="eyebrow">本週整理</p><h2>各型態的相等比較方式</h2></div>
+  <div class="s-body">
+    <table class="t">
+      <thead><tr><th>型態</th><th>比相等的寫法</th><th>範例</th><th>為什麼</th></tr></thead>
+      <tbody>
+        <tr><td class="m">int、char、boolean</td><td class="m"><b>==</b></td><td class="m">n == 5　c == 'A'</td><td>基本型態，變數直接存值</td></tr>
+        <tr class="hl"><td class="m">String</td><td class="m"><b>equals()</b></td><td class="m">s.equals("Amy")</td><td>參考型態，== 比的是位置</td></tr>
+        <tr><td class="m">String（不分大小寫）</td><td class="m"><b>equalsIgnoreCase()</b></td><td class="m">s.equalsIgnoreCase("yes")</td><td>先統一大小寫再比內容</td></tr>
+        <tr class="hl"><td class="m">double</td><td class="m"><b>Math.abs(a - b) &lt; eps</b></td><td class="m">Math.abs(a - 0.3) &lt; 1e-9</td><td>浮點數存的是近似值</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g2 mt16" style="gap:20px">
+      <div class="card warn">
+        <div class="lbl">SWAP 交換兩個變數</div>
+        <div class="code sm nonum"><pre>int temp = a;
+a = b;
+b = temp;</pre></div>
+      </div>
+      <div class="note teal" style="align-self:center">
+        本表涵蓋各型態的相等比較方式，為後續題目的常用依據。
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">期中複習單元將彙整前半學期的重點與常見錯誤。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+
+  function cups(host, state, actives){
+    host.innerHTML=['a','b','temp'].map(function(k){
+      if(k==='temp' && !state.showTemp) return '';
+      var v=state[k];
+      return '<div class="gl '+k.charAt(0)+(v!=null?' has':'')+(actives&&actives.indexOf(k)>=0?' act':'')+'">'+
+        '<div class="nm">'+k+'</div>'+
+        '<div class="cup"><div class="liq">'+(v!=null?v:'')+'</div></div>'+
+        '<div class="sub">'+(v!=null?('目前裝著 '+v):'空的')+'</div></div>';
+    }).join('');
+  }
+
+  /* ---- 4 失敗版 ---- */
+  (function(){
+    var nx=$('#swFailNext'); if(!nx) return;
+    var lines=$$('.ln', $('#swFailCode'));
+    var states=[
+      {a:null,b:null,showTemp:false, act:[], why:'還沒開始。'},
+      {a:3,b:null,showTemp:false, act:['a'], why:'a 拿到 3。'},
+      {a:3,b:5,showTemp:false, act:['b'], why:'b 拿到 5。'},
+      {a:5,b:5,showTemp:false, act:['a'], why:'<b style="color:var(--bad)">a = b：b 的 5 倒進 a，原本的 3 被蓋掉了，永遠拿不回來。</b>'},
+      {a:5,b:5,showTemp:false, act:['b'], why:'<b>b = a：a 現在已經是 5，倒回 b 還是 5。</b>兩杯都變成 5。'},
+      {a:5,b:5,showTemp:false, act:[], why:'輸出 5 5 —— 完全沒有交換。'}
+    ];
+    var k=0;
+    function draw(){
+      var s=states[k];
+      cups($('#swFailCups'), s, s.act);
+      lines.forEach(function(l,i){ l.classList.toggle('cur', i===k-1); });
+      $('#swFailWhy').innerHTML='<p class="small mb0">'+s.why+'</p>';
+      $('#swFailOut').innerHTML = k>=5 ? '5 5\n<span class="cursor"></span>' : '<span class="cursor"></span>';
+      nx.disabled = k>=states.length-1;
+    }
+    nx.addEventListener('click',function(){ if(k<states.length-1){k++;draw();} });
+    $('#swFailReset').addEventListener('click',function(){ k=0; draw(); });
+    draw();
+  })();
+
+  /* ---- 5 正確版 ---- */
+  (function(){
+    var nx=$('#swOkNext'); if(!nx) return;
+    var lines=$$('.ln', $('#swOkCode'));
+    var states=[
+      {a:null,b:null,temp:null,showTemp:true, act:[], why:'準備三個杯子，temp 先空著。'},
+      {a:3,b:null,temp:null,showTemp:true, act:['a'], why:'a 拿到 3。'},
+      {a:3,b:5,temp:null,showTemp:true, act:['b'], why:'b 拿到 5。'},
+      {a:3,b:5,temp:3,showTemp:true, act:['temp'], why:'<b>STEP 1 先存</b>　把 a 倒進空杯 temp，3 先有地方放。'},
+      {a:5,b:5,temp:3,showTemp:true, act:['a'], why:'<b>STEP 2 再蓋</b>　把 b 倒進 a。3 已經存在 temp，<b>不怕被蓋</b>。'},
+      {a:5,b:3,temp:3,showTemp:true, act:['b'], why:'<b>STEP 3 放回</b>　把 temp 裡的 3 倒回 b，<b style="color:var(--good)">交換完成</b>。'},
+      {a:5,b:3,temp:3,showTemp:true, act:[], why:'輸出 5 3 —— 成功交換。'}
+    ];
+    var k=0, timer=null;
+    function draw(){
+      var s=states[k];
+      cups($('#swOkCups'), s, s.act);
+      lines.forEach(function(l,i){ l.classList.toggle('cur', i===k-1); });
+      $('#swOkWhy').innerHTML='<p class="small mb0">'+s.why+'</p>';
+      $('#swOkOut').innerHTML = k>=6 ? '5 3\n<span class="cursor"></span>' : '<span class="cursor"></span>';
+      nx.disabled = k>=states.length-1;
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;$('#swOkPlay').textContent='▶ 自動播放';} }
+    nx.addEventListener('click',function(){ stop(); if(k<states.length-1){k++;draw();} });
+    $('#swOkReset').addEventListener('click',function(){ stop(); k=0; draw(); });
+    $('#swOkPlay').addEventListener('click',function(){
+      if(timer){ stop(); return; }
+      if(k>=states.length-1) k=0;
+      this.textContent='❚❚ 暫停';
+      timer=setInterval(function(){ if(k>=states.length-1){stop();return;} k++; draw(); }, 1000);
+    });
+    draw();
+  })();
+
+  /* ---- 7 swap + if ---- */
+  (function(){
+    var a=$('#srtA'); if(!a) return;
+    var lines=$$('.ln', $('#srtCode'));
+    function draw(){
+      var A=parseInt($('#srtA').value,10)||0, B=parseInt($('#srtB').value,10)||0;
+      var swap=A>B;
+      var oa=swap?B:A, ob=swap?A:B;
+      lines.forEach(function(l,i){ l.classList.toggle('dim', !swap && i>=3 && i<=6); l.classList.remove('cur'); });
+      if(swap) [4,5,6].forEach(function(i){ lines[i].classList.add('cur'); });
+      $('#srtOut').innerHTML='<span class="in">'+A+' '+B+'</span>\n'+oa+' '+ob+'\n<span class="cursor"></span>';
+      $('#srtWhy').innerHTML='<p class="small mb0">'+
+        (swap ? '<b>'+A+' &gt; '+B+' 成立</b>，進入 if 做三行 swap，輸出 '+oa+' '+ob+'。'
+              : '<b>'+A+' &gt; '+B+' 不成立</b>，整個 if 區塊<b>跳過</b>，直接輸出原本的順序。')+'</p>';
+    }
+    ['#srtA','#srtB'].forEach(function(s){ $(s).addEventListener('input',draw); }); draw();
+  })();
+
+  /* ---- 11 equals 表 ---- */
+  (function(){
+    var s=$('#eqS'); if(!s) return;
+    function tf(v){ return '<span class="tf '+(v?'t':'f')+'">'+v+'</span>'; }
+    function draw(){
+      var S=$('#eqS').value, T=$('#eqT').value;
+      var rows=[
+        ['s.equals("'+T+'")','內容完全相同', S===T, false],
+        ['s.equalsIgnoreCase("'+T+'")','忽略大小寫再比', S.toLowerCase()===T.toLowerCase(), false],
+        ['!s.equals("'+T+'")','不相等：前面加 !', S!==T, false],
+        ['s == "'+T+'"','比是不是同一個物件', null, true]
+      ];
+      $('#eqTable').innerHTML='<thead><tr><th>寫法</th><th>意思</th><th>結果</th></tr></thead><tbody>'+
+        rows.map(function(r){
+          return '<tr'+(r[3]?' class="hl"':'')+'><td class="m">'+esc(r[0])+'</td><td>'+r[1]+'</td><td>'+
+            (r[3] ? '<span class="pill r">不可靠</span>' : tf(r[2]))+'</td></tr>';
+        }).join('')+'</tbody>';
+    }
+    ['#eqS','#eqT'].forEach(function(x){ $(x).addEventListener('input',draw); }); draw();
+  })();
+
+  /* ---- 13 浮點 ---- */
+  (function(){
+    var a=$('#fpA'); if(!a) return;
+    function draw(){
+      var A=parseFloat($('#fpA').value)||0, B=parseFloat($('#fpB').value)||0, C=parseFloat($('#fpC').value)||0;
+      var op=$('#fpOp').value, r;
+      if(op==='+') r=A+B; if(op==='-') r=A-B; if(op==='*') r=A*B; if(op==='/') r=A/B;
+      var eq = r===C;
+      var rs = Number.isInteger(r) ? r.toFixed(1) : String(r);
+      $('#fpOut').innerHTML=
+        esc(rs)+'\n'+
+        '<span style="color:'+(eq?'#8fb98f':'#e0a05f')+'">'+eq+'</span>\n'+
+        '<span style="color:#6a9955">// 差距 '+Math.abs(r-C).toExponential(3)+'</span>'+
+        '\n<span class="cursor"></span>';
+    }
+    ['#fpA','#fpB','#fpC','#fpOp'].forEach(function(s){ $(s).addEventListener('input',draw); $(s).addEventListener('change',draw); });
+    draw();
+  })();
+
+  /* ---- 14 bits ---- */
+  (function(){
+    var row=$('#bitRow'); if(!row) return;
+    var pat='0.0001100110011001100110011001100110011001100110011001101';
+    var html='';
+    pat.split('').forEach(function(c,i){ html+='<span'+(i>40?' class="cut"':'')+'>'+c+'</span>'; });
+    html+='<span class="cut">…</span>';
+    row.innerHTML=html;
+  })();
+
+  /* ---- 15 eps ---- */
+  (function(){
+    var a=$('#epA'); if(!a) return;
+    function draw(){
+      var A=parseFloat($('#epA').value)||0, B=parseFloat($('#epB').value)||0, n=+$('#epN').value;
+      $('#epNv').textContent=n;
+      var eps=Math.pow(10,-n), d=Math.abs(A-B), ok=d<eps;
+      $('#epCode').innerHTML=Deck.hl(
+        'double eps = 1e-'+n+';\n'+
+        'if (Math.abs(a - b) < eps) {\n'+
+        '    System.out.println("相等");\n'+
+        '} else {\n'+
+        '    System.out.println("不相等");\n}');
+      $('#epOut').innerHTML=
+        '<span style="color:#6a9955">// |a - b| = '+d.toExponential(4)+'</span>\n'+
+        '<span style="color:#6a9955">// eps     = '+eps.toExponential(0)+'</span>\n'+
+        '<b style="color:'+(ok?'#8fb98f':'#e0a05f')+'">'+(ok?'相等':'不相等')+'</b>'+
+        '\n<span class="cursor"></span>';
+    }
+    ['#epA','#epB','#epN'].forEach(function(s){ $(s).addEventListener('input',draw); }); draw();
+  })();
+})();
+</script>
+</body>
+</html>
