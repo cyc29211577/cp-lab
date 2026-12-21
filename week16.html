@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-codetheme="vscode">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 16 ｜ 期末總複習</title>
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
+.s-body .grid > *{ min-width:0; }
+.map{ display:grid; grid-template-columns:repeat(4,1fr); gap:11px; }
+.mapc{ border-top:3px solid var(--ink); padding-top:10px; }
+.mapc .w{ font-size:11.5px; letter-spacing:.1em; color:var(--accent); font-weight:800; }
+.mapc h4{ margin:3px 0 5px; font-size:16px; }
+.mapc ul{ padding-left:16px; margin:0; }
+.mapc li{ font-size:12.5px; line-height:1.6; }
+
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+
+/* 陣列格子 */
+.arr{ display:flex; gap:5px; }
+.ac{ width:46px; text-align:center; }
+.ac .v{ border:1.5px solid var(--rule); border-radius:3px; background:#fff; padding:9px 0;
+  font-family:var(--mono); font-size:16px; font-weight:700; color:var(--ink); transition:all .22s; }
+.ac .i{ font-family:var(--mono); font-size:11px; color:var(--ink-3); margin-top:3px; }
+.ac.on .v{ border-color:var(--accent); background:var(--accent); color:#fff; }
+.ac.ok .v{ border-color:#bcd6c1; background:var(--good-bg); color:var(--good); }
+.ac.mk .v{ border-color:var(--teal); background:var(--teal-bg); color:var(--teal); }
+
+.seq{ display:flex; flex-wrap:wrap; gap:5px; }
+.seq span{ font-family:var(--mono); font-size:14px; font-weight:700; border:1px solid var(--rule);
+  background:#fff; border-radius:3px; padding:3px 9px; }
+.passbtns{ display:flex; gap:5px; flex-wrap:wrap; }
+.passbtns button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:5px 11px;
+  font-family:var(--mono); font-size:13px; cursor:pointer; color:var(--ink-2); }
+.passbtns button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+</style>
+</head>
+<body>
+<a id="home" href="index.html">← 課程總覽</a>
+<div id="viewport"><div id="stage">
+
+<!-- 1 封面 -->
+<section class="slide cover" data-title="封面">
+  <p class="course">計算機程式設計　實習課</p>
+  <h1>期末總複習</h1>
+  <p class="sub">迴圈　｜　一維陣列　｜　排序　｜　二維陣列</p>
+  <div class="who">陳奕全</div>
+  <div class="mark">
+    <div class="card flat" style="width:270px">
+      <div class="lbl">使用方式</div>
+      <p class="small mb0">建議先完成第 05 節的自我檢測，再依答錯的題目回到對應章節或對應週次的投影片複習。前半學期的內容請搭配期中複習。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2 地圖 -->
+<section class="slide" data-title="複習地圖">
+  <div class="s-head"><p class="eyebrow">複習地圖</p><h2>內容總覽<small>期中考之後的四個單元</small></h2></div>
+  <div class="s-body">
+    <div class="map">
+      <div class="mapc"><div class="w">WEEK 11</div><h4>迴圈</h4>
+        <ul><li>三要素：初值、條件、更新</li><li>while / do-while / for</li><li><b>次數與 off-by-one</b></li><li>無窮迴圈的成因</li></ul></div>
+      <div class="mapc"><div class="w">WEEK 11</div><h4>巢狀迴圈</h4>
+        <ul><li>外層一次、內層一輪</li><li>星號圖形</li><li>九九乘法表</li><li>內外層變數不同名</li></ul></div>
+      <div class="mapc"><div class="w">WEEK 12</div><h4>一維陣列</h4>
+        <ul><li>索引 0 ～ length − 1</li><li>預設值 0 / 0.0 / false / null</li><li><b>加總、最大、計數、搜尋</b></li><li>for-each</li></ul></div>
+      <div class="mapc"><div class="w">WEEK 14</div><h4>陣列特性與操作</h4>
+        <ul><li><b>b = a 不是複製</b></li><li>== 比位址</li><li>交換、反轉、插入、刪除</li><li>搬移方向</li></ul></div>
+      <div class="mapc"><div class="w">WEEK 14</div><h4>排序與 Arrays</h4>
+        <ul><li>Bubble：相鄰比較</li><li>Selection：每趟挑最小</li><li><b>第 k 趟後的結果</b></li><li>sort / toString / copyOf / fill / equals</li></ul></div>
+      <div class="mapc"><div class="w">WEEK 15</div><h4>二維陣列</h4>
+        <ul><li>a[列][行]</li><li><b>a.length vs a[0].length</b></li><li>巢狀走訪、println 位置</li><li>每列／每行加總、對角線</li></ul></div>
+      <div class="mapc" style="border-top-color:var(--accent)"><div class="w">最常失分</div><h4>三大陷阱</h4>
+        <ul><li><b>&lt;= length</b> 越界</li><li><b>累加器</b>歸零位置</li><li><b>輸出格式</b>換行與空白</li></ul></div>
+      <div class="mapc" style="border-top-color:var(--teal)"><div class="w">考前必做</div><h4>檢查清單</h4>
+        <ul><li>用紙筆追蹤迴圈</li><li>邊界值都測</li><li>非正方形測資</li><li>輸出逐字對過</li></ul></div>
+    </div>
+  </div>
+  <div class="s-foot">可由右下角的「總覽」按鈕或鍵盤 <span class="kbd">O</span> 開啟全部投影片的索引。</div>
+</section>
+
+<!-- 3 章節 -->
+<section class="slide chapter" data-title="01 迴圈">
+  <p class="num">01</p><h2>迴圈</h2><p>三要素決定迴圈跑幾次。<b>次數算錯一次</b>是期末最常見的失分原因。</p>
+</section>
+
+<!-- 4 三種迴圈 -->
+<section class="slide dense" data-title="迴圈三要素與三種迴圈">
+  <div class="s-head"><p class="eyebrow">迴圈</p><h2>三要素與三種迴圈</h2></div>
+  <div class="s-body">
+    <div class="grid g3 mb16" style="gap:14px">
+      <div class="card"><div class="pill t mb8">while</div>
+        <div class="code xs nonum"><pre>int i = 1;            // ① 初值
+while (i &lt;= 5) {      // ② 條件
+    System.out.println(i);
+    i++;              // ③ 更新
+}</pre></div>
+        <p class="xsmall mt8 mb0">次數<b>不確定</b>時使用，例如「讀到 0 為止」。</p></div>
+      <div class="card"><div class="pill o mb8">do-while</div>
+        <div class="code xs nonum"><pre>int n;
+do {
+    n = sc.nextInt();
+} while (n &lt; 0);      // 分號不能省</pre></div>
+        <p class="xsmall mt8 mb0">先做再判斷，<b>至少執行一次</b>。適合檢查輸入。</p></div>
+      <div class="card"><div class="pill g mb8">for</div>
+        <div class="code xs nonum"><pre>for (int i = 1; i &lt;= 5; i++) {
+    System.out.println(i);
+}
+//   ①          ②       ③</pre></div>
+        <p class="xsmall mt8 mb0">次數<b>確定</b>時使用，三要素寫在同一行。</p></div>
+    </div>
+    <div class="grid g-6-4" style="gap:20px">
+      <table class="t compact">
+        <thead><tr><th>寫法</th><th>次數</th><th>i 依序為</th></tr></thead>
+        <tbody>
+          <tr><td class="m">for (i = 0; i &lt; n; i++)</td><td class="m"><b>n</b></td><td class="m">0, 1, …, n−1</td></tr>
+          <tr><td class="m">for (i = 1; i &lt;= n; i++)</td><td class="m"><b>n</b></td><td class="m">1, 2, …, n</td></tr>
+          <tr class="hl"><td class="m">for (i = 0; i &lt;= n; i++)</td><td class="m"><b>n + 1</b></td><td class="m">0, 1, …, n</td></tr>
+          <tr><td class="m">for (i = n; i &gt; 0; i--)</td><td class="m"><b>n</b></td><td class="m">n, …, 2, 1</td></tr>
+        </tbody>
+      </table>
+      <div class="note"><b>估算次數</b>　「從 a 到 b、每次 +1」共 <code class="inl">b − a + 1</code> 次（含兩端）。條件是 <code class="inl">&lt;</code> 時不含 b，次數為 <code class="inl">b − a</code>。</div>
+    </div>
+  </div>
+  <div class="s-foot">處理陣列時固定寫 <code class="inl">i = 0; i &lt; a.length</code>，不必每次重新推算邊界。</div>
+</section>
+
+<!-- 5 迴圈試算器 -->
+<section class="slide" data-title="迴圈次數試算器">
+  <div class="s-head tight"><p class="eyebrow">練習</p><h2>迴圈次數試算器<small>改變三要素，先自己猜，再看結果</small></h2></div>
+  <div class="s-body">
+    <div class="row mid wrap mb12" style="gap:12px">
+      <span class="mono small">for (int i =</span>
+      <input type="number" id="lcInit" value="0" style="width:66px">
+      <span class="mono small">; i</span>
+      <select id="lcOp"><option>&lt;</option><option>&lt;=</option><option>&gt;</option><option>&gt;=</option><option>!=</option></select>
+      <input type="number" id="lcEnd" value="10" style="width:66px">
+      <span class="mono small">;</span>
+      <select id="lcUp"><option>i++</option><option>i--</option><option>i += 2</option><option>i += 3</option><option>i -= 2</option><option>i *= 2</option><option>i /= 2</option></select>
+      <span class="mono small">)</span>
+    </div>
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack">
+        <div class="card flat">
+          <div class="lbl">迴圈本體中 i 的值</div>
+          <div class="seq mt8" id="lcSeq"></div>
+        </div>
+        <div class="card slot" id="lcWhy" style="padding:11px 14px;height:72px"></div>
+      </div>
+      <div class="stack">
+        <div class="boxes">
+          <div class="box"><div class="cap">執行次數</div><div class="val" id="lcCnt">—</div></div>
+          <div class="box"><div class="cap">結束後的 i</div><div class="val" id="lcAfter">—</div></div>
+        </div>
+        <div class="note teal">試試看：<br>・<code class="inl">i = 1; i *= 2</code> 跑到多少為止？<br>・<code class="inl">i = 0; i != 10; i += 3</code> 會停嗎？<br>・<code class="inl">i = 1; i /= 2</code> 呢？</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">「結束後的 i」只有在 i 宣告於 for 之外時才讀得到；寫在 for 括號裡的 i 離開迴圈就不存在。</div>
+</section>
+
+<!-- 6 迴圈錯誤 -->
+<section class="slide dense" data-title="迴圈的六類常見錯誤">
+  <div class="s-head"><p class="eyebrow">常見錯誤</p><h2>迴圈的六類常見錯誤</h2></div>
+  <div class="s-body">
+    <div class="grid g3" style="gap:11px">
+      <div class="cmp bad"><h4>1　for ( ) 後多了分號</h4>
+        <div class="code xs nonum"><pre>for (int i = 0; i &lt; 5; i++);
+{
+    System.out.println("Hi");
+}</pre></div><p class="xsmall mt4 mb0">迴圈本體變成空敘述，Hi <b>只印一次</b>，且不會報錯。</p></div>
+      <div class="cmp bad"><h4>2　忘了更新</h4>
+        <div class="code xs nonum"><pre>int i = 0;
+while (i &lt; 5) {
+    System.out.println(i);
+}</pre></div><p class="xsmall mt4 mb0">i 永遠是 0，<b>無窮迴圈</b>。</p></div>
+      <div class="cmp bad"><h4>3　更新方向相反</h4>
+        <div class="code xs nonum"><pre>for (int i = 10; i &gt; 0; i++)</pre></div>
+        <p class="xsmall mt4 mb0">i 越來越大，永遠大於 0。倒數要用 <b>i--</b>。</p></div>
+      <div class="cmp bad"><h4>4　邊界多一次</h4>
+        <div class="code xs nonum"><pre>for (int i = 0; i &lt;= a.length; i++)
+    sum += a[i];</pre></div><p class="xsmall mt4 mb0">最後一次 i == length，<b>ArrayIndexOutOfBounds</b>。</p></div>
+      <div class="cmp bad"><h4>5　累加器放錯位置</h4>
+        <div class="code xs nonum"><pre>for (int i = 0; i &lt; n; i++) {
+    int sum = 0;     // 每圈歸零
+    sum += a[i];
+}</pre></div><p class="xsmall mt4 mb0">sum 每圈重來，而且<b>迴圈外讀不到</b>。</p></div>
+      <div class="cmp bad"><h4>6　內外層同一個變數</h4>
+        <div class="code xs nonum"><pre>for (int i = 0; i &lt; 3; i++)
+    for (int i = 0; i &lt; 3; i++)</pre></div><p class="xsmall mt4 mb0"><code class="inl">Duplicate local variable i</code>，內層改用 <b>j</b>。</p></div>
+    </div>
+  </div>
+  <div class="s-foot">第 1、3、5 類語法完全合法，<b>不會出現紅線</b>，只能靠追蹤或測試發現。</div>
+</section>
+
+<!-- 7 巢狀圖形 -->
+<section class="slide" data-title="巢狀迴圈：圖形輸出">
+  <div class="s-head tight"><p class="eyebrow">巢狀迴圈</p><h2>圖形輸出：先找出「第 i 列要印幾個」<small>選擇圖形並調整 n</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:16px">
+      <div class="tabs" id="ptTabs" style="border-bottom:none">
+        <button data-m="tri" class="on">直角三角形</button>
+        <button data-m="inv">倒三角形</button>
+        <button data-m="pyr">金字塔</button>
+        <button data-m="num">數字三角形</button>
+        <button data-m="mul">乘法表</button>
+      </div>
+      <label class="fld">n = <input type="range" id="ptN" min="1" max="7" value="4" style="width:96px"><b class="mono" id="ptNv" style="color:var(--accent)">4</b></label>
+    </div>
+    <div class="grid g2" style="gap:22px">
+      <div class="stack">
+        <div class="code sm nonum"><pre data-done="1" id="ptCode"></pre></div>
+        <div class="card slot" id="ptWhy" style="padding:11px 14px;height:70px"></div>
+      </div>
+      <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="ptOut" style="min-height:250px"></div></div>
+    </div>
+  </div>
+  <div class="s-foot">解題步驟：<b>外層決定第幾列</b>，再把「第 i 列印幾個空白、幾個符號」寫成 i 的算式，作為內層的上界。</div>
+</section>
+
+<!-- 8 章節 -->
+<section class="slide chapter" data-title="02 一維陣列">
+  <p class="num">02</p><h2>一維陣列</h2><p>一個名稱、連續的格子、以索引存取。所有應用都是「陣列 + for」。</p>
+</section>
+
+<!-- 9 陣列基礎 -->
+<section class="slide" data-title="陣列基礎速查">
+  <div class="s-head"><p class="eyebrow">一維陣列</p><h2>陣列基礎速查</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack">
+        <div class="code sm nonum"><pre>int[] a = new int[5];          // 5 格，全部是 0
+int[] b = {3, 8, 1, 9, 4};     // 直接給內容
+double[] d = new double[3];    // 0.0
+String[] s = new String[2];    // null
+
+b[0]            // 3　　第一格
+b[b.length - 1] // 4　　最後一格
+b.length        // 5　　沒有括號</pre></div>
+        <table class="t compact">
+          <thead><tr><th>型態</th><th>預設值</th></tr></thead>
+          <tbody>
+            <tr><td class="m">int / long</td><td class="m">0</td></tr>
+            <tr><td class="m">double</td><td class="m">0.0</td></tr>
+            <tr><td class="m">boolean</td><td class="m">false</td></tr>
+            <tr class="hl"><td class="m">String（物件）</td><td class="m">null</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack">
+        <div class="cmp bad"><h4>length 的三種寫法別搞混</h4>
+          <p class="small mb0">陣列：<code class="inl">a.length</code><br>字串：<code class="inl">s.length()</code><br>二維的行數：<code class="inl">a[0].length</code></p></div>
+        <div class="cmp bad"><h4>越界不會在編譯時發現</h4>
+          <div class="code xs nonum"><pre>int[] a = new int[5];
+a[5] = 1;   // 執行時才拋出例外</pre></div></div>
+        <div class="cmp bad"><h4>串列只能用在宣告</h4>
+          <div class="code xs nonum"><pre>int[] a;
+a = {1, 2, 3};              // 錯誤
+a = new int[]{1, 2, 3};     // 可以</pre></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">合法索引為 <b>0 到 length − 1</b>。長度在 new 時決定，之後不能改變。</div>
+</section>
+
+<!-- 10 陣列 + for -->
+<section class="slide dense" data-title="陣列 + for 的五種標準用法">
+  <div class="s-head tight"><p class="eyebrow">一維陣列</p><h2>陣列 + for 的五種標準用法<small>修改陣列內容或目標值，結果會即時更新</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:14px">
+      <label class="fld">int[] a = { <input type="text" id="alA" value="3, 8, -1, 9, 4, 8" style="width:220px" spellcheck="false"> }</label>
+      <label class="fld">target = <input type="number" id="alT" value="8" style="width:66px"></label>
+    </div>
+    <div class="tabs mb12" id="alTabs">
+      <button data-m="sum" class="on">加總與平均</button>
+      <button data-m="max">最大與最小</button>
+      <button data-m="cnt">計數</button>
+      <button data-m="find">搜尋</button>
+      <button data-m="rev">反向輸出</button>
+    </div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div class="code sm nonum"><pre data-done="1" id="alCode"></pre></div>
+      <div class="stack">
+        <div class="arr" id="alArr"></div>
+        <div class="card">
+          <div class="lbl">結果</div>
+          <div class="mono" style="font-size:18px;font-weight:800;color:var(--accent)" id="alOut">—</div>
+          <p class="xsmall mt8 mb0 slot" id="alWhy" style="height:62px"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">五種寫法共同的骨架都是 <code class="inl">for (int i = 0; i &lt; a.length; i++)</code>，差別只在迴圈前的初值與迴圈內的 if。</div>
+</section>
+
+<!-- 11 章節 -->
+<section class="slide chapter" data-title="03 陣列特性、操作與排序">
+  <p class="num">03</p><h2>陣列特性、操作與排序</h2><p>參考語意、搬移資料、兩種排序法與 Arrays 方法。</p>
+</section>
+
+<!-- 12 參考 + 操作 -->
+<section class="slide dense" data-title="參考語意與四種基本操作">
+  <div class="s-head"><p class="eyebrow">第 14 週</p><h2>參考語意與四種基本操作</h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:22px">
+      <div class="stack">
+        <div class="cmp bad"><h4>b = a 只是抄位址</h4>
+          <div class="code xs nonum"><pre>int[] a = {1, 2, 3};
+int[] b = a;
+b[0] = 99;
+System.out.println(a[0]);   // 99</pre></div></div>
+        <div class="cmp good"><h4>真正的複製</h4>
+          <div class="code xs nonum"><pre>int[] b = Arrays.copyOf(a, a.length);
+// 或 for 迴圈逐格 b[i] = a[i];</pre></div></div>
+        <table class="t compact">
+          <thead><tr><th>想做的事</th><th>錯誤寫法</th><th>正確寫法</th></tr></thead>
+          <tbody>
+            <tr><td>比內容</td><td class="m">a == b</td><td class="m">Arrays.equals(a, b)</td></tr>
+            <tr><td>印內容</td><td class="m">println(a)</td><td class="m">Arrays.toString(a)</td></tr>
+            <tr><td>二維印內容</td><td class="m">toString(m)</td><td class="m">Arrays.deepToString(m)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <table class="t compact" style="align-self:start">
+        <thead><tr><th style="width:62px">操作</th><th>關鍵寫法</th><th>重點</th></tr></thead>
+        <tbody>
+          <tr><td><b>交換</b></td><td class="m" style="font-size:12px">temp = a[i];<br>a[i] = a[j];<br>a[j] = temp;</td><td class="xsmall">先存、再蓋、後放回</td></tr>
+          <tr><td><b>反轉</b></td><td class="m" style="font-size:12px">for (i = 0; i &lt; n / 2; i++)<br>　swap(i, n - 1 - i)</td><td class="xsmall"><b>只跑一半</b>，跑整圈會換回去</td></tr>
+          <tr class="hl"><td><b>插入</b></td><td class="m" style="font-size:12px">for (i = count; i &gt; p; i--)<br>　a[i] = a[i - 1];<br>a[p] = v; count++;</td><td class="xsmall"><b>從最後面</b>往後挪</td></tr>
+          <tr class="hl"><td><b>刪除</b></td><td class="m" style="font-size:12px">for (i = p; i &lt; count - 1; i++)<br>　a[i] = a[i + 1];<br>count--;</td><td class="xsmall"><b>從刪除位置</b>往前挪</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="s-foot">插入與刪除的搬移方向若寫反，資料會被自己覆寫成同一個值，而且<b>不會有任何錯誤訊息</b>。</div>
+</section>
+
+<!-- 13 排序每趟 -->
+<section class="slide" data-title="排序：第 k 趟之後的結果">
+  <div class="s-head tight"><p class="eyebrow">排序</p><h2>考題常問：第 k 趟之後陣列長什麼樣子？<small>選擇趟數，比較兩種排序法</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:14px">
+      <span class="small"><b>經過幾趟：</b></span>
+      <div class="passbtns" id="spBtns"></div>
+      <button class="btn sm" id="spShuffle">⇄ 換一組</button>
+    </div>
+    <div class="grid g2" style="gap:22px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+      <div class="card">
+        <div class="row mid mb8"><span class="pill o">Bubble Sort</span><span class="xsmall muted">綠色：每趟把最大值推到尾端</span></div>
+        <div class="arr mb8" id="spB"></div>
+        <p class="xsmall mb8 slot" id="spBw" style="height:38px"></p>
+        <div class="code xs nonum"><pre>for (int i = 0; i &lt; n - 1; i++)
+    for (int j = 0; j &lt; n - 1 - i; j++)
+        if (a[j] &gt; a[j + 1]) swap(j, j + 1);</pre></div>
+      </div>
+      <div class="card">
+        <div class="row mid mb8"><span class="pill t">Selection Sort</span><span class="xsmall muted">綠色：每趟把最小值放到前端</span></div>
+        <div class="arr mb8" id="spS"></div>
+        <p class="xsmall mb8 slot" id="spSw" style="height:38px"></p>
+        <div class="code xs nonum"><pre>for (int i = 0; i &lt; n - 1; i++) {
+    int minIdx = i;
+    for (int j = i + 1; j &lt; n; j++)
+        if (a[j] &lt; a[minIdx]) minIdx = j;
+    swap(i, minIdx);
+}</pre></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">Bubble 確定的是<b>尾端</b>，Selection 確定的是<b>前端</b>。兩者都只需 n − 1 趟；改成由大到小，只要把比較的 &gt; 與 &lt; 對調。</div>
+</section>
+
+<!-- 14 Arrays -->
+<section class="slide dense" data-title="Arrays 方法速查">
+  <div class="s-head"><p class="eyebrow">Arrays</p><h2>Arrays 方法速查<small>import java.util.Arrays;</small></h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <table class="t compact">
+        <thead><tr><th>方法</th><th>範例（a = {3, 1, 2}）</th><th>結果</th><th>改原陣列</th></tr></thead>
+        <tbody>
+          <tr><td class="m">toString(a)</td><td class="m">Arrays.toString(a)</td><td class="m">"[3, 1, 2]"</td><td>否，回傳 String</td></tr>
+          <tr class="hl"><td class="m">sort(a)</td><td class="m">Arrays.sort(a)</td><td class="m">a 變成 {1, 2, 3}</td><td><b>是</b>，回傳 void</td></tr>
+          <tr><td class="m">copyOf(a, n)</td><td class="m">Arrays.copyOf(a, 5)</td><td class="m">{3, 1, 2, 0, 0}</td><td>否，回傳新陣列</td></tr>
+          <tr class="hl"><td class="m">fill(a, v)</td><td class="m">Arrays.fill(a, 7)</td><td class="m">a 變成 {7, 7, 7}</td><td><b>是</b>，回傳 void</td></tr>
+          <tr><td class="m">equals(a, b)</td><td class="m">Arrays.equals(a, b)</td><td class="m">true / false</td><td>否，回傳 boolean</td></tr>
+          <tr><td class="m">deepToString(m)</td><td class="m">二維陣列用</td><td class="m">"[[1, 2], [3, 4]]"</td><td>否</td></tr>
+        </tbody>
+      </table>
+      <div class="stack">
+        <div class="cmp bad"><h4>sort 沒有回傳值</h4>
+          <div class="code xs nonum"><pre>int[] b = Arrays.sort(a);   // 錯誤</pre></div>
+          <p class="xsmall mt4 mb0">直接寫 <code class="inl">Arrays.sort(a);</code>，a 本身就排好了。</p></div>
+        <div class="cmp bad"><h4>toString 要接住或印出</h4>
+          <div class="code xs nonum"><pre>Arrays.toString(a);   // 算了但沒用到</pre></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">記憶方式：<b>回傳 void 的方法會直接改原陣列</b>（sort、fill），其他方法回傳新的結果，原陣列不變。</div>
+</section>
+
+<!-- 15 章節 -->
+<section class="slide chapter" data-title="04 二維陣列">
+  <p class="num">04</p><h2>二維陣列</h2><p>表格形式的資料，一律以巢狀迴圈處理。</p>
+</section>
+
+<!-- 16 二維重點 -->
+<section class="slide dense" data-title="二維陣列重點整理">
+  <div class="s-head"><p class="eyebrow">第 15 週</p><h2>二維陣列重點整理</h2></div>
+  <div class="s-body">
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack">
+        <div class="code sm">
+          <div class="bar"><span class="dot"></span><span class="name">標準模板</span></div>
+<pre>int[][] a = new int[n][m];          // n 列 m 行
+
+for (int i = 0; i &lt; a.length; i++) {         // 列
+    for (int j = 0; j &lt; a[i].length; j++) {  // 行
+        System.out.print(a[i][j] + " ");
+    }
+    System.out.println();                     // 一列結束換行
+}</pre>
+        </div>
+        <table class="t compact">
+          <thead><tr><th>想做的事</th><th>寫法重點</th></tr></thead>
+          <tbody>
+            <tr><td>全部總和</td><td class="m">sum 在兩層迴圈外歸零</td></tr>
+            <tr class="hl"><td>每列總和</td><td class="m">sum 在外層裡、內層前歸零</td></tr>
+            <tr class="hl"><td>每行總和</td><td class="m">外層跑 j、內層跑 i</td></tr>
+            <tr><td>主對角線</td><td class="m">a[i][i]　或 if (i == j)</td></tr>
+            <tr><td>副對角線</td><td class="m">a[i][n - 1 - i]</td></tr>
+            <tr><td>轉置</td><td class="m">t[j][i] = a[i][j]</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="lbl">int[][] a = new int[3][4];</div>
+          <p class="small mb0"><code class="inl">a.length</code> → <b>3</b>（列數）<br><code class="inl">a[0].length</code> → <b>4</b>（行數）<br><code class="inl">a[2][3]</code> → 最後一格<br><code class="inl">a[3][0]</code> → 越界</p>
+        </div>
+        <div class="cmp bad"><h4>內層上界寫成 a.length</h4>
+          <p class="xsmall mb0">正方形看不出來；3 × 4 少印一行、4 × 3 直接越界。</p></div>
+        <div class="cmp bad"><h4>i、j 對調</h4>
+          <p class="xsmall mb0"><code class="inl">a[j][i]</code> 與迴圈順序不符，非正方形時越界或結果錯。</p></div>
+        <div class="note teal">測試時一定要用<b>列數與行數不同</b>的資料。</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">a[i]</code> 本身是一個一維陣列，因此一維的所有寫法（加總、最大值、Arrays.sort(a[i])）都能套用在單一列上。</div>
+</section>
+
+<!-- 17 章節 -->
+<section class="slide chapter" data-title="05 綜合練習">
+  <p class="num">05</p><h2>綜合練習</h2><p>錯誤訊息查詢、程式追蹤與 15 題自我檢測。</p>
+</section>
+
+<!-- 18 錯誤表 -->
+<section class="slide dense" data-title="錯誤訊息對照表">
+  <div class="s-head tight"><p class="eyebrow">錯誤訊息</p><h2>下半學期常見錯誤訊息<small>可輸入關鍵字篩選</small></h2></div>
+  <div class="s-body">
+    <input type="text" id="errSearch" placeholder="例如 bounds、length、null、Duplicate…" style="width:320px;margin-bottom:12px" spellcheck="false">
+    <div class="fixbox" style="height:392px"><table class="t compact" id="errTable">
+      <thead><tr><th style="width:36%">錯誤訊息 / 症狀</th><th>原因</th><th>怎麼修</th><th style="width:56px">週次</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+  <div class="s-foot">例外訊息中的 <code class="inl">Index 5 out of bounds for length 5</code> 已經告訴你用了哪個索引、陣列多長，先從這裡判斷是哪一個迴圈的邊界寫錯。</div>
+</section>
+
+<!-- 19 追蹤 -->
+<section class="slide dense" data-title="程式追蹤練習">
+  <div class="s-head tight"><p class="eyebrow">追蹤</p><h2>程式追蹤<small>先在紙上寫出追蹤表，再按「下一步」對答案</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+      <script type="application/json">
+      {
+        "file": "Trace.java",
+        "sm": true,
+        "table": true,
+        "vars": ["i", "j", "s"],
+        "code": [
+          "int[][] a = {{1, 2}, {3, 4}};",
+          "int s = 0;",
+          "for (int i = 0; i < 2; i++) {",
+          "    for (int j = 0; j < 2; j++) {",
+          "        if (i != j) s += a[i][j];",
+          "    }",
+          "}",
+          "System.out.println(s);"
+        ],
+        "steps": [
+          {"l": 0, "note": "建立 2 × 2 的陣列"},
+          {"l": 1, "v": {"s": "0"}},
+          {"l": 2, "v": {"i": "0"}},
+          {"l": 3, "v": {"j": "0"}},
+          {"l": 4, "note": "i == j（0 == 0），條件不成立，不累加"},
+          {"l": 3, "v": {"j": "1"}},
+          {"l": 4, "v": {"s": "2"}, "note": "i != j，s += a[0][1] = 2"},
+          {"l": 3, "v": {"j": "2"}, "note": "j < 2 不成立，內層結束"},
+          {"l": 2, "v": {"i": "1"}},
+          {"l": 3, "v": {"j": "0"}, "note": "內層的 j 重新從 0 開始"},
+          {"l": 4, "v": {"s": "5"}, "note": "i != j，s += a[1][0] = 3"},
+          {"l": 3, "v": {"j": "1"}},
+          {"l": 4, "note": "i == j（1 == 1），不累加"},
+          {"l": 3, "v": {"j": "2"}, "note": "內層結束"},
+          {"l": 2, "v": {"i": "2"}, "note": "i < 2 不成立，外層結束"},
+          {"l": 7, "out": "5\n", "note": "答案：非對角線元素的和 2 + 3 = 5"}
+        ]
+      }
+      </script>
+    </div>
+  </div>
+  <div class="s-foot">考試中的追蹤題，請照著<b>每一步更新一列追蹤表</b>的方式寫，特別注意內層變數每次都會重新從初值開始。</div>
+</section>
+
+<!-- 20 自我檢測 -->
+<section class="slide" data-title="自我檢測：15 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：15 題<small>作答後立即顯示解析與對應週次</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">各題解析皆標示對應的週次。建議依答錯的題目回到該週投影片複習。</div>
+</section>
+
+<!-- 21 清單 -->
+<section class="slide" data-title="考前檢查清單">
+  <div class="s-head"><p class="eyebrow">考前</p><h2>作答檢查清單<small>點選項目可標記完成</small></h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:22px" id="ckWrap"></div>
+    <div class="note mt16">判題採逐字比對：多一個空白、少一個換行，都會被判為錯誤。寫完後請拿題目的範例輸出一個字一個字對照。</div>
+  </div>
+  <div class="s-foot">期末考範圍以課堂公告為準；前半學期的內容請一併參考期中複習。祝考試順利。</div>
+</section>
+
+</div></div>
+
+<script src="assets/deck.js"></script>
+<script>
+(function(){
+  var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
+  function cells(arr, st){
+    st=st||{};
+    return arr.map(function(v,i){
+      var cls='';
+      if(st.ok && st.ok.indexOf(i)>=0) cls='ok';
+      if(st.mk && st.mk.indexOf(i)>=0) cls='mk';
+      if(st.on && st.on.indexOf(i)>=0) cls='on';
+      return '<div class="ac '+cls+'"><div class="v">'+esc(String(v))+'</div><div class="i">['+i+']</div></div>';
+    }).join('');
+  }
+
+  /* ===== 5 迴圈試算器 ===== */
+  (function(){
+    if(!$('#lcSeq')) return;
+    function draw(){
+      var i0=parseInt($('#lcInit').value,10), end=parseInt($('#lcEnd').value,10);
+      if(isNaN(i0)) i0=0; if(isNaN(end)) end=0;
+      var op=$('#lcOp').value, up=$('#lcUp').value;
+      function cond(i){
+        if(op==='<') return i<end; if(op==='<=') return i<=end;
+        if(op==='>') return i>end; if(op==='>=') return i>=end; return i!==end;
+      }
+      function step(i){
+        if(up==='i++') return i+1; if(up==='i--') return i-1;
+        if(up==='i += 2') return i+2; if(up==='i += 3') return i+3; if(up==='i -= 2') return i-2;
+        if(up==='i *= 2') return i*2; return (i/2)|0;
+      }
+      var seq=[], i=i0, LIM=60, inf=false;
+      while(cond(i)){
+        seq.push(i);
+        var n=step(i);
+        if(seq.length>=LIM || n===i){ inf=true; break; }
+        i=n;
+      }
+      $('#lcSeq').innerHTML=seq.length
+        ? seq.slice(0,40).map(function(x){ return '<span>'+x+'</span>'; }).join('')+(seq.length>40?'<span>…</span>':'')
+        : '<span class="small muted" style="border:none;background:none">（一次都沒有執行）</span>';
+      if(inf){
+        $('#lcCnt').textContent='∞'; $('#lcAfter').textContent='—';
+        $('#lcWhy').innerHTML='<p class="small mb0" style="color:var(--bad)"><b>無窮迴圈</b>：i 的更新'+(step(i)===i?'讓 i 不再改變':'無法讓條件變成 false')+'，迴圈永遠不會結束。</p>';
+      } else {
+        $('#lcCnt').textContent=seq.length; $('#lcAfter').textContent=i;
+        $('#lcWhy').innerHTML='<p class="small mb0">i = '+i+' 時 <code class="inl">i '+esc(op)+' '+end+'</code> 為 false，迴圈結束。'+
+          (seq.length===0?'<br>初值就不符合條件，<b>for 與 while 一次都不會執行</b>（do-while 會執行一次）。':'')+'</p>';
+      }
+    }
+    ['lcInit','lcEnd'].forEach(function(id){ $('#'+id).addEventListener('input',draw); });
+    ['lcOp','lcUp'].forEach(function(id){ $('#'+id).addEventListener('change',draw); });
+    draw();
+  })();
+
+  /* ===== 7 圖形 ===== */
+  (function(){
+    if(!$('#ptOut')) return;
+    var mode='tri';
+    var P={
+      tri:{code:'for (int i = 1; i <= n; i++) {\n    for (int j = 1; j <= i; j++) {\n        System.out.print("*");\n    }\n    System.out.println();\n}',
+        why:'第 i 列印 <b>i</b> 個星號，內層上界就是 i。',
+        out:function(n){ var s=''; for(var i=1;i<=n;i++){ for(var j=1;j<=i;j++) s+='*'; s+='\n'; } return s; }},
+      inv:{code:'for (int i = n; i >= 1; i--) {\n    for (int j = 1; j <= i; j++) {\n        System.out.print("*");\n    }\n    System.out.println();\n}',
+        why:'外層<b>倒數</b>：i 從 n 減到 1，每列印 i 個。也可以 i 正數、內層上界寫 n − i + 1。',
+        out:function(n){ var s=''; for(var i=n;i>=1;i--){ for(var j=1;j<=i;j++) s+='*'; s+='\n'; } return s; }},
+      pyr:{code:'for (int i = 1; i <= n; i++) {\n    for (int j = 1; j <= n - i; j++) {\n        System.out.print(" ");\n    }\n    for (int j = 1; j <= 2 * i - 1; j++) {\n        System.out.print("*");\n    }\n    System.out.println();\n}',
+        why:'一列分兩段：先印 <b>n − i</b> 個空白，再印 <b>2i − 1</b> 個星號。兩個內層迴圈是<b>並列</b>，不是巢狀。',
+        out:function(n){ var s=''; for(var i=1;i<=n;i++){ for(var j=1;j<=n-i;j++) s+=' '; for(var k=1;k<=2*i-1;k++) s+='*'; s+='\n'; } return s; }},
+      num:{code:'for (int i = 1; i <= n; i++) {\n    for (int j = 1; j <= i; j++) {\n        System.out.print(j + " ");\n    }\n    System.out.println();\n}',
+        why:'結構與直角三角形相同，只是印的內容換成 <b>j</b>。若改印 i，每列會是同一個數字。',
+        out:function(n){ var s=''; for(var i=1;i<=n;i++){ for(var j=1;j<=i;j++) s+=j+' '; s+='\n'; } return s; }},
+      mul:{code:'for (int i = 1; i <= n; i++) {\n    for (int j = 1; j <= n; j++) {\n        System.out.printf("%4d", i * j);\n    }\n    System.out.println();\n}',
+        why:'內外層上界都是 n，形成 n × n 的表格；<code class="inl">%4d</code> 讓數字對齊。這其實就是一個二維表格。',
+        out:function(n){ var s=''; for(var i=1;i<=n;i++){ for(var j=1;j<=n;j++){ var t=String(i*j); while(t.length<4) t=' '+t; s+=t; } s+='\n'; } return s; }}
+    };
+    function draw(){
+      var n=+$('#ptN').value; $('#ptNv').textContent=n;
+      $('#ptCode').innerHTML=Deck.hl('int n = '+n+';\n'+P[mode].code);
+      $('#ptOut').innerHTML=esc(P[mode].out(n))+'<span class="cursor"></span>';
+      $('#ptWhy').innerHTML='<p class="small mb0">'+P[mode].why+'</p>';
+    }
+    tabs($('#ptTabs'),function(m){ mode=m; draw(); });
+    $('#ptN').addEventListener('input',draw);
+    draw();
+  })();
+
+  /* ===== 10 陣列五種用法 ===== */
+  (function(){
+    if(!$('#alArr')) return;
+    var mode='sum';
+    var CODE={
+      sum:'int sum = 0;\nfor (int i = 0; i < a.length; i++) {\n    sum += a[i];\n}\ndouble avg = (double) sum / a.length;',
+      max:'int max = a[0], min = a[0];\nfor (int i = 1; i < a.length; i++) {\n    if (a[i] > max) max = a[i];\n    if (a[i] < min) min = a[i];\n}',
+      cnt:'int count = 0;\nfor (int i = 0; i < a.length; i++) {\n    if (a[i] > target) {\n        count++;\n    }\n}',
+      find:'int pos = -1;          // 找不到時維持 -1\nfor (int i = 0; i < a.length; i++) {\n    if (a[i] == target) {\n        pos = i;\n        break;             // 找到就停\n    }\n}',
+      rev:'for (int i = a.length - 1; i >= 0; i--) {\n    System.out.print(a[i] + " ");\n}'
+    };
+    function draw(){
+      var a=$('#alA').value.split(/[,\s]+/).filter(function(x){return x!=='';}).map(function(x){return parseInt(x,10);}).filter(function(x){return !isNaN(x);}).slice(0,10);
+      var t=parseInt($('#alT').value,10); if(isNaN(t)) t=0;
+      $('#alCode').innerHTML=Deck.hl(CODE[mode]);
+      if(!a.length){ $('#alArr').innerHTML=''; $('#alOut').textContent='—'; $('#alWhy').innerHTML='請輸入至少一個整數。'; return; }
+      var st={}, out='', why='';
+      if(mode==='sum'){
+        var s=a.reduce(function(x,y){return x+y;},0);
+        st.ok=a.map(function(_,i){return i;});
+        out='sum = '+s+'，avg = '+(s/a.length).toFixed(2);
+        why='若寫成 <code class="inl">sum / a.length</code>，會得到整數除法的 '+Math.trunc(s/a.length)+'。';
+      } else if(mode==='max'){
+        var mx=Math.max.apply(null,a), mn=Math.min.apply(null,a);
+        st.on=[a.indexOf(mx)]; st.mk=[a.indexOf(mn)];
+        out='max = '+mx+'，min = '+mn;
+        why='<span style="color:var(--accent)">橘色</span>為最大、<span style="color:var(--teal)">藍色</span>為最小。起點用 a[0] 而非 0，資料全為負數時才不會出錯。';
+      } else if(mode==='cnt'){
+        st.on=[]; a.forEach(function(x,i){ if(x>t) st.on.push(i); });
+        out='count = '+st.on.length;
+        why='大於 '+t+' 的元素以橘色標示。條件換成 <code class="inl">a[i] % 2 == 0</code> 就是數偶數。';
+      } else if(mode==='find'){
+        var p=a.indexOf(t);
+        if(p>=0) st.on=[p];
+        out='pos = '+p;
+        why=p>=0?'在索引 '+p+' 找到 '+t+'，break 之後不再比較後面的元素（即使還有相同的值）。':'找不到時 pos 維持 <b>-1</b>。使用 pos 之前要先檢查 <code class="inl">pos != -1</code>。';
+      } else {
+        out=a.slice().reverse().join(' ');
+        why='i 從 <code class="inl">a.length - 1</code> 開始，條件是 <code class="inl">i &gt;= 0</code>（含 0）。寫成 <code class="inl">i = a.length</code> 會越界。';
+      }
+      $('#alArr').innerHTML=cells(a,st);
+      $('#alOut').textContent=out;
+      $('#alWhy').innerHTML=why;
+    }
+    tabs($('#alTabs'),function(m){ mode=m; draw(); });
+    $('#alA').addEventListener('input',draw); $('#alT').addEventListener('input',draw);
+    draw();
+  })();
+
+  /* ===== 13 第 k 趟 ===== */
+  (function(){
+    if(!$('#spBtns')) return;
+    var A=[29,10,14,37,13,5], k=1;
+    function bubble(a,p){
+      a=a.slice(); var n=a.length, sw=0;
+      for(var i=0;i<p;i++) for(var j=0;j<n-1-i;j++) if(a[j]>a[j+1]){ var t=a[j]; a[j]=a[j+1]; a[j+1]=t; sw++; }
+      return {a:a,sw:sw};
+    }
+    function selection(a,p){
+      a=a.slice(); var n=a.length, last=null;
+      for(var i=0;i<p;i++){ var m=i; for(var j=i+1;j<n;j++) if(a[j]<a[m]) m=j; var t=a[i]; a[i]=a[m]; a[m]=t; last=[i,m]; }
+      return {a:a,last:last};
+    }
+    function draw(){
+      var n=A.length;
+      $('#spBtns').innerHTML=[0,1,2,3,4,5].slice(0,n).map(function(p){ return '<button data-p="'+p+'" class="'+(p===k?'on':'')+'">'+(p===0?'原始':'第 '+p+' 趟')+'</button>'; }).join('');
+      var b=bubble(A,k), s=selection(A,k);
+      var okB=[], okS=[];
+      for(var i=0;i<k;i++){ okB.push(n-1-i); okS.push(i); }
+      if(k===n-1){ okB=A.map(function(_,i){return i;}); okS=okB; }
+      $('#spB').innerHTML=cells(b.a,{ok:okB});
+      $('#spS').innerHTML=cells(s.a,{ok:okS});
+      $('#spBw').innerHTML=k===0?'尚未開始。':'前 '+k+' 趟共交換 '+b.sw+' 次；最大的 '+k+' 個數已在尾端就位。';
+      $('#spSw').innerHTML=k===0?'尚未開始。':'第 '+k+' 趟把 a['+s.last[1]+'] 與 a['+s.last[0]+'] 交換；前 '+k+' 格已就位。';
+    }
+    $('#spBtns').addEventListener('click',function(e){ var x=e.target.closest('button[data-p]'); if(!x) return; k=+x.dataset.p; draw(); });
+    $('#spShuffle').addEventListener('click',function(){ A=A.map(function(){ return Math.floor(Math.random()*90)+1; }); draw(); });
+    draw();
+  })();
+
+  /* ===== 18 錯誤表 ===== */
+  (function(){
+    var s=$('#errSearch'); if(!s) return;
+    var rows=[
+      ['ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5','索引用到 length，通常是條件寫成 <=','改成 i < a.length','12'],
+      ['ArrayIndexOutOfBoundsException: Index -1 …','反向走訪或 indexOf 結果未檢查','確認索引 ≥ 0','12'],
+      ['二維陣列 Index 3 out of bounds for length 3','內層上界寫成 a.length，或 i、j 對調','內層用 a[i].length；a[i][j] 順序對照迴圈','15'],
+      ['NullPointerException','陣列只宣告沒 new，或不規則陣列的列沒建立','先 new 再使用','15'],
+      ['Cannot invoke "length()" on the array type int[]','陣列的 length 加了括號','a.length（字串才是 s.length()）','12'],
+      ['Type mismatch: cannot convert from int[] to int','把整個陣列當成一個數字','要指定索引 a[i]','12'],
+      ['Array constants can only be used in initializers','{1, 2, 3} 不在宣告那一行','改寫 a = new int[]{1, 2, 3};','12'],
+      ['The method add(int) is undefined for the type int[]','陣列沒有 add / remove','自己用迴圈搬移，或改用 ArrayList','14'],
+      ['Type mismatch: cannot convert from void to int[]','int[] b = Arrays.sort(a);','sort 沒有回傳值，直接 Arrays.sort(a);','14'],
+      ['印出 [I@1b6d3586','直接 println 陣列變數','Arrays.toString(a) 或 deepToString','14'],
+      ['Duplicate local variable i','內外層迴圈用同一個變數名','內層改用 j','11'],
+      ['i cannot be resolved to a variable','在 for 外面使用 for 內宣告的 i','把宣告移到迴圈之前','11'],
+      ['The local variable sum may not have been initialized','累加器沒給初值','int sum = 0;','11'],
+      ['Unreachable code','while (true) 或 break 之後還有敘述','檢查迴圈的結束條件','11'],
+      ['程式不會停（沒有錯誤訊息）','忘記更新、或更新方向相反','檢查 i++ / i-- 與條件是否相符','11'],
+      ['迴圈只執行一次（沒有錯誤訊息）','for (...); 後面多了分號','刪除 ) 後面的分號','11'],
+      ['插入／刪除後整段變成同一個值','搬移方向寫反','插入從後往前，刪除從前往後','14']
+    ];
+    function draw(){
+      var q=s.value.trim().toLowerCase();
+      var list=rows.filter(function(r){ return !q || r.join(' ').toLowerCase().indexOf(q)>=0; });
+      $('#errTable').querySelector('tbody').innerHTML = list.length
+        ? list.map(function(r){ return '<tr><td class="m" style="font-size:12.5px">'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td><td class="m xsmall">W'+r[3]+'</td></tr>'; }).join('')
+        : '<tr><td colspan="4" class="muted">沒有符合的訊息，試試錯誤訊息的前幾個英文單字。</td></tr>';
+    }
+    s.addEventListener('input',draw); draw();
+  })();
+
+  /* ===== 20 測驗 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'int c = 0;\nfor (int i = 0; i < 10; i += 3) {\n    c++;\n}\nSystem.out.println(c);', q:'印出什麼？', o:['3','4','10','無窮迴圈'], a:1,
+       why:'i 依序為 0、3、6、9，共 <b>4</b> 次；i = 12 時條件不成立。<b>W11 迴圈</b>'},
+      {code:'int i = 10;\nwhile (i < 5) {\n    i++;\n}\nSystem.out.println(i);', q:'印出什麼？', o:['5','10','11','無窮迴圈'], a:1,
+       why:'一開始 10 &lt; 5 就是 false，while <b>一次都不執行</b>，i 維持 10。<b>W11 迴圈</b>'},
+      {code:'int i = 5;\ndo {\n    System.out.print(i + " ");\n    i++;\n} while (i < 3);', q:'印出什麼？', o:['沒有輸出','5','5 6 7','3 4'], a:1,
+       why:'do-while <b>先做再判斷</b>，至少執行一次：印出 5 後 i = 6，條件 false 結束。<b>W11 迴圈</b>'},
+      {code:'int c = 0;\nfor (int i = 1; i <= 3; i++)\n    for (int j = 1; j <= i; j++)\n        c++;\nSystem.out.println(c);', q:'印出什麼？', o:['3','6','9','4'], a:1,
+       why:'內層次數依序為 1、2、3，總共 1 + 2 + 3 = <b>6</b>。這正是直角三角形的星號數。<b>W11 巢狀迴圈</b>'},
+      {code:'for (int i = 0; i < 5; i++);\n{\n    System.out.print("X");\n}', q:'印出什麼？', o:['XXXXX','X','沒有輸出','編譯錯誤'], a:1,
+       why:') 後面的分號讓迴圈本體變成空敘述，迴圈空轉 5 次後，大括號區塊<b>只執行一次</b>。<b>W11 常見錯誤</b>'},
+      {code:'int[] a = new int[4];\nSystem.out.println(a[4]);', q:'會發生什麼？', o:['印出 0','印出 null','編譯錯誤','ArrayIndexOutOfBoundsException'], a:3,
+       why:'長度 4 的合法索引是 0～3，<b>執行時</b>拋出例外。<b>W12 一維陣列</b>'},
+      {code:'double[] d = new double[3];\nSystem.out.println(d[1]);', q:'印出什麼？', o:['0','0.0','null','編譯錯誤'], a:1,
+       why:'double 陣列的預設值是 <b>0.0</b>。int 是 0、boolean 是 false、String 是 null。<b>W12 一維陣列</b>'},
+      {code:'int[] a = {3, 1, 4, 1, 5};\nint c = 0;\nfor (int x : a) {\n    if (x == 1) c++;\n}\nSystem.out.println(c);', q:'印出什麼？', o:['1','2','3','4'], a:1,
+       why:'for-each 的 x 依序是每個<b>元素的值</b>，值為 1 的有 2 個。<b>W12 for-each</b>'},
+      {code:'int[] a = {1, 2, 3};\nint[] b = a;\nb[0] = 9;\nSystem.out.println(a[0]);', q:'印出什麼？', o:['1','9','編譯錯誤','0'], a:1,
+       why:'<code class="inl">b = a</code> 只抄位址，a、b 指向同一個陣列，改 b 就是改 a。<b>W14 陣列特性</b>'},
+      {code:'int[] a = {1, 2, 3};\nint[] b = {1, 2, 3};\nSystem.out.println(a == b);', q:'印出什麼？', o:['true','false','編譯錯誤','[1, 2, 3]'], a:1,
+       why:'== 比的是<b>是不是同一個物件</b>。比內容要用 <code class="inl">Arrays.equals(a, b)</code>。<b>W14 陣列特性</b>'},
+      {code:'int[] a = {5, 1, 4, 2};\n// Bubble Sort 由小到大，\n// 執行完第 1 趟後', q:'a 的內容為何？', o:['{1, 5, 4, 2}','{1, 4, 2, 5}','{1, 2, 4, 5}','{5, 4, 2, 1}'], a:1,
+       why:'相鄰兩兩比較：5↔1、5↔4、5↔2 都交換，最大值 5 推到尾端 → <b>{1, 4, 2, 5}</b>。<b>W14 排序</b>'},
+      {code:'int[] a = {5, 1, 4, 2};\n// Selection Sort 由小到大，\n// 執行完第 1 趟後', q:'a 的內容為何？', o:['{1, 5, 4, 2}','{1, 4, 2, 5}','{1, 2, 4, 5}','{2, 1, 4, 5}'], a:0,
+       why:'第 1 趟找出最小值 1（索引 1），與第 0 格交換 → <b>{1, 5, 4, 2}</b>，只交換一次。<b>W14 排序</b>'},
+      {code:'int[] a = {1, 2, 3};\nint[] b = Arrays.copyOf(a, 5);\nSystem.out.println(Arrays.toString(b));', q:'印出什麼？', o:['[1, 2, 3]','[1, 2, 3, 0, 0]','[1, 2, 3, 3, 3]','執行時拋出例外'], a:1,
+       why:'新長度大於原長度時，多出的格子填入<b>預設值 0</b>。<b>W14 Arrays</b>'},
+      {code:'int[][] a = new int[2][3];\nSystem.out.println(a.length + a[0].length);', q:'印出什麼？', o:['6','5','4','23'], a:1,
+       why:'<code class="inl">a.length</code> 是列數 2，<code class="inl">a[0].length</code> 是行數 3，2 + 3 = <b>5</b>。<b>W15 二維陣列</b>'},
+      {code:'int[][] a = {{1, 2}, {3, 4}};\nSystem.out.println(a[1][a[0][0]]);', q:'印出什麼？', o:['2','3','4','1'], a:2,
+       why:'先算內層 <code class="inl">a[0][0]</code> = 1，所以是 <code class="inl">a[1][1]</code> = <b>4</b>。<b>W15 二維陣列</b>'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      $('#quizCode').querySelector('pre').innerHTML=Deck.hl(q.code);
+      $('#quizQ').textContent=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'" title="第 '+(i+1)+' 題"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done+
+        (done===Q.length?'　<span style="color:var(--accent)">全部做完了</span>':''):'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
+  })();
+
+  /* ===== 21 清單 ===== */
+  (function(){
+    var w=$('#ckWrap'); if(!w) return;
+    var items=[
+      ['先打骨架','import + class + main + Scanner 先打出來，再填內容'],
+      ['迴圈三要素都有','初值、條件、更新；更新方向與條件相符'],
+      ['邊界用 <','i < a.length，不是 <='],
+      ['累加器的位置與初值','sum = 0、max = a[0] 放在正確的那一層'],
+      ['內層用 a[i].length','i 跑列、j 跑行，a[i][j] 順序一致'],
+      ['陣列不能用 = 複製、== 比較','copyOf / equals / toString'],
+      ['邊界值都測過','只有 1 個元素、全為負數、找不到、非正方形'],
+      ['輸出逐字比對','空白、換行、println 的位置、最後一行']
+    ];
+    var done=items.map(function(){return false;});
+    function draw(){
+      w.innerHTML=['',''].map(function(_,col){
+        return '<div class="stack" style="gap:8px">'+items.slice(col*4,col*4+4).map(function(it,i){
+          var idx=col*4+i;
+          return '<div class="card'+(done[idx]?' tint':'')+'" data-i="'+idx+'" style="cursor:pointer;padding:10px 14px">'+
+            '<div class="row mid" style="gap:10px"><span style="font-family:var(--mono);font-size:17px;color:'+(done[idx]?'var(--good)':'var(--rule)')+'">'+(done[idx]?'☑':'☐')+'</span>'+
+            '<div><b>'+esc(it[0])+'</b><div class="xsmall muted">'+esc(it[1])+'</div></div></div></div>';
+        }).join('')+'</div>';
+      }).join('');
+    }
+    w.addEventListener('click',function(e){ var c=e.target.closest('[data-i]'); if(!c) return; done[+c.dataset.i]=!done[+c.dataset.i]; draw(); });
+    draw();
+  })();
+})();
+</script>
+</body>
+</html>
