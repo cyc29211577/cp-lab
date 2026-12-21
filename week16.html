@@ -549,16 +549,6 @@ for (int i = 0; i &lt; a.length; i++) {         // 列
   <div class="s-foot">各題解析皆標示對應的週次。建議依答錯的題目回到該週投影片複習。</div>
 </section>
 
-<!-- 21 清單 -->
-<section class="slide" data-title="考前檢查清單">
-  <div class="s-head"><p class="eyebrow">考前</p><h2>作答檢查清單<small>點選項目可標記完成</small></h2></div>
-  <div class="s-body">
-    <div class="grid g2" style="gap:22px" id="ckWrap"></div>
-    <div class="note mt16">判題採逐字比對：多一個空白、少一個換行，都會被判為錯誤。寫完後請拿題目的範例輸出一個字一個字對照。</div>
-  </div>
-  <div class="s-foot">期末考範圍以課堂公告為準；前半學期的內容請一併參考期中複習。祝考試順利。</div>
-</section>
-
 </div></div>
 
 <script src="assets/deck.js"></script>
@@ -835,33 +825,6 @@ for (int i = 0; i &lt; a.length; i++) {         // 列
     draw();
   })();
 
-  /* ===== 21 清單 ===== */
-  (function(){
-    var w=$('#ckWrap'); if(!w) return;
-    var items=[
-      ['先打骨架','import + class + main + Scanner 先打出來，再填內容'],
-      ['迴圈三要素都有','初值、條件、更新；更新方向與條件相符'],
-      ['邊界用 <','i < a.length，不是 <='],
-      ['累加器的位置與初值','sum = 0、max = a[0] 放在正確的那一層'],
-      ['內層用 a[i].length','i 跑列、j 跑行，a[i][j] 順序一致'],
-      ['陣列不能用 = 複製、== 比較','copyOf / equals / toString'],
-      ['邊界值都測過','只有 1 個元素、全為負數、找不到、非正方形'],
-      ['輸出逐字比對','空白、換行、println 的位置、最後一行']
-    ];
-    var done=items.map(function(){return false;});
-    function draw(){
-      w.innerHTML=['',''].map(function(_,col){
-        return '<div class="stack" style="gap:8px">'+items.slice(col*4,col*4+4).map(function(it,i){
-          var idx=col*4+i;
-          return '<div class="card'+(done[idx]?' tint':'')+'" data-i="'+idx+'" style="cursor:pointer;padding:10px 14px">'+
-            '<div class="row mid" style="gap:10px"><span style="font-family:var(--mono);font-size:17px;color:'+(done[idx]?'var(--good)':'var(--rule)')+'">'+(done[idx]?'☑':'☐')+'</span>'+
-            '<div><b>'+esc(it[0])+'</b><div class="xsmall muted">'+esc(it[1])+'</div></div></div></div>';
-        }).join('')+'</div>';
-      }).join('');
-    }
-    w.addEventListener('click',function(e){ var c=e.target.closest('[data-i]'); if(!c) return; done[+c.dataset.i]=!done[+c.dataset.i]; draw(); });
-    draw();
-  })();
 })();
 </script>
 </body>
