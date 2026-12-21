@@ -21,6 +21,26 @@
 .mapc h4{ margin:3px 0 5px; font-size:16px; }
 .mapc ul{ padding-left:16px; margin:0; }
 .mapc li{ font-size:12.5px; line-height:1.6; }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tf{ display:inline-flex; align-items:center; justify-content:center; min-width:62px; font-family:var(--mono); font-weight:700; font-size:14px; border-radius:3px; padding:2px 8px; }
+.tf.t{ background:var(--good-bg); color:var(--good); border:1px solid #bcd6c1; }
+.tf.f{ background:var(--bad-bg); color:var(--bad); border:1px solid #e3c2bc; }
+.tf.err{ background:#fff4e5; color:#a35a00; border:1px solid #e9c99c; }
+.mini{ display:flex; align-items:center; gap:6px; margin-bottom:6px; font-size:12.5px; color:var(--ink-3); }
+.mini input, .mini select{ font-family:var(--mono); font-size:13px; padding:2px 6px; }
+.cells .cell.on .c{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.hlrun{ background:rgba(63,122,74,.24); }
+.hlchk{ background:rgba(192,95,29,.16); }
+.hlskip{ opacity:.42; }
 </style>
 </head>
 <body>
@@ -201,28 +221,25 @@ Math.round(...) → 217
 
 <!-- 11 % 四用途 -->
 <section class="slide" data-title="% 的四類應用">
-  <div class="s-head"><p class="eyebrow">取餘數</p><h2>% 的四類應用</h2></div>
+  <div class="s-head tight"><p class="eyebrow">取餘數</p><h2>% 的四類應用<small>修改每張卡片的數值，結果會即時更新</small></h2></div>
   <div class="s-body">
     <div class="grid g2" style="gap:16px">
       <div class="card"><div class="row mid mb8"><span class="n">1</span><b>奇偶、倍數</b></div>
-        <div class="code xs nonum"><pre>n % 2 == 0    → 偶數
-n % k == 0    → k 的倍數</pre></div></div>
-      <div class="card"><div class="row mid mb8"><span class="n">2</span><b>拆位數　n = 4728</b></div>
-        <div class="code xs nonum"><pre>n % 10        → 8      個位
-n / 10 % 10   → 2      十位
-n / 100 % 10  → 7      百位
-n / 1000      → 4      千位</pre></div></div>
-      <div class="card"><div class="row mid mb8"><span class="n">3</span><b>單位換算　s = 3725 秒</b></div>
-        <div class="code xs nonum"><pre>s / 3600       → 1 時
-s % 3600 / 60  → 2 分
-s % 60         → 5 秒</pre></div></div>
+        <div class="mini">n = <input type="number" id="m9N" value="12" style="width:72px">　k = <input type="number" id="m9K" value="5" style="width:56px"></div>
+        <div class="code xs nonum"><pre data-done="1" id="m9A"></pre></div></div>
+      <div class="card"><div class="row mid mb8"><span class="n">2</span><b>拆位數</b></div>
+        <div class="mini">n = <input type="number" id="m9D" value="4728" style="width:86px"></div>
+        <div class="code xs nonum"><pre data-done="1" id="m9B"></pre></div></div>
+      <div class="card"><div class="row mid mb8"><span class="n">3</span><b>單位換算</b></div>
+        <div class="mini">s = <input type="number" id="m9S" value="3725" style="width:86px"> 秒</div>
+        <div class="code xs nonum"><pre data-done="1" id="m9C"></pre></div></div>
       <div class="card"><div class="row mid mb8"><span class="n">4</span><b>循環</b></div>
-        <div class="code xs nonum"><pre>今天星期二，100 天後：
-(2 + 100) % 7 → 4   星期四</pre></div></div>
+        <div class="mini">今天 <select id="m9W"><option value="0">星期日</option><option value="1">星期一</option><option value="2" selected>星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option></select>，
+          <input type="number" id="m9X" value="100" style="width:66px"> 天後</div>
+        <div class="code xs nonum"><pre data-done="1" id="m9E"></pre></div></div>
     </div>
-    <div class="note mt16"><code class="inl">a == (a / b) * b + a % b</code>　　<code class="inl">3 % 5 → 3</code>　　<code class="inl">-7 % 3 → -1</code>（正負號同被除數）　　<code class="inl">10 % 0 → ArithmeticException</code><br>
-    % 與 * / 同優先級，由左至右求值。通則：<code class="inl">/</code> 求得較大單位的數量，<code class="inl">%</code> 求得剩餘量。</div>
   </div>
+  <div class="s-foot"><code class="inl">a == (a / b) * b + a % b</code>；% 與 * / 同優先級。通則：<code class="inl">/</code> 求較大單位的數量，<code class="inl">%</code> 求剩餘量。</div>
 </section>
 
 <!-- 12 跳脫字元 -->
@@ -252,16 +269,18 @@ s % 60         → 5 秒</pre></div></div>
 
 <!-- 13 String -->
 <section class="slide" data-title="String Method 複習">
-  <div class="s-head"><p class="eyebrow">String</p><h2>String 方法與索引</h2></div>
+  <div class="s-head tight"><p class="eyebrow">String</p><h2>String 方法與索引<small>修改字串或索引，表格結果即時更新</small></h2></div>
   <div class="s-body">
-    <div class="cells mb16" style="justify-content:flex-start" id="rvCells"></div>
-    <div class="grid g-6-4" style="gap:22px">
+    <div class="row mid mb8" style="gap:8px"><span class="mono small">String s = "</span><input type="text" id="rvS" value="Hello Java" style="width:150px;font-family:var(--mono)" spellcheck="false"><span class="mono small">";</span>
+      <span class="mono small" style="margin-left:12px">charAt(</span><input type="number" id="rvI" value="1" style="width:56px"><span class="mono small">)</span></div>
+    <div class="cells mb12" style="justify-content:flex-start" id="rvCells"></div>
+    <div class="grid g-7-5" style="gap:20px">
       <table class="t compact">
         <thead><tr><th>呼叫</th><th>結果</th><th>回傳</th><th>注意</th></tr></thead>
         <tbody>
-          <tr><td class="m">s.length()</td><td class="m">10</td><td class="m">int</td><td>括號不能省</td></tr>
-          <tr><td class="m">s.charAt(1)</td><td class="m">'e'</td><td class="m">char</td><td>超出範圍會拋出例外</td></tr>
-          <tr><td class="m">s.toUpperCase()</td><td class="m">"HELLO JAVA"</td><td class="m">String</td><td><b>要接住</b>回傳值</td></tr>
+          <tr><td class="m">s.length()</td><td class="m" id="rvLen">10</td><td class="m">int</td><td>括號不能省</td></tr>
+          <tr><td class="m" id="rvCa">s.charAt(1)</td><td class="m" id="rvCv">'e'</td><td class="m">char</td><td>超出範圍會拋出例外</td></tr>
+          <tr><td class="m">s.toUpperCase()</td><td class="m" id="rvUp">"HELLO JAVA"</td><td class="m">String</td><td><b>要接住</b>回傳值</td></tr>
           <tr><td class="m">" Hi ".strip()</td><td class="m">"Hi"</td><td class="m">String</td><td>只去頭尾</td></tr>
           <tr><td class="m">" ".isBlank()</td><td class="m">true</td><td class="m">boolean</td><td>空白也算空</td></tr>
         </tbody>
@@ -271,11 +290,10 @@ s % 60         → 5 秒</pre></div></div>
           <div class="code xs nonum"><pre>s.toUpperCase();   // s 沒變</pre></div></div>
         <div class="cmp good"><h4>以變數接收</h4>
           <div class="code xs nonum"><pre>s = s.toUpperCase();</pre></div></div>
-        <div class="note teal"><b>最後一格 = length() − 1</b><br>中文字、空白、跳脫字元都各算 <b>1 個</b>字元。</div>
       </div>
     </div>
   </div>
-  <div class="s-foot"><code class="inl">s.charAt(10)</code> 會拋出 <code class="inl">StringIndexOutOfBoundsException</code>，因合法索引僅 0 至 9。</div>
+  <div class="s-foot" id="rvFoot"></div>
 </section>
 
 <!-- 14 indexOf vs substring -->
@@ -316,10 +334,10 @@ s % 60         → 5 秒</pre></div></div>
 </section>
 
 <!-- 16 比較邏輯 -->
-<section class="slide" data-title="比較與邏輯">
-  <div class="s-head"><p class="eyebrow">運算子</p><h2>關係與邏輯運算子</h2></div>
+<section class="slide dense" data-title="比較與邏輯">
+  <div class="s-head tight"><p class="eyebrow">運算子</p><h2>關係與邏輯運算子<small>拖曳 score，觀察範圍判斷的結果</small></h2></div>
   <div class="s-body">
-    <div class="grid g2 mb16" style="gap:22px">
+    <div class="grid g2 mb12" style="gap:22px">
       <div class="card">
         <div class="lbl">關係運算子</div>
         <div class="mono mt8" style="font-size:21px">&gt;　&lt;　&gt;=　&lt;=　==　!=</div>
@@ -334,40 +352,34 @@ s % 60         → 5 秒</pre></div></div>
         <p class="xsmall mb0">短路求值：&amp;&amp; 左邊已 false、|| 左邊已 true 時，右邊不會再算。</p>
       </div>
     </div>
+    <div class="row mid mb8" style="gap:10px"><span class="mono">score =</span><input type="number" id="lgS" value="85" style="width:70px"><input type="range" id="lgR" min="-30" max="130" value="85" style="flex:1"></div>
     <div class="grid g3" style="gap:14px">
-      <div class="cmp good"><h4>之間用 &amp;&amp;</h4><div class="code xs nonum"><pre>score >= 0 && score <= 100</pre></div></div>
-      <div class="cmp good"><h4>之外用 ||</h4><div class="code xs nonum"><pre>score < 0 || score > 100</pre></div></div>
-      <div class="cmp bad"><h4>編譯錯誤</h4><div class="code xs nonum"><pre>0 <= score <= 100</pre></div></div>
+      <div class="cmp good"><h4>之間用 &amp;&amp;</h4><div class="code xs nonum"><pre>score >= 0 && score <= 100</pre></div><div class="mt8" id="lgA"></div></div>
+      <div class="cmp good"><h4>之外用 ||</h4><div class="code xs nonum"><pre>score < 0 || score > 100</pre></div><div class="mt8" id="lgB"></div></div>
+      <div class="cmp bad"><h4>編譯錯誤</h4><div class="code xs nonum"><pre>0 <= score <= 100</pre></div><div class="mt8"><span class="tf err">編譯錯誤</span> <span class="xsmall">boolean 不能再和 100 比</span></div></div>
     </div>
-    <div class="note mt16">boolean 的常值僅有 true 與 false，<b>全小寫且不加引號</b>。String 與 boolean <b>不支援大小比較</b>；String 的內容比較須使用 <code class="inl">equals()</code>。</div>
   </div>
+  <div class="s-foot">boolean 的常值僅有 true 與 false，<b>全小寫且不加引號</b>。String 與 boolean <b>不支援大小比較</b>；String 的內容比較須使用 <code class="inl">equals()</code>。</div>
 </section>
 
 <!-- 17 if 複習 -->
 <section class="slide" data-title="if / else if / else">
-  <div class="s-head"><p class="eyebrow">分支</p><h2>if / else if / else 的求值順序</h2></div>
+  <div class="s-head tight"><p class="eyebrow">分支</p><h2>if / else if / else 的求值順序<small>拖曳 score，或切換成錯誤的條件順序</small></h2></div>
   <div class="s-body">
     <div class="grid g-5-7" style="gap:22px">
-      <div class="code sm">
-        <div class="bar"><span class="dot"></span><span class="name">Grade.java</span></div>
-<pre>if (score >= 90) {
-    System.out.println("A");
-} else if (score >= 80) {
-    System.out.println("B");
-} else if (score >= 60) {
-    System.out.println("C");
-} else {
-    System.out.println("F");
-}</pre>
+      <div class="stack" style="gap:8px">
+        <div class="chips" id="ieOrd"><button data-m="0" class="on">嚴格 → 寬鬆（正確）</button><button data-m="1">先寫 &gt;= 60（錯誤）</button></div>
+        <div class="code sm">
+          <div class="bar"><span class="dot"></span><span class="name">Grade.java</span></div>
+<pre data-done="1" id="ieCode"></pre>
+        </div>
+        <div class="row mid" style="gap:10px"><span class="mono">score =</span><input type="number" id="ieS" value="85" style="width:66px"><input type="range" id="ieR" min="0" max="100" value="85" style="flex:1"></div>
       </div>
       <div class="stack" style="gap:10px">
-        <div class="card"><div class="lbl">至多執行一個分支</div>
-          <p class="small mb0">以 score = 85 為例：<code class="inl">&gt;= 90</code> 為 false，<code class="inl">&gt;= 80</code> 為 true，輸出 B，<b>其後的分支全部略過</b>。</p></div>
-        <div class="card warn"><div class="lbl">條件須由嚴格排至寬鬆</div>
-          <p class="small mb0">若先寫 <code class="inl">&gt;= 60</code>，95 分會在第一個條件即成立而輸出 C，<code class="inl">&gt;= 90</code> 的分支<b>永遠不會被執行</b>。</p></div>
-        <div class="card"><div class="lbl">else 不帶條件</div>
-          <p class="small mb0">涵蓋前述所有條件皆不成立的情形。</p></div>
-        <div class="note teal">能執行到 <code class="inl">else if (score &gt;= 80)</code>，即表示 <code class="inl">&gt;= 90</code> 已為 false，<b>無須額外加上 &amp;&amp; score &lt; 90</b>。</div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="ieOut" style="min-height:30px;font-size:18px"></div></div>
+        <div class="card slot" id="ieWhy" style="padding:11px 14px;height:118px"></div>
+        <div class="card warn"><div class="lbl">至多執行一個分支，條件須由嚴格排至寬鬆</div>
+          <p class="small mb0">能執行到 <code class="inl">else if (score &gt;= 80)</code>，就表示 <code class="inl">&gt;= 90</code> 已為 false，<b>不必再加 &amp;&amp; score &lt; 90</b>。else 不帶條件。</p></div>
       </div>
     </div>
   </div>
@@ -487,11 +499,20 @@ b = temp;</pre></div>
   /* ---- 13 格子 ---- */
   (function(){
     var c=$('#rvCells'); if(!c) return;
-    var s='Hello Java';
-    c.innerHTML='<div class="cell" style="width:auto"><div class="i">&nbsp;</div><div class="c" style="border:none;background:transparent;padding-right:10px;font-size:14px;color:var(--ink-3)">s =</div></div>'+
-      s.split('').map(function(ch,i){
-        return '<div class="cell"><div class="i">'+i+'</div><div class="c">'+(ch===' '?'<span class="sp">␣</span>':esc(ch))+'</div></div>';
-      }).join('');
+    function draw(){
+      var s=$('#rvS').value, i=parseInt($('#rvI').value,10); if(isNaN(i)) i=0;
+      c.innerHTML=s.split('').map(function(ch,k){
+        return '<div class="cell'+(k===i?' on':'')+'"><div class="i">'+k+'</div><div class="c">'+(ch===' '?'<span class="sp">␣</span>':esc(ch))+'</div></div>';
+      }).join('')||'<span class="small muted">（空字串）</span>';
+      $('#rvLen').textContent=s.length; $('#rvCa').textContent='s.charAt('+i+')';
+      var ok=i>=0&&i<s.length;
+      $('#rvCv').innerHTML=ok?"'"+esc(s.charAt(i))+"'":'<span style="color:var(--bad)">例外</span>';
+      $('#rvUp').textContent='"'+s.toUpperCase()+'"';
+      $('#rvFoot').innerHTML=ok?'合法索引為 <b>0 至 '+(s.length-1)+'</b>（最後一格 = length() − 1）。<code class="inl">s.charAt('+s.length+')</code> 會拋出 StringIndexOutOfBoundsException。'
+        :'<span style="color:var(--bad)"><code class="inl">s.charAt('+i+')</code> 拋出 <b>StringIndexOutOfBoundsException</b>：合法索引只有 0 至 '+(s.length-1)+'。</span>';
+    }
+    ['#rvS','#rvI'].forEach(function(x){ $(x).addEventListener('input',draw); });
+    draw();
   })();
 
   /* ---- 19 測驗 ---- */
@@ -592,6 +613,72 @@ b = temp;</pre></div>
       done[+c.dataset.i]=!done[+c.dataset.i]; draw();
     });
     draw();
+  })();
+
+  /* ===== % 四類應用（即時） ===== */
+  (function(){
+    if(!$('#m9A')) return;
+    function iv(id,d){ var v=parseInt($(id).value,10); return isNaN(v)?d:v; }
+    var W=['日','一','二','三','四','五','六'];
+    function draw(){
+      var n=iv('#m9N',0), k=iv('#m9K',1)||1;
+      $('#m9A').innerHTML=Deck.hl('n % 2 == 0    → '+(n%2===0)+(n%2===0?'   偶數':'   奇數')+'\nn % '+k+' == 0    → '+(n%k===0)+(n%k===0?'   是 '+k+' 的倍數':''));
+      var d=Math.abs(iv('#m9D',0));
+      $('#m9B').innerHTML=Deck.hl('n % 10        → '+(d%10)+'      個位\nn / 10 % 10   → '+(Math.floor(d/10)%10)+'      十位\nn / 100 % 10  → '+(Math.floor(d/100)%10)+'      百位\nn / 1000      → '+Math.floor(d/1000)+'      千位以上');
+      var t=Math.max(0,iv('#m9S',0));
+      $('#m9C').innerHTML=Deck.hl('s / 3600       → '+Math.floor(t/3600)+' 時\ns % 3600 / 60  → '+Math.floor(t%3600/60)+' 分\ns % 60         → '+(t%60)+' 秒');
+      var w=iv('#m9W',2), x=Math.max(0,iv('#m9X',0)), r=(w+x)%7;
+      $('#m9E').innerHTML=Deck.hl('// 星期日 = 0，星期一 = 1 …\n('+w+' + '+x+') % 7 → '+r+'   星期'+W[r]);
+    }
+    ['#m9N','#m9K','#m9D','#m9S','#m9W','#m9X'].forEach(function(x){ $(x).addEventListener('input',draw); $(x).addEventListener('change',draw); });
+    draw();
+  })();
+
+  /* ===== 比較與邏輯：範圍判斷 ===== */
+  (function(){
+    if(!$('#lgA')) return;
+    function draw(n){
+      var a=n>=0&&n<=100, b=n<0||n>100;
+      $('#lgA').innerHTML='<span class="tf '+(a?'t':'f')+'">'+a+'</span> <span class="xsmall">'+(a?'在 0～100 之間':'不在範圍內')+'</span>';
+      $('#lgB').innerHTML='<span class="tf '+(b?'t':'f')+'">'+b+'</span> <span class="xsmall">'+(b?'超出範圍':'沒有超出')+'</span>';
+    }
+    function set(v){ var n=parseInt(v,10); if(isNaN(n)) n=0; $('#lgS').value=n; $('#lgR').value=n; draw(n); }
+    $('#lgS').addEventListener('input',function(){ set(this.value); }); $('#lgR').addEventListener('input',function(){ set(this.value); });
+    set(85);
+  })();
+
+  /* ===== if / else if / else：分支走向 ===== */
+  (function(){
+    var pre=$('#ieCode'); if(!pre) return;
+    var ord=0;
+    var O=[[[90,'A'],[80,'B'],[60,'C']],[[60,'C'],[80,'B'],[90,'A']]];
+    function draw(){
+      var n=parseInt($('#ieS').value,10); if(isNaN(n)) n=0;
+      var br=O[ord], L=[], cls=[], hit=-1, checked=0;
+      br.forEach(function(b,i){
+        L.push((i?'} else if':'if')+' (score >= '+b[0]+') {'); L.push('    System.out.println("'+b[1]+'");');
+        if(hit<0){ checked++; if(n>=b[0]) hit=i; }
+      });
+      L.push('} else {'); L.push('    System.out.println("F");'); L.push('}');
+      var st={block:false};
+      pre.innerHTML=L.map(function(l,i){
+        var c='';
+        var bi=Math.floor(i/2);
+        if(i<br.length*2){ if(i%2===0) c=bi<checked?'hlchk':'hlskip'; else c=bi===hit?'hlrun':'hlskip'; }
+        else if(i===br.length*2) c=hit<0?'hlchk':'hlskip'; else if(i===br.length*2+1) c=hit<0?'hlrun':'hlskip';
+        return '<span class="ln '+c+'">'+Deck.hlLine(l,st)+'</span>';
+      }).join('');
+      var out=hit<0?'F':br[hit][1];
+      var right=n>=90?'A':n>=80?'B':n>=60?'C':'F';
+      $('#ieOut').textContent=out;
+      $('#ieWhy').innerHTML='<p class="small mb4">檢查了 <b>'+checked+'</b> 個條件'+(hit<0?'，全部 false，進入 else。':'，第 '+(hit+1)+' 個 <code class="inl">score &gt;= '+br[hit][0]+'</code> 成立，<b>後面的分支全部略過</b>。')+'</p>'+
+        (out===right?'<p class="small mb0" style="color:var(--good)">✓ 結果正確</p>':'<p class="small mb0" style="color:var(--bad)">✗ 應該是 '+right+'：寬鬆的 <code class="inl">&gt;= 60</code> 寫在前面，高分也在第一個條件就被攔下。</p>');
+    }
+    function set(v){ var n=parseInt(v,10); if(isNaN(n)) n=0; $('#ieS').value=n; $('#ieR').value=n; draw(); }
+    $('#ieS').addEventListener('input',function(){ set(this.value); }); $('#ieR').addEventListener('input',function(){ set(this.value); });
+    $('#ieOrd').addEventListener('click',function(e){ var b=e.target.closest('button[data-m]'); if(!b) return; ord=+b.dataset.m;
+      $$('#ieOrd button').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); });
+    set(85);
   })();
 })();
 </script>

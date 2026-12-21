@@ -29,6 +29,34 @@
 .brace .b.m{ background:var(--accent); color:#fff; }
 .brace .b.m2{ background:var(--teal); color:#fff; }
 .brace .seg.lit{ background:rgba(192,95,29,.09); }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.squig{ text-decoration:underline wavy #e5534b; text-decoration-thickness:1.5px; text-underline-offset:4px; }
+.emsg{ font-family:var(--mono); font-size:12.5px; color:var(--bad); background:var(--bad-bg); border:1px solid #e7c4bd;
+  border-radius:3px; padding:7px 10px; }
+.emsg.ok{ color:var(--good); background:var(--good-bg); border-color:#bcd9c1; }
+#fmtCode .fi{ display:inline-block; transition:padding-left .45s ease; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -104,28 +132,30 @@
 
 <!-- 5 註解寫法 -->
 <section class="slide" data-title="註解的兩種寫法">
-  <div class="s-head"><p class="eyebrow">註解</p><h2>兩種寫法</h2></div>
+  <div class="s-head tight"><p class="eyebrow">註解</p><h2>兩種寫法<small>切換範例，比較哪些程式碼真的會被執行</small></h2></div>
   <div class="s-body">
-    <div class="grid g2" style="gap:22px">
-      <div class="card">
-        <div class="row mid mb8"><span class="n">1</span><b class="mono" style="font-size:19px">//</b><span class="pill ghost" style="margin-left:auto">單行註解</span></div>
-        <p class="small">自 <code class="inl">//</code> 起至<b>該行結束</b>皆為註解。這是最常用的形式。
-        <div class="code sm nonum mt8"><pre>// 印出問候語
-System.out.println("Hi");
-
-System.out.println("Hi");  // 也可以放行尾</pre></div>
+    <div class="grid g-4-6" style="gap:22px">
+      <div class="stack" style="gap:12px">
+        <div class="card">
+          <div class="row mid mb4"><span class="n">1</span><b class="mono" style="font-size:19px">//</b><span class="pill ghost" style="margin-left:auto">單行註解</span></div>
+          <p class="small mb0">自 <code class="inl">//</code> 起至<b>該行結束</b>皆為註解。最常用，可以獨立一行，也可以放在行尾。</p>
+        </div>
+        <div class="card">
+          <div class="row mid mb4"><span class="n">2</span><b class="mono" style="font-size:19px">/*&nbsp;&nbsp;*/</b><span class="pill ghost" style="margin-left:auto">多行註解</span></div>
+          <p class="small mb0">自 <code class="inl">/*</code> 起至 <code class="inl">*/</code> 止，可<b>跨越多行</b>。<b>不可巢狀</b>；文件註解 <code class="inl">/** */</code> 本週僅需辨識。</p>
+        </div>
       </div>
-      <div class="card">
-        <div class="row mid mb8"><span class="n">2</span><b class="mono" style="font-size:19px">/*&nbsp;&nbsp;*/</b><span class="pill ghost" style="margin-left:auto">多行註解</span></div>
-        <p class="small">自 <code class="inl">/*</code> 起至 <code class="inl">*/</code> 止，可<b>跨越多行</b>，通常用於說明一整段程式的功能。</p>
-        <div class="code sm nonum mt8"><pre>/* 這裡是
-   多行說明
-   想寫幾行都可以 */
-System.out.println("Hi");</pre></div>
+      <div class="stack" style="gap:10px">
+        <div class="tabs" id="cmTabs">
+          <button data-m="0" class="on">行尾註解</button><button data-m="1">停用一行</button><button data-m="2">多行</button><button data-m="3">字串裡的 //</button><button data-m="4">巢狀</button>
+        </div>
+        <div class="code sm nonum"><pre data-done="1" id="cmCode" style="min-height:96px"></pre></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="cmOut" style="min-height:44px"></div></div>
+        <p class="small mb0" id="cmWhy" style="min-height:42px"></p>
       </div>
     </div>
-    <div class="note mt16"><b>注意</b>　<code class="inl">/* */</code> 不可巢狀，內部再出現一組會造成語法錯誤。另有文件註解 <code class="inl">/** */</code>，本週僅需辨識其形式。</div>
   </div>
+  <div class="s-foot">選取程式碼後按 <span class="kbd">Ctrl</span>+<span class="kbd">/</span> 可切換單行註解，除錯時常用來暫時停用幾行程式。</div>
 </section>
 
 <!-- 6 -->
@@ -311,39 +341,23 @@ public class HelloWorld {
 
 <!-- 14 分號 -->
 <section class="slide" data-title="敘述以分號結束">
-  <div class="s-head"><p class="eyebrow">執行順序</p><h2>敘述以分號結束<small>Java 以分號而非換行字元判定一個敘述的結尾</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">執行順序</p><h2>敘述以分號結束<small>Java 以分號而非換行判定一個敘述的結尾</small></h2></div>
   <div class="s-body">
-    <div class="grid g3" style="gap:14px">
-      <div class="cmp bad">
-        <h4>忘記分號</h4>
-        <div class="code xs nonum mb8"><pre>System.out.println("Hi")</pre></div>
-        <p class="mono xsmall mb0" style="color:var(--bad)">Syntax error, insert ";" to complete</p>
-      </div>
-      <div class="cmp bad">
-        <h4>用了全形分號</h4>
-        <div class="code xs nonum mb8"><pre>System.out.println("Hi")；</pre></div>
-        <p class="xsmall mb0" style="color:var(--bad)">全形 <b>；</b> 不是分號，Eclipse 會直接報錯。中文輸入法造成的，檢查輸入法狀態。</p>
-      </div>
-      <div class="cmp bad">
-        <h4>多打一個分號</h4>
-        <div class="code xs nonum mb8"><pre>int x = 5;;</pre></div>
-        <p class="xsmall mb0" style="color:var(--bad)">多出來的 <code class="inl">;</code> 是一個<b>空敘述</b>，通常無害但不要寫。</p>
-      </div>
+    <div class="tabs mb12" id="scTabs">
+      <button data-m="0" class="on">忘記分號</button><button data-m="1">全形分號</button><button data-m="2">多打一個分號</button><button data-m="3">兩個敘述寫成一行</button>
     </div>
-    <div class="grid g2 mt16" style="gap:18px">
-      <div class="card flat">
-        <div class="lbl">換行只是排版，分號才是斷句</div>
-        <div class="code sm nonum"><pre>// 寫成一行也完全合法
-System.out.print("A"); System.out.print("B");
-
-// 但沒人這樣寫，因為很難讀</pre></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div><pre data-done="1" id="scCode"></pre></div>
+        <div class="emsg" id="scMsg"></div>
       </div>
-      <div class="note teal" style="align-self:center">
-        編譯錯誤以紅色標記呈現，將游標停留其上即可顯示完整訊息。<br><br>
-        訊息中的 <code class="inl">insert ";"</code> 即為編譯器提出的修正建議：應在該位置補上分號。
+      <div class="stack" style="gap:10px">
+        <div class="card slot" id="scWhy" style="padding:11px 14px;height:118px"></div>
+        <div class="note teal">編譯錯誤以紅色波浪線標示，游標停在上面即可看到完整訊息。訊息中的 <code class="inl">insert ";"</code> 就是編譯器的修正建議。</div>
       </div>
     </div>
   </div>
+  <div class="s-foot">換行只是排版，分號才是斷句；但一行只寫一個敘述，程式才容易閱讀。</div>
 </section>
 
 <!-- 15 括號配對 -->
@@ -368,40 +382,56 @@ System.out.print("A"); System.out.print("B");
 
 <!-- 16 縮排 -->
 <section class="slide" data-title="縮排與可讀性">
-  <div class="s-head tight"><p class="eyebrow">區塊</p><h2>縮排：影響可讀性，不影響語意</h2></div>
+  <div class="s-head tight"><p class="eyebrow">區塊</p><h2>縮排：影響可讀性，不影響語意<small>按下自動排版，觀察程式碼的變化</small></h2></div>
   <div class="s-body">
-    <div class="grid g2" style="gap:20px">
-      <div>
-        <div class="row mid mb8"><span class="pill r">難讀</span><span class="small muted">（但可以執行）</span></div>
-        <div class="code sm"><pre>public class Demo {
-public static void main(String[] a) {
-System.out.println("A");
-System.out.println("B");
-}
-}</pre></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <div class="row mid" style="gap:8px">
+          <button class="btn sm" id="fmtMess">打亂縮排</button>
+          <button class="btn pri sm" id="fmtFix">自動排版　Ctrl + Shift + F</button>
+          <span class="pill r" id="fmtTag" style="margin-left:auto">難讀</span>
+        </div>
+        <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div><pre data-done="1" id="fmtCode"></pre></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out">A<br>B</div></div>
       </div>
-      <div>
-        <div class="row mid mb8"><span class="pill g">好讀</span><span class="small muted">（同一支程式）</span></div>
-        <div class="code sm"><pre>public class Demo {
-    public static void main(String[] a) {
-        System.out.println("A");
-        System.out.println("B");
-    }
-}</pre></div>
-      </div>
-    </div>
-    <div class="grid g-6-4 mt16" style="gap:20px">
-      <div class="note">
-        編譯器會<b>忽略空白與換行</b>，因此兩者的執行結果完全相同。但程式規模增加後，左側的寫法難以辨識括號的配對關係。
-      </div>
-      <div class="card tint">
-        <div class="lbl">一鍵自動排版</div>
-        <p class="small mb0">Windows　<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span><br>
-        macOS　<span class="kbd">⌘</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span></p>
+      <div class="stack" style="gap:12px">
+        <div class="note">編譯器會<b>忽略空白與換行</b>，兩種寫法的執行結果完全相同。但程式變長之後，沒有縮排就很難看出哪個 <code class="inl">}</code> 對應哪個 <code class="inl">{</code>。</div>
+        <div class="card tint">
+          <div class="lbl">一鍵自動排版</div>
+          <p class="small mb0">Windows　<span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span><br>
+          macOS　<span class="kbd">⌘</span>+<span class="kbd">Shift</span>+<span class="kbd">F</span></p>
+        </div>
+        <div class="card flat"><div class="lbl">縮排規則</div><p class="small mb0">每進入一層 <code class="inl">{</code> 就往右縮一層（4 個空白）；遇到 <code class="inl">}</code> 退回一層。</p></div>
       </div>
     </div>
   </div>
   <div class="s-foot">可將既有程式的縮排打亂後，使用自動排版還原，以確認縮排不影響程式的語意。</div>
+</section>
+
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：6 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：6 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">下一單元進入變數與資料型態；本週的骨架與分號規則在之後每一支程式中都會用到。</div>
 </section>
 
 </div></div>
@@ -410,6 +440,13 @@ System.out.println("B");
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
 
   /* ---- 4 註解切換 ---- */
   (function(){
@@ -557,6 +594,132 @@ System.out.println("B");
       $('#braceMsg').textContent = '這對括號是 '+depth+' 區塊的範圍 —— 中間所有程式都屬於它。';
     });
     $('#braceMsg').textContent='點一個括號試試。';
+  })();
+
+  function codeLines(lines, marks){
+    // marks: {lineIndex:[start,end]} → 以 .squig 波浪線標示
+    var st={block:false};
+    return lines.map(function(l,i){
+      var h;
+      if(marks && marks[i]){ var a=marks[i][0], b=marks[i][1];
+        h=Deck.hlLine(l.slice(0,a),st)+'<span class="squig">'+Deck.hlLine(l.slice(a,b),st)+'</span>'+Deck.hlLine(l.slice(b),st);
+      } else h=Deck.hlLine(l,st);
+      return '<span class="ln">'+(h||'&nbsp;')+'</span>';
+    }).join('');
+  }
+
+  /* ===== 註解：範例切換 ===== */
+  (function(){
+    var host=$('#cmTabs'); if(!host) return;
+    var C=[
+      ['// 印出問候語\nSystem.out.println("Hi");\nSystem.out.println("Bye");  // 行尾註解','Hi\nBye','<code class="inl">//</code> 之後到行尾都被忽略，所以行尾註解不影響前面的程式碼。'],
+      ['System.out.println("A");\n// System.out.println("B");\nSystem.out.println("C");','A\nC','在一行前面加上 <code class="inl">//</code>，這行就<b>暫時停用</b>。除錯時很常用，不必把程式碼刪掉。'],
+      ['/* System.out.println("A");\n   System.out.println("B"); */\nSystem.out.println("C");','C','<code class="inl">/*</code> 到 <code class="inl">*/</code> 之間的兩行都變成註解，只剩 C 會執行。'],
+      ['System.out.println("http://abc.com");','http://abc.com','寫在<b>字串（雙引號）裡</b>的 <code class="inl">//</code> 只是一般文字，不是註解。'],
+      ['/* 外層說明\n   /* 內層說明 */\n   這行已經不是註解了 */\nSystem.out.println("Hi");',null,'第一個 <code class="inl">*/</code> 就結束註解，第 3 行變成程式碼，造成<b>編譯錯誤</b>。所以 <code class="inl">/* */</code> 不可巢狀。']
+    ];
+    function show(m){
+      var c=C[m];
+      $('#cmCode').innerHTML=codeLines(c[0].split('\n'), m===4?{2:[3,c[0].split('\n')[2].length]}:null);
+      $('#cmOut').innerHTML=c[1]==null?'<span style="color:#f08f7f">（編譯錯誤，無法執行）</span>':esc(c[1]).replace(/\n/g,'<br>');
+      $('#cmWhy').innerHTML=c[2];
+    }
+    tabs(host,function(m){ show(+m); });
+    show(0);
+  })();
+
+  /* ===== 分號：四種情況 ===== */
+  (function(){
+    var host=$('#scTabs'); if(!host) return;
+    var C=[
+      [['public static void main(String[] args) {','    System.out.println("Hi")','}'],{1:[27,28]},
+       'Syntax error, insert ";" to complete BlockStatements',false,
+       '敘述結尾少了分號。編譯器把錯誤標在<b>前一個符號</b>上，並建議「insert ";"」。補上分號即可。'],
+      [['public static void main(String[] args) {','    System.out.println("Hi")；','}'],{1:[28,29]},
+       'Syntax error on token "Invalid Character", delete this token',false,
+       '全形 <b>；</b> 不是分號，是一個無效字元。通常是<b>中文輸入法</b>沒有切回英文造成，括號與引號也一樣。'],
+      [['public static void main(String[] args) {','    int x = 5;;','    System.out.println(x);','}'],null,
+       '沒有錯誤，可以執行。Console：5',true,
+       '多出來的 <code class="inl">;</code> 是一個<b>空敘述</b>（什麼都不做），可以編譯，但沒有意義，不要這樣寫。'],
+      [['public static void main(String[] args) {','    System.out.print("A"); System.out.print("B");','}'],null,
+       '沒有錯誤，可以執行。Console：AB',true,
+       '兩個敘述各以分號結束，寫在同一行完全合法。但一行一個敘述比較好讀，也比較好找錯。']
+    ];
+    function show(m){
+      var c=C[m];
+      $('#scCode').innerHTML=codeLines(c[0],c[1]);
+      $('#scMsg').className='emsg'+(c[3]?' ok':''); $('#scMsg').textContent=(c[3]?'✓ ':'✗ ')+c[2];
+      $('#scWhy').innerHTML='<p class="small mb0">'+c[4]+'</p>';
+    }
+    tabs(host,function(m){ show(+m); });
+    show(0);
+  })();
+
+  /* ===== 縮排：自動排版 ===== */
+  (function(){
+    var pre=$('#fmtCode'); if(!pre) return;
+    var L=['public class Demo {','public static void main(String[] a) {','System.out.println("A");','System.out.println("B");','}','}'];
+    var GOOD=[0,1,2,2,1,0], BAD=[[0,0,0,0,0,0],[3,0,5,1,6,2],[1,4,0,3,2,5]], bi=0;
+    var st={block:false};
+    pre.innerHTML=L.map(function(l){ return '<span class="ln"><span class="fi">'+Deck.hlLine(l,st)+'</span></span>'; }).join('');
+    var lines=$$('.fi',pre);
+    function apply(ind, good){
+      lines.forEach(function(x,i){ x.style.paddingLeft=(ind[i]*4)+'ch'; });
+      $('#fmtTag').className='pill '+(good?'g':'r'); $('#fmtTag').textContent=good?'好讀':'難讀';
+    }
+    apply(BAD[0],false);
+    $('#fmtFix').addEventListener('click',function(){ apply(GOOD,true); });
+    $('#fmtMess').addEventListener('click',function(){ bi=(bi+1)%BAD.length; apply(BAD[bi],false); });
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'// System.out.println("A");\nSystem.out.println("B");', q:'主控台印出什麼？', o:['A 與 B','只有 A','只有 B','什麼都不印'], a:2,
+       why:'第一行以 <code class="inl">//</code> 開頭，整行都是註解，只有 B 會執行。'},
+      {code:'/* System.out.println("A");\n   System.out.println("B"); */\nSystem.out.println("C");', q:'主控台印出什麼？', o:['C','A、B、C','A 與 B','編譯錯誤'], a:0,
+       why:'<code class="inl">/*</code> 到 <code class="inl">*/</code> 之間的兩行都是註解，只剩 C。'},
+      {code:'', q:'Java 程式執行時，從哪裡開始執行？', o:['檔案的第一行','class 宣告那一行','main 方法裡的第一行','最後一行往上'], a:2,
+       why:'JVM 載入類別後，從 <b>main 方法</b>的第一個敘述開始，由上往下逐行執行。'},
+      {code:'public class Demo {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}', q:'這段程式存成 demo.java，結果是？', o:['正常印出 Hi','執行時找不到 main','Eclipse 會自動改檔名','編譯錯誤'], a:3,
+       why:'public class 的名稱必須與檔名<b>完全相同（含大小寫）</b>：Demo 要存成 <code class="inl">Demo.java</code>。'},
+      {code:'System.out.println("A")\nSystem.out.println("B");', q:'結果是？', o:['印出 A、B','編譯錯誤','只印出 B','只印出 A'], a:1,
+       why:'第一行少了分號。Java 以<b>分號</b>判斷敘述結束，換行不算，所以編譯不會通過。'},
+      {code:'public class D {\npublic static void main(String[] a) {\nSystem.out.println("X");\n}\n}', q:'這段沒有縮排的程式，結果是？', o:['編譯錯誤','正常印出 X','什麼都不印','執行時當掉'], a:1,
+       why:'編譯器<b>忽略空白與換行</b>，縮排只影響可讀性。括號成對、分號齊全就能正常執行。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
   })();
 })();
 </script>

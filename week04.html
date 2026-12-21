@@ -33,6 +33,37 @@
   border-radius:3px; background:#fff; white-space:pre-wrap; word-break:break-all; min-height:38px; }
 .diffbox .d{ background:#f7cfca; color:var(--bad); border-radius:2px; }
 .diffbox .sp{ background:#eceae2; border-radius:2px; }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+table.t tr.pick td{ background:var(--accent-bg) !important; }
+table.t tr[data-k]{ cursor:pointer; }
+table.t tr[data-k]:hover td{ background:#f6f5ef; }
+.pfout{ font-family:var(--mono); font-size:16px; padding:9px 12px; border:1px solid var(--rule); border-radius:4px; background:#fff; min-height:42px; white-space:pre; }
+.pfout .sp{ background:#e7e5dc; border-radius:2px; }
+.pfout .nl{ color:var(--teal); font-size:12px; }
+.pfout.err{ color:var(--bad); background:var(--bad-bg); border-color:#e7c4bd; white-space:normal; font-size:13.5px; }
+.res{ font-family:var(--mono); font-size:22px; font-weight:800; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -163,37 +194,31 @@ System.out.println(r);   // 4.0</pre></div>
 
 <!-- 7 回傳型態 -->
 <section class="slide" data-title="回傳值的型態">
-  <div class="s-head"><p class="eyebrow">Method</p><h2>回傳值的型態<small>回傳型態決定接收結果時應使用何種變數</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">Method</p><h2>回傳值的型態<small>點選一列，再選擇要用哪種變數接收結果</small></h2></div>
   <div class="s-body">
     <div class="grid g-5-7" style="gap:22px">
-      <table class="t compact">
+      <table class="t compact" id="rtTab">
         <thead><tr><th>呼叫</th><th>回傳型態</th><th>結果</th></tr></thead>
         <tbody>
-          <tr><td class="m">Math.sqrt(16)</td><td class="m">double</td><td class="m">4.0</td></tr>
-          <tr><td class="m">Math.pow(2, 3)</td><td class="m">double</td><td class="m">8.0</td></tr>
-          <tr><td class="m">Math.abs(-7)</td><td class="m">int</td><td class="m">7</td></tr>
-          <tr><td class="m">Math.abs(-2.5)</td><td class="m">double</td><td class="m">2.5</td></tr>
-          <tr><td class="m">Math.max(3, 8)</td><td class="m">int</td><td class="m">8</td></tr>
-          <tr><td class="m">Math.max(3, 8.0)</td><td class="m">double</td><td class="m">8.0</td></tr>
-          <tr class="hl"><td class="m">Math.round(3.7)</td><td class="m"><b>long</b></td><td class="m">4</td></tr>
+          <tr data-k="0" class="pick"><td class="m">Math.sqrt(16)</td><td class="m">double</td><td class="m">4.0</td></tr>
+          <tr data-k="1"><td class="m">Math.pow(2, 3)</td><td class="m">double</td><td class="m">8.0</td></tr>
+          <tr data-k="2"><td class="m">Math.abs(-7)</td><td class="m">int</td><td class="m">7</td></tr>
+          <tr data-k="3"><td class="m">Math.abs(-2.5)</td><td class="m">double</td><td class="m">2.5</td></tr>
+          <tr data-k="4"><td class="m">Math.max(3, 8)</td><td class="m">int</td><td class="m">8</td></tr>
+          <tr data-k="5"><td class="m">Math.max(3, 8.0)</td><td class="m">double</td><td class="m">8.0</td></tr>
+          <tr data-k="6" class="hl"><td class="m">Math.round(3.7)</td><td class="m"><b>long</b></td><td class="m">4</td></tr>
         </tbody>
       </table>
-      <div class="stack">
-        <div class="cmp bad">
-          <h4>常見錯誤</h4>
-          <div class="code xs nonum mb8"><pre>int n = Math.sqrt(16);</pre></div>
-          <p class="mono xsmall mb0">Type mismatch: cannot convert from double to int</p>
-        </div>
-        <div class="cmp good">
-          <h4>兩種改法</h4>
-          <div class="code xs nonum"><pre>double n = Math.sqrt(16);     // 用對型態接
-int    n = (int) Math.sqrt(16); // 強制轉換</pre></div>
-        </div>
-        <div class="note"><code class="inl">round</code> 回傳 <b>long</b> 是個小陷阱：<code class="inl">int r = Math.round(3.7);</code> 會出現 <code class="inl">cannot convert from long to int</code>，要寫 <code class="inl">(int) Math.round(3.7)</code>。</div>
+      <div class="stack" style="gap:10px">
+        <div class="row mid" style="gap:10px"><span class="lbl mb0">用哪種變數接？</span>
+          <div class="chips" id="rtVar"><button data-m="int">int</button><button data-m="long">long</button><button data-m="double" class="on">double</button></div></div>
+        <div class="code sm nonum"><pre data-done="1" id="rtCode"></pre></div>
+        <div class="card slot" id="rtMsg" style="padding:11px 14px;height:118px"></div>
+        <div class="note"><code class="inl">round</code> 回傳 <b>long</b> 是個小陷阱：用 int 接要寫成 <code class="inl">(int) Math.round(3.7)</code>。</div>
       </div>
     </div>
   </div>
-  <div class="s-foot"><code class="inl">Math.max(3, 8.0)</code> 中有一個引數為 double，另一個 int 會先<b>放寬</b>為 double，故結果為 8.0。此即<b>型態提升</b>規則：<b>運算元中只要有一個為浮點數，結果即為浮點數</b>。</div>
+  <div class="s-foot">規則：範圍<b>小 → 大</b>（int → long → double）可以直接放；<b>大 → 小</b>會編譯錯誤，必須強制轉型，且小數部分會被捨去。</div>
 </section>
 
 <!-- 8 -->
@@ -236,34 +261,37 @@ int    n = (int) Math.sqrt(16); // 強制轉換</pre></div>
 
 <!-- 10 格式符號 -->
 <section class="slide" data-title="常用的格式符號">
-  <div class="s-head"><p class="eyebrow">printf</p><h2>常用的格式符號</h2></div>
+  <div class="s-head tight"><p class="eyebrow">printf</p><h2>常用的格式符號<small>點選一列或自行修改，立即看到輸出（灰底為空白）</small></h2></div>
   <div class="s-body">
-    <div class="grid g-6-4" style="gap:22px">
-      <table class="t compact">
-        <thead><tr><th>符號</th><th>用途</th><th>範例</th><th>輸出</th></tr></thead>
+    <div class="grid g-5-7" style="gap:22px">
+      <table class="t compact" id="pxTab">
+        <thead><tr><th>符號</th><th>用途</th><th>輸出</th></tr></thead>
         <tbody>
-          <tr><td class="m">%d</td><td>整數 int</td><td class="m">printf("%d 歲", 18)</td><td class="m">18 歲</td></tr>
-          <tr><td class="m">%f</td><td>小數，預設 6 位</td><td class="m">printf("%f", 3.14159)</td><td class="m">3.141590</td></tr>
-          <tr class="hl"><td class="m">%.3f</td><td>小數 3 位，<b>四捨五入</b></td><td class="m">printf("%.3f", Math.PI)</td><td class="m">3.142</td></tr>
-          <tr><td class="m">%s</td><td>字串 String</td><td class="m">printf("%s 你好", "Amy")</td><td class="m">Amy 你好</td></tr>
-          <tr><td class="m">%c</td><td>字元 char</td><td class="m">printf("%c", 'A')</td><td class="m">A</td></tr>
-          <tr class="hl"><td class="m">%n</td><td>換行</td><td class="m">printf("Hi%n")</td><td class="m">Hi 然後換行</td></tr>
-          <tr><td class="m">%%</td><td>印出 % 本身</td><td class="m">printf("%d%%", 85)</td><td class="m">85%</td></tr>
+          <tr data-k="0" class="pick"><td class="m">%d</td><td>整數 int</td><td class="m">18 歲</td></tr>
+          <tr data-k="1"><td class="m">%f</td><td>小數，預設 6 位</td><td class="m">3.141590</td></tr>
+          <tr data-k="2" class="hl"><td class="m">%.3f</td><td>小數 3 位，<b>四捨五入</b></td><td class="m">3.142</td></tr>
+          <tr data-k="3"><td class="m">%s</td><td>字串 String</td><td class="m">Amy 你好</td></tr>
+          <tr data-k="4"><td class="m">%c</td><td>字元 char</td><td class="m">A</td></tr>
+          <tr data-k="5" class="hl"><td class="m">%n</td><td>換行</td><td class="m">Hi⏎</td></tr>
+          <tr data-k="6"><td class="m">%%</td><td>印出 % 本身</td><td class="m">85%</td></tr>
+          <tr data-k="7"><td class="m">%5d</td><td>寬度 5，靠右</td><td class="m">␣␣␣42</td></tr>
         </tbody>
       </table>
-      <div class="stack">
-        <div class="note"><b>printf 不會自動換行</b>，須於格式字串結尾加上 <code class="inl">%n</code>（或 <code class="inl">\n</code>）。</div>
-        <div class="card">
-          <div class="lbl">對照五種常用型態</div>
-          <p class="small mb0">int → <code class="inl">%d</code>　double → <code class="inl">%f</code><br>String → <code class="inl">%s</code>　char → <code class="inl">%c</code></p>
+      <div class="stack" style="gap:9px">
+        <div class="row mid wrap" style="gap:6px">
+          <span class="mono small">printf("</span><input type="text" id="pxFmt" style="width:150px;font-family:var(--mono)" spellcheck="false">
+          <span class="mono small">",</span><input type="text" id="pxArg" style="width:130px;font-family:var(--mono)" spellcheck="false"><span class="mono small">);</span>
         </div>
-        <div class="card warn">
-          <div class="lbl">只改外觀，不改值</div>
-          <p class="small mb0"><code class="inl">%.2f</code> 只影響「<b>印出來的樣子</b>」，變數本身的值<b>沒有改變</b>。</p>
-        </div>
+        <div class="row mid wrap" style="gap:6px"><span class="xsmall muted">常見錯誤：</span>
+          <div class="chips" id="pxBad"><button data-k="8">%d 配 3.5</button><button data-k="9">%f 配 18</button><button data-k="10">少了引數</button><button data-k="11">%.2f 配 2.0</button></div></div>
+        <div class="lbl mb0">Console</div>
+        <div class="pfout" id="pxOut"></div>
+        <p class="small mb0" id="pxWhy" style="min-height:44px"></p>
+        <div class="note" style="padding:8px 12px"><b>printf 不會自動換行</b>，要在結尾加 <code class="inl">%n</code>。<code class="inl">%.2f</code> 只改<b>印出來的樣子</b>，變數的值不變。</div>
       </div>
     </div>
   </div>
+  <div class="s-foot">型態對照：int → <code class="inl">%d</code>，double → <code class="inl">%f</code>，String → <code class="inl">%s</code>，char → <code class="inl">%c</code>。符號與引數型態不符時，執行時拋出 IllegalFormatConversionException。</div>
 </section>
 
 <!-- 11 printf playground -->
@@ -359,22 +387,25 @@ public class Main {
 
 <!-- 15 型態線索 -->
 <section class="slide" data-title="技巧 2：從題目線索決定型態">
-  <div class="s-head"><p class="eyebrow">技巧 2</p><h2>從題目線索決定型態</h2></div>
+  <div class="s-head tight"><p class="eyebrow">技巧 2</p><h2>從題目線索決定型態<small>點選題目敘述，判斷要用哪種型態與讀取方法</small></h2></div>
   <div class="s-body">
-    <table class="t">
+    <table class="t" id="clTab">
       <thead><tr><th>題目線索</th><th>型態</th><th>讀法</th><th>注意</th></tr></thead>
       <tbody>
-        <tr><td>人數、次數、<b>沒有小數</b></td><td class="m">int</td><td class="m">sc.nextInt()</td><td>整數 ÷ 整數會<b>捨去小數</b></td></tr>
-        <tr class="hl"><td>身高、溫度、「<b>可能是小數</b>」</td><td class="m">double</td><td class="m">sc.nextDouble()</td><td>輸入整數也讀得進來</td></tr>
-        <tr><td>名字、一個單字</td><td class="m">String</td><td class="m">sc.next()</td><td>S 大寫、用<b>雙引號</b></td></tr>
+        <tr data-t="int"><td>人數、次數、<b>沒有小數</b></td><td class="m">int</td><td class="m">sc.nextInt()</td><td>整數 ÷ 整數會<b>捨去小數</b></td></tr>
+        <tr data-t="double" class="hl"><td>身高、溫度、「<b>可能是小數</b>」</td><td class="m">double</td><td class="m">sc.nextDouble()</td><td>輸入整數也讀得進來</td></tr>
+        <tr data-t="String"><td>名字、一個單字</td><td class="m">String</td><td class="m">sc.next()</td><td>S 大寫、用<b>雙引號</b></td></tr>
       </tbody>
     </table>
-    <div class="grid g2 mt16" style="gap:18px">
-      <div class="note teal">型態難以判斷時應選用 <code class="inl">double</code>：多餘的小數位通常不影響正確性，但應為浮點數卻宣告為 <code class="inl">int</code> 會導致結果錯誤。</div>
-      <div class="cmp bad"><h4>型態不符會拋出例外</h4><p>用 <code class="inl">nextInt()</code> 卻輸入 3.5 → <code class="inl">InputMismatchException</code>。</p></div>
+    <div class="grid g-6-4 mt16" style="gap:18px">
+      <div>
+        <div class="lbl">題目怎麼說？</div>
+        <div class="chips mt4" id="clChips"></div>
+      </div>
+      <div class="card slot" id="clWhy" style="padding:11px 14px;height:112px"></div>
     </div>
   </div>
-  <div class="s-foot"><code class="inl">nextInt()</code> 不會消耗該行尾端的換行字元，緊接 <code class="inl">nextLine()</code> 會讀到空字串。本階段讀取文字一律使用 <code class="inl">next()</code>。</div>
+  <div class="s-foot">型態難以判斷時選用 <code class="inl">double</code>：多餘的小數位通常不影響正確性，但該用浮點數卻宣告為 int 會導致結果錯誤。</div>
 </section>
 
 <!-- 16 Console 流程 -->
@@ -409,30 +440,25 @@ public class Main {
 
 <!-- 17 陷阱 1 2 -->
 <section class="slide" data-title="兩類高頻錯誤">
-  <div class="s-head"><p class="eyebrow">陷阱</p><h2>兩類高頻錯誤</h2></div>
+  <div class="s-head tight"><p class="eyebrow">陷阱</p><h2>兩類高頻錯誤<small>切換不同寫法，比較算出來的結果</small></h2></div>
   <div class="s-body">
-    <div class="grid g2" style="gap:20px">
-      <div>
-        <div class="row mid mb8"><span class="pill r">陷阱 1</span><b>整數 ÷ 整數 ＝ 整數</b></div>
-        <div class="code sm nonum mb8"><pre>System.out.println(7 / 2);           // 3
-System.out.println(7 / 2.0);         // 3.5
-System.out.println((double) 7 / 2);  // 3.5
-System.out.println(1 / 2 * 10);      // 0</pre></div>
-        <div class="cmp bad"><h4>實際發生過的錯誤</h4>
-          <p>寫成 <code class="inl">5 / 9 * (f - 32)</code>：<code class="inl">5 / 9</code> 先算出 <b>0</b>，不管輸入多少都印 0.0。<br>改成 <code class="inl">(f - 32) * 5 / 9</code> 或 <code class="inl">5.0 / 9</code> 就對了。</p></div>
+    <div class="grid g2" style="gap:22px">
+      <div class="stack" style="gap:9px">
+        <div class="row mid" style="gap:8px"><span class="pill r">陷阱 1</span><b>整數 ÷ 整數 ＝ 整數</b></div>
+        <div class="row mid" style="gap:8px"><span class="small">華氏 f =</span><input type="number" id="t1F" value="100" style="width:80px"><span class="small muted">轉成攝氏</span></div>
+        <div class="chips" id="t1Ops"><button data-m="0" class="on">5 / 9 * (f - 32)</button><button data-m="1">(f - 32) * 5 / 9</button><button data-m="2">5.0 / 9 * (f - 32)</button></div>
+        <div class="code sm nonum"><pre data-done="1" id="t1Code"></pre></div>
+        <div class="row mid" style="gap:12px"><span class="res" id="t1Res"></span><span class="small" id="t1Why"></span></div>
       </div>
-      <div>
-        <div class="row mid mb8"><span class="pill r">陷阱 2</span><b>先乘除後加減，同一級由左往右</b></div>
-        <div class="cmp bad mb8"><h4>錯誤寫法</h4>
-          <div class="code xs nonum"><pre>double bmi = w / h * h;</pre></div>
-          <p class="mt8 mb0">由左往右算成 <code class="inl">(w / h) * h</code>，結果又變回 w。</p></div>
-        <div class="cmp good"><h4>正確寫法</h4>
-          <div class="code xs nonum"><pre>double bmi = w / (h * h);
-double bmi = w / h / h;      // 也可以</pre></div>
-          <p class="mt8 mb0"><b>分母只要不是單一數字，就加括號。</b></p></div>
+      <div class="stack" style="gap:9px">
+        <div class="row mid" style="gap:8px"><span class="pill r">陷阱 2</span><b>同一級由左往右算</b></div>
+        <div class="row mid" style="gap:8px"><span class="small">體重 w =</span><input type="number" id="t2W" value="60" style="width:70px"><span class="small">身高 h =</span><input type="number" id="t2H" value="1.6" step="0.01" style="width:70px"></div>
+        <div class="chips" id="t2Ops"><button data-m="0" class="on">w / h * h</button><button data-m="1">w / (h * h)</button><button data-m="2">w / h / h</button></div>
+        <div class="code sm nonum"><pre data-done="1" id="t2Code"></pre></div>
+        <div class="row mid" style="gap:12px"><span class="res" id="t2Res"></span><span class="small" id="t2Why"></span></div>
       </div>
     </div>
-    <div class="note mt16"><b>原則</b>　公式中出現除法時，應檢查兩側運算元的型態是否皆為整數；運算順序不明確時應加上括號。</div>
+    <div class="note mt16"><b>原則</b>　公式中出現除法時，先檢查兩側是否都是整數；分母不是單一數字就加括號。</div>
   </div>
 </section>
 
@@ -500,12 +526,45 @@ double bmi = w / h / h;      // 也可以</pre></div>
   <div class="s-foot">編譯錯誤會以紅色標記呈現，將游標停留其上即可顯示完整訊息。<code class="inl">InputMismatchException</code> 屬於<b>執行時期例外</b>，編譯階段不會出現標記。</div>
 </section>
 
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：6 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：6 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">下一單元介紹 % 運算、跳脫字元與 String 方法；本週的 printf 會一直用到期末。</div>
+</section>
+
 </div></div>
 
 <script src="assets/deck.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
 
   /* ---- 4 Math 表 + 試算 ---- */
   (function(){
@@ -754,6 +813,191 @@ double bmi = w / h / h;      // 也可以</pre></div>
         : '<tr><td colspan="3" class="muted">沒有符合的訊息 — 把 Eclipse 紅字的前幾個英文單字貼進來試試。</td></tr>';
     }
     s.addEventListener('input',draw); draw();
+  })();
+
+  /* ===== 回傳值：用什麼變數接 ===== */
+  (function(){
+    var tab=$('#rtTab'); if(!tab) return;
+    var R=[['Math.sqrt(16)','double',4],['Math.pow(2, 3)','double',8],['Math.abs(-7)','int',7],['Math.abs(-2.5)','double',2.5],
+           ['Math.max(3, 8)','int',8],['Math.max(3, 8.0)','double',8],['Math.round(3.7)','long',4]];
+    var RANK={int:0,long:1,double:2}, k=0, v='double';
+    function show(x,t){ return t==='double'?(Number.isInteger(x)?x+'.0':String(x)):String(Math.trunc(x)); }
+    function draw(){
+      var r=R[k], ok=RANK[v]>=RANK[r[1]];
+      $('#rtCode').innerHTML=Deck.hl(v+' n = '+r[0]+';\nSystem.out.println(n);');
+      $$('tr[data-k]',tab).forEach(function(x){ x.classList.toggle('pick',+x.dataset.k===k); });
+      $$('#rtVar button').forEach(function(b){ b.classList.toggle('on',b.dataset.m===v); });
+      if(ok){
+        $('#rtMsg').innerHTML='<div class="lbl" style="color:var(--good)">✓ 可以編譯</div><p class="small mb0">回傳 <b>'+r[1]+'</b>，放進 <b>'+v+'</b>（範圍較大）沒問題，印出 <code class="inl">'+show(r[2],v)+'</code>。'+
+          (v!==r[1]?'<br><span class="muted">型態自動<b>放寬</b>為 '+v+'。</span>':'')+'</p>';
+      } else {
+        $('#rtMsg').innerHTML='<div class="lbl" style="color:var(--bad)">✗ 編譯錯誤</div><p class="mono xsmall mb4" style="color:var(--bad)">Type mismatch: cannot convert from '+r[1]+' to '+v+'</p>'+
+          '<p class="small mb0">改法：用 <b>'+r[1]+'</b> 接，或強制轉型 <code class="inl">('+v+') '+esc(r[0])+'</code>'+(r[2]%1?'，小數會被捨去（得到 '+Math.trunc(r[2])+'）':'')+'。</p>';
+      }
+    }
+    tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-k]'); if(!tr) return; k=+tr.dataset.k; draw(); });
+    $('#rtVar').addEventListener('click',function(e){ var b=e.target.closest('button[data-m]'); if(!b) return; v=b.dataset.m; draw(); });
+    draw();
+  })();
+
+  /* ===== printf 試算 ===== */
+  (function(){
+    var tab=$('#pxTab'); if(!tab) return;
+    var P=[['%d 歲%n','18'],['%f%n','3.14159'],['%.3f%n','Math.PI'],['%s 你好%n','"Amy"'],['%c%n',"'A'"],['Hi%n',''],['%d%%%n','85'],['%5d|%n','42'],
+           ['%d%n','3.5'],['%f%n','18'],['%d 和 %d%n','3'],['%.2f%n','2.0']];
+    function lit(v){ v=v.trim(); if(v==='') return null;
+      if(v==='Math.PI') return {t:'Double',v:Math.PI};
+      if(/^-?\d+$/.test(v)) return {t:'Integer',v:parseInt(v,10)};
+      if(/^-?(\d+\.\d*|\.\d+)$/.test(v)) return {t:'Double',v:parseFloat(v)};
+      if(/^'.'$/.test(v)) return {t:'Character',v:v.charAt(1)};
+      if(/^".*"$/.test(v)) return {t:'String',v:v.slice(1,-1)};
+      if(v==='true'||v==='false') return {t:'Boolean',v:v};
+      return {t:'?',v:v}; }
+    function jd(x){ var s=String(x); return /e/i.test(s)?s:(Number.isInteger(x)?s+'.0':s); }
+    function half(x,p){
+      var neg=x<0, s=jd(Math.abs(x)).split('.'), ip=s[0], fp=s[1]||'';
+      if(fp.length<=p){ while(fp.length<p) fp+='0'; return (neg?'-':'')+ip+(p?'.'+fp:''); }
+      var d=(ip+fp.slice(0,p)).split('').map(Number);
+      if(+fp.charAt(p)>=5){ var i=d.length-1; while(i>=0){ if(d[i]<9){d[i]++;break;} d[i]=0;i--; } if(i<0) d.unshift(1); }
+      var t=d.join(''), il=t.length-p; return (neg?'-':'')+t.slice(0,il)+(p?'.'+t.slice(il):'');
+    }
+    function jprintf(fmt,arg){
+      var out='', re=/%(-?)(\d*)(?:\.(\d+))?([dfscn%])/g, m, last=0, used=false;
+      while((m=re.exec(fmt))){
+        out+=fmt.slice(last,m.index); last=re.lastIndex; var c=m[4], x;
+        if(c==='n'){ out+='\n'; continue; } if(c==='%'){ out+='%'; continue; }
+        if(used||!arg) throw ['MissingFormatArgumentException: Format specifier \''+m[0]+'\'','格式符號比引數多：每個符號都要有一個對應的引數。'];
+        used=true;
+        if(arg.t==='?') throw ['編譯錯誤','引數不是合法的常值，字串要加雙引號、字元要加單引號。'];
+        if(c==='d'){ if(m[3]!==undefined) throw ['IllegalFormatPrecisionException: '+m[3],'%d 是整數，不能指定小數位數。'];
+          if(arg.t!=='Integer') throw ['IllegalFormatConversionException: d != java.lang.'+arg.t,'%d 只能配整數，'+(arg.t==='Double'?'小數要用 %f。':'型態不符。')]; x=String(arg.v); }
+        else if(c==='f'){ if(arg.t!=='Double') throw ['IllegalFormatConversionException: f != java.lang.'+arg.t,'%f 只能配浮點數，'+(arg.t==='Integer'?'整數 18 要寫成 18.0，或改用 %d。':'型態不符。')];
+          x=half(arg.v,m[3]===undefined?6:+m[3]); }
+        else if(c==='s'){ x=arg.t==='Double'?jd(arg.v):String(arg.v); }
+        else { if(arg.t==='Character') x=arg.v; else if(arg.t==='Integer') x=String.fromCharCode(arg.v); else throw ['IllegalFormatConversionException: c != java.lang.'+arg.t,'%c 要配字元（單引號）。']; }
+        var w=m[2]?+m[2]:0; while(x.length<w) x=m[1]?x+' ':' '+x; out+=x;
+      }
+      return out+fmt.slice(last);
+    }
+    function why(fmt,arg,out){
+      if(/%\d+d/.test(fmt)) return '寬度 5：不足的位數在<b>左邊補空白</b>，常用來讓數字靠右對齊。';
+      if(/%\.\d+f/.test(fmt)) return '指定小數位數，第 '+(+fmt.match(/%\.(\d+)f/)[1]+1)+' 位<b>四捨五入</b>。';
+      if(/%f/.test(fmt)) return '沒指定位數時，%f 預設印 <b>6 位小數</b>。';
+      if(/%%/.test(fmt)) return '<code class="inl">%%</code> 印出一個 % 符號。';
+      if(/^Hi%n$/.test(fmt)) return '沒有格式符號時不需要引數；<code class="inl">%n</code> 換行。';
+      return '格式符號由後面的引數<b>依序</b>填入。';
+    }
+    function draw(){
+      var fmt=$('#pxFmt').value, arg=lit($('#pxArg').value), o=$('#pxOut');
+      try{
+        var out=jprintf(fmt,arg);
+        o.className='pfout';
+        o.innerHTML=esc(out).replace(/ /g,'<span class="sp"> </span>').replace(/\n/g,'<span class="nl">⏎</span>\n');
+        $('#pxWhy').innerHTML=why(fmt,arg,out);
+      }catch(e){ o.className='pfout err'; o.textContent=e[0]; $('#pxWhy').innerHTML='<span style="color:var(--bad)">✗</span> '+e[1]; }
+    }
+    function load(k){ $('#pxFmt').value=P[k][0]; $('#pxArg').value=P[k][1];
+      $$('tr[data-k]',tab).forEach(function(x){ x.classList.toggle('pick',+x.dataset.k===k); }); draw(); }
+    tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-k]'); if(tr) load(+tr.dataset.k); });
+    $('#pxBad').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(b) load(+b.dataset.k); });
+    ['#pxFmt','#pxArg'].forEach(function(x){ $(x).addEventListener('input',draw); });
+    load(0);
+  })();
+
+  /* ===== 題目線索 → 型態 ===== */
+  (function(){
+    var tab=$('#clTab'); if(!tab) return;
+    var C=[['輸入班上的人數','int','人數不會有小數。'],['輸入體重（公斤）','double','體重可能是 52.5，用 double 才不會出錯。'],
+           ['輸入英文名字','String','一個單字用 <code class="inl">sc.next()</code> 讀。'],['輸入兩個整數，印出平均','int','輸入用 int；但平均可能有小數，計算時要寫 <code class="inl">(a + b) / 2.0</code>。'],
+           ['輸入攝氏溫度','double','溫度可能是 36.8 或 −3.5。'],['輸入購買數量','int','數量是整數，用 <code class="inl">sc.nextInt()</code>。'],
+           ['輸入商品單價（可能有角）','double','題目說可能有小數，就用 double。'],['輸入城市名稱（英文一個字）','String','文字用 String，S 要大寫。']];
+    $('#clChips').innerHTML=C.map(function(c,i){ return '<button data-k="'+i+'" style="font-family:var(--sans)">'+c[0]+'</button>'; }).join('');
+    function show(i){ var c=C[i];
+      $$('#clChips button').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===i); });
+      $$('tr[data-t]',tab).forEach(function(tr){ tr.classList.toggle('pick',tr.dataset.t===c[1]); });
+      $('#clWhy').innerHTML='<div class="lbl">'+c[0]+'</div><div class="mono" style="font-size:19px;color:var(--accent);font-weight:700">→ '+c[1]+'</div><p class="small mb0 mt4">'+c[2]+'</p>';
+    }
+    $('#clChips').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(b) show(+b.dataset.k); });
+    $('#clWhy').innerHTML='<p class="small muted mb0">點選左側的題目敘述，表格會標出對應的型態。</p>';
+  })();
+
+  /* ===== 兩類高頻錯誤：公式實驗室 ===== */
+  (function(){
+    if(!$('#t1Ops')) return;
+    var o1=0, o2=0;
+    function jd(x){ x=Math.round(x*1e10)/1e10; return Number.isInteger(x)?x+'.0':String(x); }
+    function d1(){
+      var f=parseInt($('#t1F').value,10); if(isNaN(f)) f=0; var r, w;
+      if(o1===0){ r=0*(f-32); w='<code class="inl">5 / 9</code> 先算，整數相除得 <b>0</b>，乘什麼都是 0。'; }
+      else if(o1===1){ r=Math.trunc((f-32)*5/9); w='先乘再除，結果仍是<b>整數除法</b>，小數被捨去。'; }
+      else { r=5.0/9*(f-32); w='<code class="inl">5.0</code> 是 double，整個運算變成浮點數，結果正確。'; }
+      var code=['double c = 5 / 9 * (f - 32);','double c = (f - 32) * 5 / 9;','double c = 5.0 / 9 * (f - 32);'][o1];
+      $('#t1Code').innerHTML=Deck.hl('int f = '+f+';\n'+code);
+      $('#t1Res').textContent=jd(r); $('#t1Res').style.color=o1===2?'var(--good)':(o1===0?'var(--bad)':'var(--accent)'); $('#t1Why').innerHTML=w;
+    }
+    function d2(){
+      var w=parseFloat($('#t2W').value)||0, h=parseFloat($('#t2H').value)||1, r, why;
+      if(o2===0){ r=w/h*h; why='由左往右：<code class="inl">(w / h) * h</code>，又變回 w。'; }
+      else if(o2===1){ r=w/(h*h); why='括號先算 h²，正確。'; } else { r=w/h/h; why='連除兩次 h，也正確。'; }
+      var code=['double bmi = w / h * h;','double bmi = w / (h * h);','double bmi = w / h / h;'][o2];
+      $('#t2Code').innerHTML=Deck.hl('double w = '+w+', h = '+h+';\n'+code);
+      $('#t2Res').textContent=jd(Math.round(r*100)/100); $('#t2Res').style.color=o2===0?'var(--bad)':'var(--good)'; $('#t2Why').innerHTML=why;
+    }
+    function pick(host,cb){ host.addEventListener('click',function(e){ var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); }); cb(+b.dataset.m); }); }
+    pick($('#t1Ops'),function(m){ o1=m; d1(); }); pick($('#t2Ops'),function(m){ o2=m; d2(); });
+    $('#t1F').addEventListener('input',d1); $('#t2W').addEventListener('input',d2); $('#t2H').addEventListener('input',d2);
+    d1(); d2();
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'System.out.println(Math.sqrt(16));', q:'印出什麼？', o:['4','4.0','16','2.0'], a:1,
+       why:'<code class="inl">Math.sqrt</code> 回傳 <b>double</b>，所以印出 4.0 而不是 4。'},
+      {code:'int r = Math.round(3.7);', q:'這行會怎樣？', o:['r 的值是 4','r 的值是 3','編譯錯誤','執行時發生例外'], a:2,
+       why:'<code class="inl">Math.round(double)</code> 回傳 <b>long</b>，不能直接放進 int：cannot convert from long to int。要寫 <code class="inl">(int) Math.round(3.7)</code>。'},
+      {code:'System.out.printf("%.2f%n", 3.14159);', q:'印出什麼？', o:['3.14','3.15','3.141590','3.1'], a:0,
+       why:'<code class="inl">%.2f</code> 保留 2 位小數，第 3 位是 1，四捨五入後為 <b>3.14</b>。'},
+      {code:'System.out.printf("%d%n", 3.5);', q:'會發生什麼事？', o:['印出 3','印出 4','印出 3.5','IllegalFormatConversionException'], a:3,
+       why:'<code class="inl">%d</code> 只能配整數，配上 double 會在<b>執行時</b>拋出例外：d != java.lang.Double。'},
+      {code:'System.out.println(Math.max(3, 8.0));', q:'印出什麼？', o:['8','8.0','3','3.0'], a:1,
+       why:'兩個引數中有一個是 double，int 會先<b>放寬</b>為 double，結果是 <b>8.0</b>。'},
+      {code:'int f = 100;\ndouble c = 5 / 9 * (f - 32);\nSystem.out.println(c);', q:'印出什麼？', o:['37.77777777777778','37.0','0.0','編譯錯誤'], a:2,
+       why:'<code class="inl">5 / 9</code> 是整數除法，先得到 <b>0</b>，再乘 68 還是 0，放進 double 變成 0.0。改成 <code class="inl">5.0 / 9</code> 即可。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
   })();
 })();
 </script>

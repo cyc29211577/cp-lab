@@ -46,6 +46,43 @@
   font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
 .tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
 #slabCells{ overflow:visible !important; }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+table.t tr.pick td{ background:var(--accent-bg) !important; }
+table.t tr[data-k]{ cursor:pointer; }
+table.t tr[data-k]:hover td{ background:#f6f5ef; }
+.dots{ display:flex; flex-wrap:wrap; gap:8px; align-content:flex-start; min-height:74px; }
+.dots .grp{ display:flex; gap:3px; padding:4px 5px; border:1.5px solid var(--rule); border-radius:4px; background:#fff; }
+.dots .grp.rem{ border-color:var(--accent); border-style:dashed; background:var(--accent-bg); }
+.dots .d{ width:11px; height:11px; border-radius:50%; background:var(--teal); }
+.dots .rem .d{ background:var(--accent); }
+.mem{ display:flex; align-items:center; gap:14px; min-height:120px; }
+.mem .var{ border:2px solid var(--ink); border-radius:4px; padding:8px 14px; font-family:var(--mono); font-weight:700; }
+.mem .objs{ display:flex; flex-direction:column; gap:10px; }
+.mem .obj{ font-family:var(--mono); font-size:16px; border:1.5px solid var(--rule); border-radius:16px; padding:5px 14px; background:#fff; transition:all .3s; }
+.mem .obj.ref{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent); font-weight:700; }
+.mem .obj.gone{ opacity:.35; text-decoration:line-through; }
+.mem .arr{ font-size:22px; color:var(--accent); }
+.cells .cell.hit .c{ background:var(--accent-bg); border-color:var(--accent); color:var(--accent); }
+.cells .cell.first .c{ background:var(--accent); color:#fff; border-color:var(--accent); }
+.cells .cell.from .i{ color:var(--accent); font-weight:800; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -109,34 +146,41 @@ System.out.println(s.substring(6));</pre>
 
 <!-- 5 驗算 -->
 <section class="slide" data-title="/ 與 % 的關係">
-  <div class="s-head"><p class="eyebrow">MOD %</p><h2>/ 和 % 是一對：一個給商，一個給餘數</h2></div>
+  <div class="s-head tight"><p class="eyebrow">MOD %</p><h2>/ 和 % 是一對：一個給商，一個給餘數<small>改變 a 與 b，看看分成幾組、剩下幾個</small></h2></div>
   <div class="s-body">
-    <div class="grid g-6-4" style="gap:22px">
-      <table class="t compact">
-        <thead><tr><th>a</th><th>b</th><th>a / b</th><th>a % b</th><th>驗算</th></tr></thead>
-        <tbody>
-          <tr><td class="m">17</td><td class="m">5</td><td class="m">3</td><td class="m">2</td><td class="m">3×5+2 = 17</td></tr>
-          <tr><td class="m">10</td><td class="m">5</td><td class="m">2</td><td class="m">0</td><td class="m">2×5+0 = 10</td></tr>
-          <tr><td class="m">25</td><td class="m">7</td><td class="m">3</td><td class="m">4</td><td class="m">3×7+4 = 25</td></tr>
-          <tr class="hl"><td class="m">3</td><td class="m">5</td><td class="m">0</td><td class="m"><b>3</b></td><td class="m">0×5+3 = 3</td></tr>
-          <tr><td class="m">0</td><td class="m">5</td><td class="m">0</td><td class="m">0</td><td class="m">0×5+0 = 0</td></tr>
-        </tbody>
-      </table>
-      <div class="stack">
-        <div class="card warn">
+    <div class="grid g-5-7" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <table class="t compact" id="dmTab">
+          <thead><tr><th>a</th><th>b</th><th>a / b</th><th>a % b</th></tr></thead>
+          <tbody>
+            <tr data-k="17,5" class="pick"><td class="m">17</td><td class="m">5</td><td class="m">3</td><td class="m">2</td></tr>
+            <tr data-k="10,5"><td class="m">10</td><td class="m">5</td><td class="m">2</td><td class="m">0</td></tr>
+            <tr data-k="25,7"><td class="m">25</td><td class="m">7</td><td class="m">3</td><td class="m">4</td></tr>
+            <tr data-k="3,5" class="hl"><td class="m">3</td><td class="m">5</td><td class="m">0</td><td class="m"><b>3</b></td></tr>
+            <tr data-k="0,5"><td class="m">0</td><td class="m">5</td><td class="m">0</td><td class="m">0</td></tr>
+          </tbody>
+        </table>
+        <div class="card warn" style="padding:10px 14px">
           <div class="lbl">國小學的驗算公式</div>
-          <p class="small mb8">被除數 ＝ 商 × 除數 ＋ 餘數</p>
-          <div class="code xs nonum"><pre>a == (a / b) * b + a % b</pre></div>
+          <p class="small mb4">被除數 ＝ 商 × 除數 ＋ 餘數</p>
+          <code class="inl">a == (a / b) * b + a % b</code>
         </div>
-        <div class="card">
-          <div class="lbl">兩個重點</div>
-          <p class="small mb8"><b>① 範圍固定</b>　<code class="inl">a % b</code> 的結果一定在 <b>0 ～ b−1</b> 之間。這個性質就是後面「循環」用途的基礎。</p>
-          <p class="small mb0"><b>② 被除數小於除數</b>　<code class="inl">3 % 5</code> 的結果為 <b>3</b> 而非 0：3 不足以構成一組 5，故商為 0、餘數為 3。</p>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="row mid" style="gap:10px">
+          <span class="mono">a =</span><input type="number" id="dmA" value="17" min="0" max="60" style="width:70px">
+          <span class="mono">b =</span><input type="number" id="dmB" value="5" min="1" max="12" style="width:60px">
         </div>
+        <div class="card flat" style="padding:10px 12px"><div class="dots" id="dmDots"></div></div>
+        <div class="boxes">
+          <div class="box"><div class="cap">a / b（幾組）</div><div class="val" id="dmQ"></div></div>
+          <div class="box active"><div class="cap">a % b（剩幾個）</div><div class="val" id="dmR"></div></div>
+        </div>
+        <p class="small mb0" id="dmWhy" style="min-height:44px"></p>
       </div>
     </div>
   </div>
-  <div class="s-foot"><code class="inl">10 % 5 = 0</code> 表示<b>整除</b>，此性質即為下一頁判斷倍數的依據。</div>
+  <div class="s-foot"><code class="inl">a % b</code> 一定落在 <b>0 ～ b−1</b>；結果為 0 表示<b>整除</b>，這就是下一頁判斷倍數的依據。</div>
 </section>
 
 <!-- 6 優先順序 -->
@@ -253,30 +297,34 @@ System.out.println(s.substring(6));</pre>
 
 <!-- 11 負數小數 0 -->
 <section class="slide" data-title="負數、浮點數與 0 的行為">
-  <div class="s-head"><p class="eyebrow">MOD %</p><h2>% 套用於負數、浮點數與 0 的行為</h2></div>
+  <div class="s-head tight"><p class="eyebrow">MOD %</p><h2>% 套用於負數、浮點數與 0 的行為<small>點選一列或自行輸入，驗算 Java 的結果</small></h2></div>
   <div class="s-body">
-    <div class="grid g-6-4" style="gap:22px">
-      <table class="t compact">
-        <thead><tr><th>運算式</th><th>結果</th><th>說明</th></tr></thead>
+    <div class="grid g-5-7" style="gap:22px">
+      <table class="t compact" id="ngTab">
+        <thead><tr><th>運算式</th><th>結果</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="m">-7 % 3</td><td class="m"><b>-1</b></td><td>正負號<b>跟著左邊</b>（被除數）</td></tr>
-          <tr><td class="m">7 % -3</td><td class="m">1</td><td>右邊的負號不影響結果</td></tr>
-          <tr><td class="m">-6 % 3</td><td class="m">0</td><td>整除還是 0</td></tr>
-          <tr><td class="m">7.5 % 2</td><td class="m">1.5</td><td>double 也可以取餘數</td></tr>
-          <tr><td class="m">7 % 2.5</td><td class="m">2.0</td><td>double 也可以取餘數</td></tr>
-          <tr><td class="m">10 % 0</td><td class="m" style="color:var(--bad)"><b>報錯</b></td><td class="m">ArithmeticException: / by zero</td></tr>
+          <tr data-k="-7|3" class="hl pick"><td class="m">-7 % 3</td><td class="m"><b>-1</b></td></tr>
+          <tr data-k="7|-3"><td class="m">7 % -3</td><td class="m">1</td></tr>
+          <tr data-k="-6|3"><td class="m">-6 % 3</td><td class="m">0</td></tr>
+          <tr data-k="7.5|2"><td class="m">7.5 % 2</td><td class="m">1.5</td></tr>
+          <tr data-k="7|2.5"><td class="m">7 % 2.5</td><td class="m">2.0</td></tr>
+          <tr data-k="10|0"><td class="m">10 % 0</td><td class="m" style="color:var(--bad)"><b>報錯</b></td></tr>
         </tbody>
       </table>
-      <div class="stack">
-        <div class="card warn">
-          <div class="lbl">為什麼 -7 % 3 是 -1</div>
-          <p class="small mb0">Java 的整數除法是「<b>往 0 砍</b>」：<code class="inl">-7 / 3 = -2.33</code> 砍成 <b>-2</b>。<br>代回驗算公式 <code class="inl">-7 = (-2) × 3 + (-1)</code>，餘數只能是 <b>-1</b>。</p>
+      <div class="stack" style="gap:10px">
+        <div class="row mid" style="gap:8px">
+          <input type="text" id="ngA" value="-7" style="width:80px;font-family:var(--mono)" spellcheck="false">
+          <span class="mono" style="font-size:18px">%</span>
+          <input type="text" id="ngB" value="3" style="width:80px;font-family:var(--mono)" spellcheck="false">
+          <span class="mono" style="font-size:18px">=</span>
+          <span class="res mono" id="ngRes" style="font-size:24px;font-weight:800"></span>
         </div>
-        <div class="note teal">如果一定要讓結果落在 0 ～ b−1（例如<b>往回推</b>幾天是星期幾），就用 <code class="inl">Math.floorMod(a, b)</code>。</div>
+        <div class="card slot" id="ngWhy" style="padding:11px 14px;height:124px"></div>
+        <div class="note teal">要讓結果一定落在 0 ～ b−1（例如<b>往回推</b>幾天是星期幾），用 <code class="inl">Math.floorMod(a, b)</code>。<span id="ngFloor"></span></div>
       </div>
     </div>
   </div>
-  <div class="s-foot">本頁為補充說明，其中第一列須特別留意：Java 的 % 結果其正負號與被除數相同，與數學上定義於非負區間的模運算不同。</div>
+  <div class="s-foot">Java 的 % 結果正負號與<b>被除數（左邊）</b>相同，與數學上定義於非負區間的模運算不同。</div>
 </section>
 
 <!-- 12 -->
@@ -445,36 +493,22 @@ System.out.println(s.substring(6));</pre>
 
 <!-- 20 接住回傳值 -->
 <section class="slide" data-title="String 方法不會修改原字串">
-  <div class="s-head"><p class="eyebrow">toUpperCase / strip</p><h2>String 的方法不會修改原字串</h2></div>
+  <div class="s-head tight"><p class="eyebrow">toUpperCase / strip</p><h2>String 的方法不會修改原字串<small>逐行執行，觀察變數 s 指向哪一個字串</small></h2></div>
   <div class="s-body">
-    <div class="grid g2 mb16" style="gap:20px">
-      <div class="cmp bad">
-        <h4>呼叫了，但沒有接住</h4>
-        <div class="code sm nonum"><pre>String s = "Java";
-s.toUpperCase();
-System.out.println(s);   // Java</pre></div>
+    <div class="tabs mb12" id="imTabs"><button data-m="0" class="on">✗ 呼叫了，但沒有接住</button><button data-m="1">✓ 用變數接住回傳值</button></div>
+    <div class="grid g2" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <div class="code sm"><pre data-done="1" id="imCode"></pre></div>
+        <div class="row mid" style="gap:8px"><button class="btn sm" id="imReset">↺ 重來</button><button class="btn pri sm" id="imNext">下一行 ▶</button><span class="step-count" id="imCnt"></span></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="imOut" style="min-height:26px"></div></div>
       </div>
-      <div class="cmp good">
-        <h4>用變數接住回傳值</h4>
-        <div class="code sm nonum"><pre>String s = "Java";
-s = s.toUpperCase();
-System.out.println(s);   // JAVA</pre></div>
-      </div>
-    </div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div class="card warn">
-        <div class="lbl">String 是不可改變的（immutable）</div>
-        <p class="small mb0">String 物件建立後其內容不可變更，所有方法皆<b>不會修改原字串</b>，而是回傳一個<b>新的字串物件</b>，須以變數接收。<br>此性質與 <code class="inl">Math.sqrt(16)</code> 相同：未接收回傳值，運算結果即被捨棄。<br>本節所有 String 方法皆適用此規則，包含 strip 與 substring。</p>
-      </div>
-      <div class="stack">
-        <div class="card"><div class="lbl">strip() 去掉頭尾空白，中間保留</div>
-          <div class="code xs nonum"><pre>"  Hello Java  ".strip()
-→ "Hello Java"</pre></div>
-          <p class="xsmall mt8 mb0">舊的 <code class="inl">trim()</code> 只認得半形空白；<b><code class="inl">strip()</code> 連全形空白「　」也會去掉</b>，所以這學期統一用 strip。</p></div>
-        <div class="note teal"><b>用途</b>　<code class="inl">sc.nextLine()</code> 讀進來的資料，先 strip() 再處理，使用者多打的空白就不會造成錯誤。</div>
+      <div class="stack" style="gap:10px">
+        <div class="card flat"><div class="lbl">記憶體</div><div class="mem" id="imMem"></div></div>
+        <p class="small mb0" id="imWhy" style="min-height:66px"></p>
       </div>
     </div>
   </div>
+  <div class="s-foot">String 是<b>不可改變的（immutable）</b>：所有方法都回傳<b>新的字串</b>，必須用變數接住，包含 strip 與 substring。<code class="inl">strip()</code> 連全形空白也會去掉，本學期統一使用。</div>
 </section>
 
 <!-- 21 String 實驗室 -->
@@ -506,29 +540,26 @@ System.out.println(s);   // JAVA</pre></div>
 
 <!-- 22 indexOf 細節 -->
 <section class="slide" data-title="indexOf：回傳子字串的索引">
-  <div class="s-head"><p class="eyebrow">indexOf</p><h2>indexOf：回傳子字串的起始索引<small>String s = "banana";</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">indexOf</p><h2>indexOf：回傳子字串的起始索引<small>修改字串或要找的內容，格子會標出找到的位置</small></h2></div>
   <div class="s-body">
-    <div class="cells mb16" style="justify-content:flex-start">
-      <div class="cell"><div class="i">0</div><div class="c">b</div></div>
-      <div class="cell"><div class="i">1</div><div class="c">a</div></div>
-      <div class="cell"><div class="i">2</div><div class="c">n</div></div>
-      <div class="cell"><div class="i">3</div><div class="c">a</div></div>
-      <div class="cell"><div class="i">4</div><div class="c">n</div></div>
-      <div class="cell"><div class="i">5</div><div class="c">a</div></div>
+    <div class="row mid wrap mb12" style="gap:6px">
+      <span class="mono">String s = "</span><input type="text" id="ixS" value="banana" style="width:118px;font-family:var(--mono)" spellcheck="false"><span class="mono">";</span>
+      <span class="mono">s.</span><select id="ixM" style="font-family:var(--mono)"><option>indexOf</option><option>lastIndexOf</option></select>
+      <span class="mono">("</span><input type="text" id="ixT" value="a" style="width:54px;font-family:var(--mono)" spellcheck="false"><span class="mono">"</span>
+      <label class="fld mono" style="font-size:14px"><input type="checkbox" id="ixUseF"> , </label><input type="number" id="ixF" value="2" min="0" style="width:50px">
+      <span class="mono">)</span>
+      <span class="mono" style="font-size:22px;font-weight:800;color:var(--accent);margin-left:8px" id="ixRes"></span>
     </div>
-    <table class="t compact">
-      <thead><tr><th>呼叫</th><th>結果</th><th>說明</th></tr></thead>
-      <tbody>
-        <tr><td class="m">s.indexOf("a")</td><td class="m"><b>1</b></td><td>從頭找，回傳<b>第一個</b>出現的位置</td></tr>
-        <tr><td class="m">s.indexOf("na")</td><td class="m"><b>2</b></td><td>找一段字時，回傳這段字<b>開頭</b>那一格</td></tr>
-        <tr><td class="m">s.indexOf("a", 2)</td><td class="m"><b>3</b></td><td>第二個參數：從第 2 格<b>開始往後找</b></td></tr>
-        <tr><td class="m">s.lastIndexOf("a")</td><td class="m"><b>5</b></td><td>從後面找，回傳<b>最後一個</b>的位置</td></tr>
-        <tr class="hl"><td class="m">s.indexOf("x")</td><td class="m"><b>-1</b></td><td>找不到就回傳 <b>-1</b>，<b>不會中止執行</b></td></tr>
-        <tr><td class="m">s.indexOf("A")</td><td class="m">-1</td><td>大小寫不同，也算找不到</td></tr>
-      </tbody>
-    </table>
-    <div class="note mt16"><b>-1 不是合法的格子編號</b>，所以 Java 用它代表「沒有」。如果不想分大小寫，可以<b>先 toLowerCase 再找</b>。</div>
+    <div class="cells mb12" id="ixCells" style="justify-content:flex-start"></div>
+    <div class="grid g-6-4" style="gap:20px">
+      <div>
+        <div class="lbl">試試這些</div>
+        <div class="chips mt4" id="ixPre"></div>
+      </div>
+      <div class="card slot" id="ixWhy" style="padding:10px 14px;height:96px"></div>
+    </div>
   </div>
+  <div class="s-foot"><b>-1 不是合法的格子編號</b>，所以 Java 用它代表「找不到」，而不會中止執行。不想分大小寫時，可先 toLowerCase 再找。</div>
 </section>
 
 <!-- 23 並排比較 -->
@@ -606,12 +637,45 @@ email.substring(0, at);        // 拋出例外</pre></div>
   <div class="s-foot">charAt 亦受相同限制：<code class="inl">"Hello Java".charAt(10)</code> 會拋出 StringIndexOutOfBoundsException，因合法索引僅 0 至 9。</div>
 </section>
 
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：7 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：7 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">下一單元進入布林值與 if / else；% 判斷奇偶、indexOf 判斷有沒有找到，都會變成 if 的條件。</div>
+</section>
+
 </div></div>
 
 <script src="assets/deck.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
 
   /* ---- 4 分組與餘數 ---- */
   (function(){
@@ -923,6 +987,165 @@ email.substring(0, at);        // 拋出例外</pre></div>
       draw();
     });
     sIn.addEventListener('input',draw);
+    draw();
+  })();
+
+  /* ===== / 與 %：分組示意 ===== */
+  (function(){
+    var tab=$('#dmTab'); if(!tab) return;
+    function draw(){
+      var a=parseInt($('#dmA').value,10), b=parseInt($('#dmB').value,10);
+      if(isNaN(a)||a<0) a=0; if(a>60) a=60; if(isNaN(b)||b<1) b=1; if(b>12) b=12;
+      var q=Math.floor(a/b), r=a%b, h='';
+      for(var g=0; g<q; g++){ h+='<div class="grp">'+new Array(b+1).join('<span class="d"></span>')+'</div>'; }
+      if(r) h+='<div class="grp rem">'+new Array(r+1).join('<span class="d"></span>')+'</div>';
+      $('#dmDots').innerHTML=h||'<span class="small muted">（0 個，什麼都沒有）</span>';
+      $('#dmQ').textContent=q; $('#dmR').textContent=r;
+      $('#dmWhy').innerHTML=a+' 個，每 '+b+' 個一組：分成 <b>'+q+'</b> 組，剩下 <b style="color:var(--accent)">'+r+'</b> 個。<br>驗算：<code class="inl">'+q+' × '+b+' + '+r+' = '+a+'</code>'+(r===0&&a>0?'　→ <b>整除</b>':'')+(a<b?'　→ a 比 b 小，<b>一組都湊不滿</b>':'');
+      $$('tr[data-k]',tab).forEach(function(tr){ tr.classList.toggle('pick',tr.dataset.k===a+','+b); });
+    }
+    tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-k]'); if(!tr) return; var v=tr.dataset.k.split(','); $('#dmA').value=v[0]; $('#dmB').value=v[1]; draw(); });
+    ['#dmA','#dmB'].forEach(function(x){ $(x).addEventListener('input',draw); });
+    draw();
+  })();
+
+  /* ===== 負數、浮點數與 0 ===== */
+  (function(){
+    var tab=$('#ngTab'); if(!tab) return;
+    function num(t){ t=t.trim(); if(/^-?\d+$/.test(t)) return {v:parseInt(t,10),i:true}; if(/^-?(\d+\.\d*|\.\d+)$/.test(t)) return {v:parseFloat(t),i:false}; return null; }
+    function jd(x){ if(isNaN(x)) return 'NaN'; x=Math.round(x*1e10)/1e10; return Number.isInteger(x)?x+'.0':String(x); }
+    function draw(){
+      var A=num($('#ngA').value), B=num($('#ngB').value), out, why, res=$('#ngRes');
+      $$('tr[data-k]',tab).forEach(function(tr){ tr.classList.toggle('pick',tr.dataset.k===$('#ngA').value.trim()+'|'+$('#ngB').value.trim()); });
+      if(!A||!B){ res.textContent='?'; $('#ngWhy').innerHTML='<p class="small muted mb0">請輸入整數或小數。</p>'; $('#ngFloor').textContent=''; return; }
+      var ints=A.i&&B.i;
+      if(ints&&B.v===0){ res.textContent='例外'; res.style.color='var(--bad)';
+        $('#ngWhy').innerHTML='<div class="lbl" style="color:var(--bad)">ArithmeticException: / by zero</div><p class="small mb0">整數不能除以 0，% 也一樣，程式在<b>執行時</b>中止。（若是 double，結果會是 NaN。）</p>'; $('#ngFloor').textContent=''; return; }
+      res.style.color='var(--accent)';
+      if(ints){
+        var q=Math.trunc(A.v/B.v), r=A.v%B.v; if(r===0) r=0;
+        res.textContent=r;
+        $('#ngWhy').innerHTML='<p class="small mb4">整數除法<b>往 0 砍</b>：<code class="inl">'+A.v+' / '+B.v+'</code> = '+(A.v/B.v).toFixed(2).replace(/\.?0+$/,'')+' → <b>'+q+'</b></p>'+
+          '<p class="small mb4">驗算：<code class="inl">'+A.v+' = ('+q+') × '+B.v+' + ('+r+')</code></p>'+
+          '<p class="small mb0">餘數的正負號跟著<b>左邊</b>（'+A.v+'）'+(A.v<0&&r!==0?'，所以是負的。':'。')+'</p>';
+        var fm=((A.v%B.v)+B.v)%B.v; $('#ngFloor').innerHTML=' 此例 <code class="inl">Math.floorMod('+A.v+', '+B.v+')</code> = <b>'+fm+'</b>。';
+      } else {
+        var rr=A.v%B.v; res.textContent=jd(rr);
+        $('#ngWhy').innerHTML='<p class="small mb4">有一邊是 double，% 也能算：'+jd(A.v)+' 扣掉 '+Math.trunc(A.v/B.v)+' 個 '+jd(B.v)+'，剩 <b>'+jd(rr)+'</b>。</p><p class="small mb0">結果是 double，所以印出時帶有小數點。</p>';
+        $('#ngFloor').textContent='';
+      }
+    }
+    tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-k]'); if(!tr) return; var v=tr.dataset.k.split('|'); $('#ngA').value=v[0]; $('#ngB').value=v[1]; draw(); });
+    ['#ngA','#ngB'].forEach(function(x){ $(x).addEventListener('input',draw); });
+    draw();
+  })();
+
+  /* ===== String 不可變 ===== */
+  (function(){
+    var host=$('#imTabs'); if(!host) return;
+    var mode=0, k=0;
+    var CODE=[['String s = "Java";','s.toUpperCase();','System.out.println(s);'],['String s = "Java";','s = s.toUpperCase();','System.out.println(s);']];
+    function draw(){
+      var L=CODE[mode], st={block:false};
+      $('#imCode').innerHTML=L.map(function(l,i){ return '<span class="ln" style="'+(i===k-1?'background:rgba(192,95,29,.28)':'')+'">'+Deck.hlLine(l,st)+'</span>'; }).join('');
+      var objs='';
+      if(k>=1){
+        var refJava = !(mode===1&&k>=2);
+        objs+='<div class="obj'+(refJava?' ref':' gone')+'">"Java"</div>';
+        if(k>=2) objs+='<div class="obj'+(mode===1?' ref':' gone')+'">"JAVA"</div>';
+        $('#imMem').innerHTML='<div class="var">s</div><span class="arr">'+(mode===1&&k>=2?'↘':'→')+'</span><div class="objs">'+objs+'</div>';
+      } else $('#imMem').innerHTML='<span class="small muted">尚未執行。</span>';
+      $('#imOut').textContent=k>=3?(mode===1?'JAVA':'Java'):'';
+      var W=[['按「下一行」開始執行。','建立字串 "Java"，變數 s 指向它。','toUpperCase() 產生<b>新的</b>字串 "JAVA"，但<b>沒有變數接住</b>，它馬上被丟棄；s 仍指向 "Java"。','印出 s 指向的字串：<b>Java</b>。原字串從頭到尾沒有被修改。'],
+             ['按「下一行」開始執行。','建立字串 "Java"，變數 s 指向它。','toUpperCase() 產生新的字串 "JAVA"，再用 <code class="inl">s =</code> 讓 s <b>改指向</b>新字串。','印出 s 指向的字串：<b>JAVA</b>。']];
+      $('#imWhy').innerHTML=W[mode][k];
+      $('#imCnt').textContent=k+' / 3'; $('#imNext').disabled=k>=3;
+    }
+    tabs(host,function(m){ mode=+m; k=0; draw(); });
+    $('#imNext').addEventListener('click',function(){ if(k<3){k++;draw();} });
+    $('#imReset').addEventListener('click',function(){ k=0; draw(); });
+    draw();
+  })();
+
+  /* ===== indexOf 即時查找 ===== */
+  (function(){
+    var cells=$('#ixCells'); if(!cells) return;
+    var P=[['banana','indexOf','a',null],['banana','indexOf','na',null],['banana','indexOf','a',2],['banana','lastIndexOf','a',null],['banana','indexOf','x',null],['banana','indexOf','A',null],['Hello Java','indexOf',' ',null]];
+    $('#ixPre').innerHTML=P.map(function(p,i){ return '<button data-k="'+i+'">'+p[1]+'("'+(p[2]===' '?'␣':p[2])+'"'+(p[3]!=null?', '+p[3]:'')+')'+(p[0]!=='banana'?'　'+p[0]:'')+'</button>'; }).join('');
+    function draw(){
+      var s=$('#ixS').value, t=$('#ixT').value, m=$('#ixM').value, useF=$('#ixUseF').checked, f=parseInt($('#ixF').value,10)||0;
+      $('#ixF').disabled=!useF;
+      var r = m==='indexOf' ? (useF?s.indexOf(t,f):s.indexOf(t)) : (useF?s.lastIndexOf(t,f):s.lastIndexOf(t));
+      var hits=[]; if(t.length){ for(var i=0;i<=s.length-t.length;i++) if(s.substr(i,t.length)===t) hits.push(i); }
+      cells.innerHTML=s.split('').map(function(c,i){
+        var cls='cell'; if(r>=0&&i>=r&&i<r+t.length) cls+=' first'; else if(hits.some(function(h){return i>=h&&i<h+t.length;})) cls+=' hit';
+        if(useF&&i===f) cls+=' from';
+        return '<div class="'+cls+'"><div class="i">'+i+'</div><div class="c">'+(c===' '?'&nbsp;':esc(c))+'</div></div>';
+      }).join('');
+      $('#ixRes').textContent='→ '+r;
+      var w;
+      if(!t.length) w='要找的字串是空字串，indexOf 回傳 0。';
+      else if(r<0) w='<b>找不到</b>，回傳 <b>-1</b>。'+(s.toLowerCase().indexOf(t.toLowerCase())>=0?'<br>注意大小寫：轉成小寫後就找得到。':'');
+      else if(m==='lastIndexOf') w='從<b>後面</b>找，回傳<b>最後一個</b>出現的位置 '+r+'。'+(hits.length>1?'（共出現 '+hits.length+' 次）':'');
+      else w='回傳<b>第一個</b>出現的位置 '+r+(t.length>1?'，也就是這段字<b>開頭</b>那一格':'')+'。'+(useF?'<br>第二個參數 '+f+'：從第 '+f+' 格開始往後找。':'')+(hits.length>1&&!useF?'（共出現 '+hits.length+' 次，其餘以淡色標示）':'');
+      $('#ixWhy').innerHTML='<p class="small mb0">'+w+'</p>';
+    }
+    $('#ixPre').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(!b) return; var p=P[+b.dataset.k];
+      $('#ixS').value=p[0]; $('#ixM').value=p[1]; $('#ixT').value=p[2]; $('#ixUseF').checked=p[3]!=null; if(p[3]!=null) $('#ixF').value=p[3];
+      $$('#ixPre button').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); });
+    ['#ixS','#ixT','#ixM','#ixF','#ixUseF'].forEach(function(x){ $(x).addEventListener('input',draw); $(x).addEventListener('change',draw); });
+    draw();
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'System.out.println(17 % 5);', q:'印出什麼？', o:['3','2','3.4','5'], a:1,
+       why:'17 = 3 × 5 + <b>2</b>，% 取的是餘數。'},
+      {code:'System.out.println(-7 % 3);', q:'印出什麼？', o:['2','1','-1','-2'], a:2,
+       why:'Java 整數除法往 0 砍：-7 / 3 = -2；驗算 -7 = (-2) × 3 + <b>(-1)</b>。餘數正負號跟著左邊。'},
+      {code:'int n = 4825;\nSystem.out.println(n / 10 % 10);', q:'印出什麼？', o:['2','5','8','482'], a:0,
+       why:'<code class="inl">n / 10</code> = 482（去掉個位），再 <code class="inl">% 10</code> 取個位數 = <b>2</b>，也就是原數的十位數。'},
+      {code:'System.out.println("He said \\"Hi\\"");', q:'印出什麼？', o:['He said \\"Hi\\"','He said Hi','He said "Hi"','編譯錯誤'], a:2,
+       why:'<code class="inl">\\"</code> 是跳脫序列，代表一個雙引號字元，所以印出 <b>He said "Hi"</b>。'},
+      {code:'String s = "Java";\ns.toUpperCase();\nSystem.out.println(s);', q:'印出什麼？', o:['JAVA','Java','java','編譯錯誤'], a:1,
+       why:'String 不可改變：toUpperCase() 回傳新字串，但<b>沒有接住</b>，s 仍是 "Java"。要寫 <code class="inl">s = s.toUpperCase();</code>'},
+      {code:'String s = "banana";\nSystem.out.println(s.indexOf("na"));', q:'印出什麼？', o:['2','4','3','-1'], a:0,
+       why:'"na" 第一次出現在索引 2～3，indexOf 回傳這段字<b>開頭</b>的索引 <b>2</b>。'},
+      {code:'String s = "Hello";\nSystem.out.println(s.substring(1, 3));', q:'印出什麼？', o:['Hel','ell','el','He'], a:2,
+       why:'substring(a, b) 取 a 到 <b>b−1</b>：索引 1、2 → <b>"el"</b>。長度是 b − a = 2。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
     draw();
   })();
 })();

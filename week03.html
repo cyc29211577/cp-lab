@@ -16,6 +16,39 @@
 .rule.no span{ color:var(--bad); }
 .scn-input{ display:flex; gap:7px; align-items:center; margin-top:8px; }
 .scn-input input{ flex:1; }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.exs{ font-family:var(--mono); font-size:20px; letter-spacing:.02em; color:var(--ink); padding:4px 0; }
+.exs .hot{ background:var(--accent-bg); color:var(--accent); border-bottom:2px solid var(--accent); border-radius:2px; padding:0 3px; font-weight:700; }
+.exlist{ display:flex; flex-direction:column; gap:3px; min-height:118px; }
+.exlist .exs:not(:last-child){ color:var(--ink-3); font-size:16px; }
+.buf{ font-family:var(--mono); font-size:15px; line-height:1.9; background:#fbfaf6; border:1px solid var(--rule); border-radius:4px; padding:6px 12px; white-space:pre-wrap; word-break:break-all; min-height:62px; }
+.buf .used{ color:#bab8ae; text-decoration:line-through; text-decoration-color:#d8d6cc; }
+.buf .cur{ border-left:2px solid var(--accent); margin-left:-1px; }
+.buf .nl{ color:var(--teal); font-size:12px; }
+table.t tr.pick td{ background:var(--accent-bg) !important; }
+table.t tr[data-ty]{ cursor:pointer; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -207,23 +240,31 @@ age = 18;</pre></div>
 
 <!-- 9 八種 -->
 <section class="slide" data-title="Java 的八種基本型態">
-  <div class="s-head"><p class="eyebrow">資料型態</p><h2>Java 的八種基本型態</h2></div>
+  <div class="s-head tight"><p class="eyebrow">資料型態</p><h2>Java 的八種基本型態<small>點選一列，測試數值放不放得進去</small></h2></div>
   <div class="s-body">
-    <table class="t compact">
+    <table class="t compact" id="tyTab" style="font-size:13.5px">
       <thead><tr><th>分類</th><th>型態</th><th>大小</th><th>範圍 / 說明</th><th>範例</th><th></th></tr></thead>
       <tbody>
-        <tr><td rowspan="4"><b>整數</b></td><td class="m">byte</td><td>1 byte</td><td>−128 ～ 127</td><td class="m">byte b = 100;</td><td></td></tr>
-        <tr><td class="m">short</td><td>2 bytes</td><td>−32,768 ～ 32,767</td><td class="m">short s = 3000;</td><td></td></tr>
-        <tr class="hl"><td class="m"><b>int</b></td><td>4 bytes</td><td>約 ±21 億</td><td class="m">int n = 50;</td><td><span class="pill o">常用</span></td></tr>
-        <tr><td class="m">long</td><td>8 bytes</td><td>約 ±9.2 × 10¹⁸，數字後加 L</td><td class="m">long x = 9000000000L;</td><td></td></tr>
-        <tr><td rowspan="2"><b>浮點數</b></td><td class="m">float</td><td>4 bytes</td><td>約 7 位有效數字，數字後加 f</td><td class="m">float f = 3.14f;</td><td></td></tr>
-        <tr class="hl"><td class="m"><b>double</b></td><td>8 bytes</td><td>約 15 位有效數字</td><td class="m">double d = 3.14;</td><td><span class="pill o">常用</span></td></tr>
-        <tr><td><b>字元</b></td><td class="m">char</td><td>2 bytes</td><td>一個字元，用<b>單引號</b></td><td class="m">char c = 'A';</td><td></td></tr>
-        <tr><td><b>布林</b></td><td class="m">boolean</td><td>1 byte</td><td>只有 true / false</td><td class="m">boolean ok = true;</td><td></td></tr>
+        <tr data-ty="byte"><td rowspan="4"><b>整數</b></td><td class="m">byte</td><td>1 byte</td><td>−128 ～ 127</td><td class="m">byte b = 100;</td><td></td></tr>
+        <tr data-ty="short"><td class="m">short</td><td>2 bytes</td><td>−32,768 ～ 32,767</td><td class="m">short s = 3000;</td><td></td></tr>
+        <tr class="hl pick" data-ty="int"><td class="m"><b>int</b></td><td>4 bytes</td><td>約 ±21 億</td><td class="m">int n = 50;</td><td><span class="pill o">常用</span></td></tr>
+        <tr data-ty="long"><td class="m">long</td><td>8 bytes</td><td>約 ±9.2 × 10¹⁸，數字後加 L</td><td class="m">long x = 9000000000L;</td><td></td></tr>
+        <tr data-ty="float"><td rowspan="2"><b>浮點數</b></td><td class="m">float</td><td>4 bytes</td><td>約 7 位有效數字，數字後加 f</td><td class="m">float f = 3.14f;</td><td></td></tr>
+        <tr class="hl" data-ty="double"><td class="m"><b>double</b></td><td>8 bytes</td><td>約 15 位有效數字</td><td class="m">double d = 3.14;</td><td><span class="pill o">常用</span></td></tr>
+        <tr data-ty="char"><td><b>字元</b></td><td class="m">char</td><td>2 bytes</td><td>一個字元，用<b>單引號</b></td><td class="m">char c = 'A';</td><td></td></tr>
+        <tr data-ty="boolean"><td><b>布林</b></td><td class="m">boolean</td><td>1 byte</td><td>只有 true / false</td><td class="m">boolean ok = true;</td><td></td></tr>
       </tbody>
     </table>
-    <div class="note mt12">各型態的數值範圍不需記誦，僅須掌握預設選擇：整數使用 <code class="inl">int</code>，浮點數使用 <code class="inl">double</code>。<br><b>String 不屬於基本型態</b>，而是參考型態；因使用頻率高，於下一頁一併說明。</div>
+    <div class="card flat mt12" style="padding:10px 14px">
+      <div class="row mid wrap" style="gap:10px">
+        <span class="lbl mb0">放得進去嗎？</span>
+        <input type="text" id="tyVal" value="200" style="width:130px;font-family:var(--mono)" spellcheck="false">
+        <div class="chips" id="tyPre"><button>200</button><button>3.14</button><button>9000000000</button><button>'A'</button><button>"A"</button><button>true</button></div>
+      </div>
+      <p class="small mt8 mb0" id="tyMsg" style="min-height:22px"></p>
+    </div>
   </div>
+  <div class="s-foot">範圍不需記誦：整數用 <code class="inl">int</code>，小數用 <code class="inl">double</code>。String 不屬於基本型態，下一頁說明。</div>
 </section>
 
 <!-- 10 五種常用 -->
@@ -362,42 +403,41 @@ System.out.println(1 / 2 * 10);</pre>
 
 <!-- 15 運算順序 -->
 <section class="slide" data-title="運算順序與指定運算子">
-  <div class="s-head"><p class="eyebrow">基本運算</p><h2>運算順序與指定運算子</h2></div>
+  <div class="s-head tight"><p class="eyebrow">基本運算</p><h2>運算順序與指定運算子<small>逐步求值，看清楚先算哪一段</small></h2></div>
   <div class="s-body">
     <div class="grid g-6-4" style="gap:22px">
-      <div>
-        <div class="card flat mb12">
-          <div class="lbl">優先順序</div>
-          <div class="row mid" style="gap:12px">
-            <div class="box" style="flex:1"><div class="cap">最優先</div><div class="val mono" style="font-size:17px">( )</div></div>
-            <span class="muted mono">&gt;</span>
-            <div class="box" style="flex:1"><div class="cap">第二</div><div class="val mono" style="font-size:17px">* / %</div></div>
-            <span class="muted mono">&gt;</span>
-            <div class="box" style="flex:1"><div class="cap">第三</div><div class="val mono" style="font-size:17px">+ −</div></div>
-          </div>
-          <p class="small mt8 mb0"><b>同一級由左往右算。</b></p>
+      <div class="stack" style="gap:10px">
+        <div class="row mid" style="gap:12px">
+          <div class="box" style="flex:1"><div class="cap">最優先</div><div class="val mono" style="font-size:17px">( )</div></div>
+          <span class="muted mono">&gt;</span>
+          <div class="box" style="flex:1"><div class="cap">第二</div><div class="val mono" style="font-size:17px">* / %</div></div>
+          <span class="muted mono">&gt;</span>
+          <div class="box" style="flex:1"><div class="cap">第三</div><div class="val mono" style="font-size:17px">+ −</div></div>
         </div>
-        <div class="code sm nonum"><pre>2 + 3 * 4       →  14
-(2 + 3) * 4     →  20
-10 - 4 - 3      →  3</pre></div>
+        <div class="chips" id="exPre"></div>
+        <div class="card flat" style="padding:10px 16px">
+          <div class="exlist" id="exList"></div>
+        </div>
+        <div class="row mid" style="gap:8px">
+          <button class="btn sm" id="exReset">↺ 重來</button>
+          <button class="btn pri sm" id="exNext">下一步 ▶</button>
+          <span class="small" id="exWhy" style="margin-left:6px"></span>
+        </div>
       </div>
-      <div>
-        <h4>簡寫：改完再放回自己</h4>
-        <table class="t compact">
-          <thead><tr><th>簡寫</th><th>等同於</th></tr></thead>
-          <tbody>
-            <tr><td class="m">a += 3</td><td class="m">a = a + 3</td></tr>
-            <tr><td class="m">a -= 3</td><td class="m">a = a - 3</td></tr>
-            <tr><td class="m">a *= 3</td><td class="m">a = a * 3</td></tr>
-            <tr><td class="m">a /= 3</td><td class="m">a = a / 3</td></tr>
-            <tr class="hl"><td class="m">a++</td><td class="m">a = a + 1</td></tr>
-            <tr class="hl"><td class="m">a--</td><td class="m">a = a - 1</td></tr>
-          </tbody>
-        </table>
+      <div class="stack" style="gap:10px">
+        <h4 class="mb0">簡寫：改完再放回自己</h4>
+        <div class="row mid" style="gap:8px"><span class="mono">int a =</span><input type="number" id="caA" value="10" style="width:70px"><span class="mono">;</span></div>
+        <div class="chips" id="caOps"><button data-m="+=" class="on">a += 3</button><button data-m="-=">a -= 3</button><button data-m="*=">a *= 3</button><button data-m="/=">a /= 3</button><button data-m="++">a++</button><button data-m="--">a--</button></div>
+        <div class="card" style="padding:12px 14px">
+          <div class="lbl">等同於</div>
+          <div class="mono" id="caEq" style="font-size:17px;font-weight:700"></div>
+          <div class="mono mt8" id="caRes" style="font-size:15px;color:var(--ink-2)"></div>
+        </div>
+        <p class="xsmall muted mb0"><code class="inl">a++</code> 與 <code class="inl">++a</code> 的差異本週暫不討論；單獨成一個敘述時兩者等效。</p>
       </div>
     </div>
-    <div class="note mt16">運算順序不明確時應加上括號，以避免求值順序與預期不符，同時提高可讀性。<br><code class="inl">a++</code> 與 <code class="inl">++a</code> 的差異本週暫不討論；單獨作為一個敘述使用時兩者等效。</div>
   </div>
+  <div class="s-foot">同一級由左往右算；運算順序不明確時加上括號，可避免結果與預期不符，也比較好讀。</div>
 </section>
 
 <!-- 16 字串串接 -->
@@ -472,21 +512,37 @@ public class InputDemo {
 </section>
 
 <!-- 19 讀取方法 -->
-<section class="slide" data-title="Scanner 常用的讀取方法">
-  <div class="s-head"><p class="eyebrow">Scanner</p><h2>Scanner 常用的讀取方法</h2></div>
+<section class="slide dense" data-title="Scanner 常用的讀取方法">
+  <div class="s-head tight"><p class="eyebrow">Scanner</p><h2>Scanner 常用的讀取方法<small>依序呼叫方法，看看每次從輸入中讀走了什麼</small></h2></div>
   <div class="s-body">
-    <table class="t">
-      <thead><tr><th>方法</th><th>型態</th><th>範例</th><th>說明</th></tr></thead>
-      <tbody>
-        <tr class="hl"><td class="m">nextInt()</td><td class="m">int</td><td class="m">int n = sc.nextInt();</td><td>讀一個<b>整數</b></td></tr>
-        <tr class="hl"><td class="m">nextDouble()</td><td class="m">double</td><td class="m">double d = sc.nextDouble();</td><td>讀一個<b>小數</b>（輸入整數也可以）</td></tr>
-        <tr class="hl"><td class="m">next()</td><td class="m">String</td><td class="m">String w = sc.next();</td><td>讀一個<b>單字</b>，遇到空白就停</td></tr>
-        <tr><td class="m">nextLine()</td><td class="m">String</td><td class="m">String line = sc.nextLine();</td><td>讀<b>一整行</b>，包含空白</td></tr>
-      </tbody>
-    </table>
-    <div class="grid g2 mt16" style="gap:18px">
-      <div class="cmp bad"><h4>型態對不上</h4><p>用 <code class="inl">nextInt()</code> 卻輸入 3.5 → <b>InputMismatchException</b>，程式會中止執行。</p></div>
-      <div class="cmp bad"><h4>nextInt 之後接 nextLine</h4><p>會讀到<b>空字串</b>（它讀到剛剛剩下的 Enter）。本階段讀取文字一律使用 <code class="inl">next()</code>。</p></div>
+    <div class="grid g-4-6" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <table class="t compact">
+          <thead><tr><th>方法</th><th>回傳</th><th>讀到</th></tr></thead>
+          <tbody>
+            <tr class="hl"><td class="m">nextInt()</td><td class="m">int</td><td>一個<b>整數</b></td></tr>
+            <tr class="hl"><td class="m">nextDouble()</td><td class="m">double</td><td>一個<b>數字</b>（整數也可）</td></tr>
+            <tr class="hl"><td class="m">next()</td><td class="m">String</td><td>一個<b>單字</b>，遇空白停</td></tr>
+            <tr><td class="m">nextLine()</td><td class="m">String</td><td>到<b>行尾</b>，含空白</td></tr>
+          </tbody>
+        </table>
+        <div class="cmp bad" style="padding:10px 13px"><h4>兩個常見陷阱</h4><p class="small mb0">① 型態不符（nextInt 讀到 3.5）→ <b>InputMismatchException</b><br>② nextInt 之後接 nextLine → 讀到<b>空字串</b></p></div>
+      </div>
+      <div class="stack" style="gap:9px">
+        <div class="row mid" style="gap:8px">
+          <span class="lbl mb0">鍵盤輸入</span>
+          <div class="chips" id="snPre"><button data-m="0" class="on">18⏎Amy Lin⏎</button><button data-m="1">3.5⏎</button><button data-m="2">Tom 20 1.75⏎</button></div>
+        </div>
+        <div class="buf" id="snBuf"></div>
+        <div class="row mid wrap" style="gap:6px">
+          <button class="btn sm" data-c="nextInt">sc.nextInt()</button>
+          <button class="btn sm" data-c="nextDouble">sc.nextDouble()</button>
+          <button class="btn sm" data-c="next">sc.next()</button>
+          <button class="btn sm" data-c="nextLine">sc.nextLine()</button>
+          <button class="btn sm" id="snReset" style="margin-left:auto">↺</button>
+        </div>
+        <div class="card slot" id="snLog" style="padding:8px 12px;height:150px"></div>
+      </div>
     </div>
   </div>
   <div class="s-foot">本週練習僅需 <code class="inl">nextInt</code>、<code class="inl">nextDouble</code> 與 <code class="inl">next</code>。在 Eclipse 中輸入前須先將焦點移至主控台視窗。</div>
@@ -524,12 +580,45 @@ System.out.println("你吃了" + breakfast + "，好吃嗎");</pre>
   <div class="s-foot">讀取方法須與變數型態相符：年齡為整數，使用 <code class="inl">int</code> 搭配 <code class="inl">nextInt()</code>；姓名為字串，使用 <code class="inl">String</code> 搭配 <code class="inl">next()</code>。於年齡欄位輸入非數字可觀察 InputMismatchException 的發生時機。</div>
 </section>
 
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：7 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：7 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">下一單元介紹 Math 類別與 printf，本週的型態與整數除法觀念會持續用到。</div>
+</section>
+
 </div></div>
 
 <script src="assets/deck.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
 
   /* ---- 4 變數盒子 ---- */
   (function(){
@@ -757,6 +846,176 @@ System.out.println("你吃了" + breakfast + "，好吃嗎");</pre>
       lines.forEach(function(l,i){ l.classList.toggle('cur', i===+c.dataset.l); });
       $$('[data-l]',wrap).forEach(function(x){ x.classList.toggle('warn', x===c); });
     });
+  })();
+
+  /* ===== 八種型態：放得進去嗎 ===== */
+  (function(){
+    var tab=$('#tyTab'); if(!tab) return;
+    var ty='int';
+    var R={byte:[-128,127],short:[-32768,32767],int:[-2147483648,2147483647],long:[-9223372036854775808,9223372036854775807]};
+    function judge(v){
+      v=v.trim(); var ok, msg;
+      var isInt=/^-?\d+$/.test(v), isNum=/^-?\d*\.\d+$/.test(v)||isInt, isChr=/^'.'$/.test(v), isStr=/^".*"$/.test(v), isBool=v==='true'||v==='false';
+      var isL=/^-?\d+[lL]$/.test(v), isF=/^-?\d*\.?\d+[fF]$/.test(v);
+      if(R[ty]){
+        if(isInt){ var n=Number(v); ok=n>=R[ty][0]&&n<=R[ty][1];
+          if(ok) msg='可以：'+v+' 在 '+ty+' 的範圍內。';
+          else if(ty==='long') msg='超出 long 的範圍。';
+          else msg='放不進去：超出 '+ty+' 的範圍'+(Number(v)<=9.2e18?'，可改用 <code class="inl">long</code>（數字後加 L）。':'。');
+          if(ok&&ty==='long'&&Math.abs(n)>2147483647) msg='可以，但數字超過 int 範圍，必須寫成 <code class="inl">'+v+'L</code>，否則編譯錯誤。';
+        } else if(isL){ ok=ty==='long'; msg=ok?'可以：結尾的 L 表示 long 常值。':'放不進去：'+v+' 是 long 常值，需強制轉型。'; }
+        else if(isNum){ ok=false; msg='放不進去：小數不能直接放進整數型態（會失去小數部分），編譯錯誤。'; }
+        else if(isChr){ ok=ty!=='byte'; msg=ok?'可以，但存的是字元編碼 '+v.charCodeAt(1)+'，通常不會這樣寫。':'放不進去。'; }
+        else { ok=false; msg='放不進去：型態不同。'; }
+      } else if(ty==='double'||ty==='float'){
+        if(isNum||isL){ ok=!(ty==='float'&&!isInt); msg=ok?'可以'+(isInt?'：整數會自動轉成 '+ty+'（'+v+'.0）。':'。'):'放不進去：<code class="inl">'+v+'</code> 預設是 double，float 要寫成 <code class="inl">'+v+'f</code>。'; }
+        else if(isF){ ok=true; msg='可以：結尾的 f 表示 float 常值。'; }
+        else { ok=false; msg='放不進去：型態不同。'; }
+      } else if(ty==='char'){
+        ok=isChr; msg=ok?'可以：單引號裡剛好一個字元。':(isStr?'放不進去：<code class="inl">"A"</code> 是 String（雙引號），char 要用單引號 <code class="inl">\'A\'</code>。':'放不進去：char 要用單引號包住一個字元。');
+      } else {
+        ok=isBool; msg=ok?'可以：boolean 只有 true 與 false。':'放不進去：boolean 只接受 true / false，不接受數字或字串。';
+      }
+      $('#tyMsg').innerHTML='<b class="mono">'+ty+' x = '+esc(v)+';</b>　'+(ok?'<span style="color:var(--good)">✓ ':'<span style="color:var(--bad)">✗ ')+'</span>'+msg;
+    }
+    tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-ty]'); if(!tr) return; ty=tr.dataset.ty;
+      $$('tr[data-ty]',tab).forEach(function(x){ x.classList.toggle('pick',x===tr); }); judge($('#tyVal').value); });
+    $('#tyVal').addEventListener('input',function(){ judge(this.value); });
+    $('#tyPre').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; $('#tyVal').value=b.textContent; judge(b.textContent); });
+    judge($('#tyVal').value);
+  })();
+
+  /* ===== 運算順序：逐步求值 ===== */
+  (function(){
+    var host=$('#exPre'); if(!host) return;
+    var E=[
+      ['2 + 3 * 4',[['2 + ⟦3 * 4⟧','* 先於 +'],['⟦2 + 12⟧',''],['14','']]],
+      ['(2 + 3) * 4',[['⟦(2 + 3)⟧ * 4','括號最優先'],['⟦5 * 4⟧',''],['20','']]],
+      ['10 - 4 - 3',[['⟦10 - 4⟧ - 3','同一級由左往右'],['⟦6 - 3⟧',''],['3','']]],
+      ['10 / 4 * 2',[['⟦10 / 4⟧ * 2','同一級由左往右；整數相除只留整數'],['⟦2 * 2⟧',''],['4','']]],
+      ['7 + 6 % 4',[['7 + ⟦6 % 4⟧','% 與 * / 同級，先於 +'],['⟦7 + 2⟧',''],['9','']]],
+      ['2 * (3 + 4) - 5',[['2 * ⟦(3 + 4)⟧ - 5','括號最優先'],['⟦2 * 7⟧ - 5','* 先於 -'],['⟦14 - 5⟧',''],['9','']]]
+    ];
+    var cur=0, k=0;
+    host.innerHTML=E.map(function(e,i){ return '<button data-k="'+i+'">'+e[0]+'</button>'; }).join('');
+    function fmt(t){ return esc(t).replace(/⟦/g,'<span class="hot">').replace(/⟧/g,'</span>'); }
+    function draw(){
+      var st=E[cur][1];
+      $$('button',host).forEach(function(b){ b.classList.toggle('on',+b.dataset.k===cur); });
+      $('#exList').innerHTML=st.slice(0,k+1).map(function(x,i){ return '<div class="exs">'+(i?'= ':'')+fmt(x[0])+'</div>'; }).join('');
+      $('#exWhy').innerHTML=k<st.length-1?(st[k][1]?'先算標示的部分：'+st[k][1]:'先算標示的部分'):'<span style="color:var(--good)">✓ 結果是 <b class="mono">'+st[st.length-1][0]+'</b></span>';
+      $('#exNext').disabled=k>=st.length-1;
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(!b) return; cur=+b.dataset.k; k=0; draw(); });
+    $('#exNext').addEventListener('click',function(){ k++; draw(); });
+    $('#exReset').addEventListener('click',function(){ k=0; draw(); });
+    draw();
+  })();
+
+  /* ===== 指定運算子簡寫 ===== */
+  (function(){
+    var host=$('#caOps'); if(!host) return;
+    var op='+=';
+    function draw(){
+      var a=parseInt($('#caA').value,10); if(isNaN(a)) a=0; var r, eq;
+      switch(op){
+        case '+=': eq='a = a + 3'; r=a+3; break; case '-=': eq='a = a - 3'; r=a-3; break;
+        case '*=': eq='a = a * 3'; r=a*3; break; case '/=': eq='a = a / 3'; r=(a/3)|0; break;
+        case '++': eq='a = a + 1'; r=a+1; break; default: eq='a = a - 1'; r=a-1;
+      }
+      $('#caEq').textContent=eq;
+      $('#caRes').innerHTML='a：'+a+' → <b style="color:var(--accent)">'+r+'</b>'+(op==='/='&&a%3!==0?'<span class="xsmall muted">（整數相除，小數捨去）</span>':'');
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-m]'); if(!b) return; op=b.dataset.m;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); }); draw(); });
+    $('#caA').addEventListener('input',draw); draw();
+  })();
+
+  /* ===== Scanner 讀取模擬 ===== */
+  (function(){
+    var bufEl=$('#snBuf'); if(!bufEl) return;
+    var IN=['18\nAmy Lin\n','3.5\n','Tom 20 1.75\n'], src=IN[0], pos=0, log=[];
+    function show(){
+      var used=src.slice(0,pos), rest=src.slice(pos);
+      function vis(t){ return esc(t).replace(/\n/g,'<span class="nl">⏎</span>\n'); }
+      bufEl.innerHTML='<span class="used">'+vis(used)+'</span><span class="cur"></span>'+vis(rest);
+      $('#snLog').innerHTML=log.length?log.map(function(l){ return '<div class="mono small" style="padding:2px 0">'+l+'</div>'; }).join(''):'<p class="small muted mb0">點上方的方法，模擬 Scanner 依序讀取。灰色刪除線是已經被讀走的部分。</p>';
+      var el=$('#snLog'); el.scrollTop=el.scrollHeight;
+    }
+    function token(){ var p=pos; while(p<src.length&&/\s/.test(src[p])) p++; if(p>=src.length) return null; var q=p; while(q<src.length&&!/\s/.test(src[q])) q++; return [p,q,src.slice(p,q)]; }
+    function call(m){
+      var line='sc.'+m+'()　→　', t;
+      if(m==='nextLine'){
+        if(pos>=src.length){ log.push(line+'<span style="color:var(--bad)">NoSuchElementException（沒有輸入了）</span>'); return; }
+        var e=src.indexOf('\n',pos); if(e<0) e=src.length; var v=src.slice(pos,e); pos=Math.min(src.length,e+1);
+        log.push(line+(v===''?'<b style="color:var(--accent)">""</b>　<span class="xsmall muted">空字串：只讀到上一次剩下的 Enter</span>':'<b>"'+esc(v)+'"</b>'));
+        return;
+      }
+      t=token();
+      if(!t){ log.push(line+'<span style="color:var(--bad)">NoSuchElementException（沒有輸入了）</span>'); return; }
+      if(m==='nextInt'&&!/^-?\d+$/.test(t[2])){ log.push(line+'<span style="color:var(--bad)">InputMismatchException：「'+esc(t[2])+'」不是整數</span>'); return; }
+      if(m==='nextDouble'&&!/^-?\d*\.?\d+$/.test(t[2])){ log.push(line+'<span style="color:var(--bad)">InputMismatchException：「'+esc(t[2])+'」不是數字</span>'); return; }
+      pos=t[1];
+      var val=m==='next'?'"'+esc(t[2])+'"':(m==='nextDouble'?String(parseFloat(t[2])%1===0?parseFloat(t[2]).toFixed(1):parseFloat(t[2])):t[2]);
+      log.push(line+'<b>'+val+'</b>');
+    }
+    $('#snBuf').closest('section').addEventListener('click',function(e){ var b=e.target.closest('button[data-c]'); if(!b) return; call(b.dataset.c); show(); });
+    $('#snReset').addEventListener('click',function(){ pos=0; log=[]; show(); });
+    $('#snPre').addEventListener('click',function(e){ var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('#snPre button').forEach(function(x){ x.classList.toggle('on',x===b); }); src=IN[+b.dataset.m]; pos=0; log=[]; show(); });
+    show();
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'int a = 7 / 2;\nSystem.out.println(a);', q:'印出什麼？', o:['3.5','3','4','3.0'], a:1,
+       why:'兩個整數相除是<b>整數除法</b>，小數部分直接捨去：7 / 2 = <b>3</b>。'},
+      {code:'double d = 7 / 2;\nSystem.out.println(d);', q:'印出什麼？', o:['3.5','3','3.0','編譯錯誤'], a:2,
+       why:'右邊先算 <code class="inl">7 / 2</code>，兩個都是整數，得到 3；放進 double 才變成 <b>3.0</b>。要得到 3.5 須寫成 <code class="inl">7.0 / 2</code>。'},
+      {code:'System.out.println("1" + 2 + 3);', q:'印出什麼？', o:['6','15','123','"1"23'], a:2,
+       why:'由左往右：<code class="inl">"1" + 2</code> 是字串 "12"，再 + 3 得到 <b>"123"</b>。字串一出現，後面的 + 都是串接。'},
+      {code:'System.out.println(1 + 2 + "3");', q:'印出什麼？', o:['123','33','6','15'], a:1,
+       why:'由左往右：先算 <code class="inl">1 + 2</code> = 3（數字相加），再與 "3" 串接得到 <b>"33"</b>。'},
+      {code:'int x = 5;\nx += 3 * 2;\nSystem.out.println(x);', q:'印出什麼？', o:['16','11','10','8'], a:1,
+       why:'<code class="inl">x += 3 * 2</code> 等同於 <code class="inl">x = x + (3 * 2)</code>，右邊先算出 6，所以 x = 5 + 6 = <b>11</b>。'},
+      {code:'char c = "A";', q:'這行會怎樣？', o:['c 的值是 A','編譯錯誤','c 的值是 65','執行時發生例外'], a:1,
+       why:'<code class="inl">"A"</code> 是 String（雙引號），不能放進 char。字元要用<b>單引號</b>：<code class="inl">char c = \'A\';</code>'},
+      {code:'Scanner sc = new Scanner(System.in);\nint n = sc.nextInt();   // 使用者輸入 3.5', q:'會發生什麼事？', o:['n 的值是 3','n 的值是 4','InputMismatchException','n 的值是 3.5'], a:2,
+       why:'nextInt 只能讀整數，讀到 3.5 會拋出 <b>InputMismatchException</b>，程式中止。要讀小數請用 nextDouble。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
   })();
 })();
 </script>

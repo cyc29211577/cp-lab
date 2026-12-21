@@ -25,6 +25,38 @@
 .seqout{ font-family:var(--mono); font-size:17px; color:var(--ink); letter-spacing:.04em;
   background:#fff; border:1px solid var(--rule); border-radius:3px; padding:11px 13px; min-height:46px; }
 .seqout b{ color:var(--accent); }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.seq{ display:flex; flex-wrap:wrap; gap:5px; align-content:flex-start; }
+.seq span{ font-family:var(--mono); font-size:14px; font-weight:700; border:1px solid var(--rule);
+  background:#fff; border-radius:3px; padding:3px 9px; }
+.lcbar{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.lcbar input, .lcbar select, .wcode input, .wcode select{ font-family:var(--mono); font-size:14px; }
+.wcode{ font-family:var(--mono); font-size:14.5px; line-height:2.05; background:#fbfaf6; border:1px solid var(--rule);
+  border-radius:4px; padding:10px 16px; color:var(--ink); white-space:nowrap; overflow:hidden; }
+.wcode .ind{ display:inline-block; width:32px; }
+.wcode .cm{ color:var(--ink-3); font-style:italic; }
+.eqp{ border-radius:3px; transition:background .15s, box-shadow .15s; }
+.eqp.on{ background:rgba(192,95,29,.28); box-shadow:0 0 0 2px rgba(192,95,29,.55); }
+th.colon, td.colon{ background:var(--accent-bg) !important; }
+th.colon{ color:var(--accent); }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -305,6 +337,37 @@ System.out.println("結束");</pre>
   <div class="s-foot">三種成因的共通點在於：<b>條件永遠不會變為 false</b>。撰寫迴圈後應確認控制變數是否終將使條件不成立。</div>
 </section>
 
+<!-- while 試算器 -->
+<section class="slide" data-title="while 迴圈次數試算器">
+  <div class="s-head tight"><p class="eyebrow">while 練習</p><h2>while 迴圈次數試算器<small>三要素分散在三行，一樣先猜再看結果</small></h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:22px">
+      <div class="wcode">
+        <div>int i = <input type="number" id="lwInit" value="12345" style="width:84px">;<span class="cm">　// ①</span></div>
+        <div>while (i <select id="lwOp"><option>&lt;</option><option>&lt;=</option><option selected>&gt;</option><option>&gt;=</option><option>!=</option></select>
+          <input type="number" id="lwEnd" value="0" style="width:62px">) {<span class="cm">　// ②</span></div>
+        <div><span class="ind"></span>System.out.print(i + " ");</div>
+        <div><span class="ind"></span><select id="lwUp"><option>i++;</option><option>i--;</option><option>i += 2;</option><option>i -= 2;</option><option>i *= 2;</option><option>i /= 2;</option><option selected>i /= 10;</option><option value="none">// 忘了更新</option></select><span class="cm">　// ③</span></div>
+        <div>}</div>
+        <div>System.out.println(i);</div>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="card flat">
+          <div class="lbl">迴圈本體中 i 的值</div>
+          <div class="seq mt8 slot" id="lwSeq" style="height:62px"></div>
+        </div>
+        <div class="boxes">
+          <div class="box"><div class="cap">執行次數</div><div class="val" id="lwCnt">—</div></div>
+          <div class="box"><div class="cap">最後印出的 i</div><div class="val" id="lwAfter">—</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="row mid mt12" style="gap:10px"><span class="lbl mb0 nowrap">常見情境</span><div class="chips" id="lwPre"></div></div>
+    <div class="card slot mt8" id="lwWhy" style="padding:9px 14px;height:58px"></div>
+  </div>
+  <div class="s-foot">while 的 i 宣告在迴圈之前，所以迴圈結束後仍可使用；這也是「一直除到 0 為止」這類次數未知的問題常用 while 的原因。</div>
+</section>
+
 <!-- 13 -->
 <section class="slide chapter" data-title="03 do-while">
   <p class="num">03</p><h2>do-while</h2><p>先做一次，再檢查條件。</p>
@@ -431,54 +494,65 @@ System.out.println("分數是 " + score);</pre>
 </section>
 
 <!-- 19 for ↔ while -->
-<section class="slide" data-title="for 與 while 的等價寫法">
-  <div class="s-head"><p class="eyebrow">for ↔ while</p><h2>for 與 while 的等價寫法</h2></div>
+<section class="slide dense" data-title="for 與 while 的等價寫法">
+  <div class="s-head tight"><p class="eyebrow">for ↔ while</p><h2>for 與 while 的等價寫法<small>點選三要素，比對它們在兩種寫法中的位置</small></h2></div>
   <div class="s-body">
+    <div class="row mid mb12" style="gap:10px">
+      <div class="chips" id="eqBtns">
+        <button data-k="1" class="on">① 初值</button><button data-k="2">② 條件</button><button data-k="3">③ 更新</button><button data-k="4">本體</button>
+      </div>
+      <span class="small muted" id="eqMsg" style="margin-left:8px"></span>
+    </div>
     <div class="grid g2" style="gap:20px">
       <div>
         <div class="row mid mb8"><span class="pill t">while</span></div>
-        <div class="code sm"><pre>int i = 1;              // ①
-while (i <= 5) {        // ②
-    System.out.println(i);
-    i++;                // ③
-}</pre></div>
+        <div class="code sm nonum"><pre data-done="1" id="eqW"></pre></div>
       </div>
       <div>
         <div class="row mid mb8"><span class="pill o">for</span></div>
-        <div class="code sm"><pre>for (int i = 1; i <= 5; i++) {
-    System.out.println(i);
-}
-//        ①        ②      ③</pre></div>
+        <div class="code sm nonum"><pre data-done="1" id="eqF"></pre></div>
       </div>
     </div>
-    <div class="grid g3 mt16" style="gap:14px">
+    <div class="grid g3 mt12" style="gap:14px">
       <div class="card"><div class="lbl">知道要跑幾次</div><p class="small mb0">→ 用 <b>for</b>：三要素集中在一行，比較整齊，也不容易忘記更新。</p></div>
       <div class="card"><div class="lbl">不知道要跑幾次</div><p class="small mb0">→ 用 <b>while</b>：例如「一直除到 0 為止」「一直讀到使用者輸入 -1」。</p></div>
       <div class="card"><div class="lbl">至少要先做一次</div><p class="small mb0">→ 用 <b>do-while</b>：例如輸入檢查，一定要先問過才知道對不對。</p></div>
     </div>
-    <div class="note mt16">兩者的輸出完全相同。三種迴圈可互相轉換，選用時以語意清晰為準則。</div>
   </div>
+  <div class="s-foot">兩者的輸出完全相同。三種迴圈可互相轉換，選用時以語意清晰為準則。</div>
 </section>
 
 <!-- 20 數列產生器 -->
-<section class="slide" data-title="三要素對迭代序列的影響">
-  <div class="s-head tight"><p class="eyebrow">for 常見寫法</p><h2>三要素對迭代序列的影響<small>調整各要素可檢視產生的序列</small></h2></div>
+<section class="slide" data-title="for 迴圈次數試算器">
+  <div class="s-head tight"><p class="eyebrow">for 練習</p><h2>for 迴圈次數試算器<small>改變三要素，先自己猜，再看結果</small></h2></div>
   <div class="s-body">
-    <div class="card flat mb12">
-      <div class="row mid wrap" style="gap:12px">
-        <label class="fld">① int i = <input type="number" id="sqStart" value="1" style="width:72px"></label>
-        <label class="fld">② i <select id="sqOp" style="font-family:var(--mono)"><option>&lt;=</option><option>&lt;</option><option>&gt;=</option><option>&gt;</option></select>
-          <input type="number" id="sqEnd" value="10" style="width:72px"></label>
-        <label class="fld">③ i <select id="sqStepOp" style="font-family:var(--mono)"><option value="+">+=</option><option value="-">-=</option><option value="*">*=</option></select>
-          <input type="number" id="sqStep" value="1" style="width:62px"></label>
-      </div>
-      <div class="hr"></div>
-      <div class="code sm nonum mb8"><pre data-done="1" id="sqCode"></pre></div>
-      <div class="lbl">跑出來的 i</div>
-      <div class="seqout slot" id="sqOut" style="height:58px"></div>
-      <p class="small mt8 mb0" id="sqMsg" style="font-weight:600;height:21px;overflow:hidden"></p>
+    <div class="lcbar mb12">
+      <span class="mono">for (int i =</span>
+      <input type="number" id="lfInit" value="1" style="width:66px">
+      <span class="mono">; i</span>
+      <select id="lfOp"><option>&lt;</option><option selected>&lt;=</option><option>&gt;</option><option>&gt;=</option><option>!=</option></select>
+      <input type="number" id="lfEnd" value="10" style="width:66px">
+      <span class="mono">;</span>
+      <select id="lfUp"><option>i++</option><option>i--</option><option>i += 2</option><option>i += 3</option><option>i -= 2</option><option>i *= 2</option><option>i /= 2</option></select>
+      <span class="mono">) {</span>
     </div>
-    <div class="row wrap" style="gap:7px" id="sqPresets"></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack">
+        <div class="card flat">
+          <div class="lbl">迴圈本體中 i 的值</div>
+          <div class="seq mt8 slot" id="lfSeq" style="height:66px"></div>
+        </div>
+        <div class="card slot" id="lfWhy" style="padding:11px 14px;height:76px"></div>
+      </div>
+      <div class="stack">
+        <div class="boxes">
+          <div class="box"><div class="cap">執行次數</div><div class="val" id="lfCnt">—</div></div>
+          <div class="box"><div class="cap">條件不成立時的 i</div><div class="val" id="lfAfter">—</div></div>
+        </div>
+        <div class="lbl mt8">常見寫法</div>
+        <div class="chips" id="lfPre"></div>
+      </div>
+    </div>
   </div>
   <div class="s-foot">自 0 起算並以 <code class="inl">&lt;</code> 作為條件，是執行 n 次最常見的寫法：<code class="inl">for (int i = 0; i &lt; n; i++)</code>。下一頁走訪字串即採用此形式。</div>
 </section>
@@ -684,25 +758,53 @@ System.out.println(i);   // 6</pre></div>
 
 <!-- 28 比較表 -->
 <section class="slide" data-title="三種迴圈比較">
-  <div class="s-head"><p class="eyebrow">三種迴圈比較</p><h2>三種迴圈的比較</h2></div>
+  <div class="s-head tight"><p class="eyebrow">三種迴圈比較</p><h2>三種迴圈的比較<small>點選情境，看看該用哪一種</small></h2></div>
   <div class="s-body">
-    <table class="t">
-      <thead><tr><th style="width:150px"></th><th>while</th><th>do-while</th><th>for</th></tr></thead>
+    <table class="t compact" id="cmpT">
+      <thead><tr><th style="width:150px"></th><th data-c="1">while</th><th data-c="2">do-while</th><th data-c="3">for</th></tr></thead>
       <tbody>
-        <tr><td><b>什麼時候檢查</b></td><td>先檢查，再做</td><td><b>先做，再檢查</b></td><td>先檢查，再做</td></tr>
-        <tr class="hl"><td><b>最少做幾次</b></td><td>0 次</td><td><b>1 次</b></td><td>0 次</td></tr>
-        <tr><td><b>結尾分號</b></td><td>沒有</td><td class="m"><b>while (…); 要有</b></td><td>沒有</td></tr>
-        <tr><td><b>三要素在哪</b></td><td>分散在各行</td><td>分散在各行</td><td><b>都在 ( ) 裡</b></td></tr>
-        <tr class="hl"><td><b>最適合</b></td><td>不知道要跑幾次</td><td>至少先做一次</td><td>知道要跑幾次</td></tr>
+        <tr><td><b>什麼時候檢查</b></td><td data-c="1">先檢查，再做</td><td data-c="2"><b>先做，再檢查</b></td><td data-c="3">先檢查，再做</td></tr>
+        <tr class="hl"><td><b>最少做幾次</b></td><td data-c="1">0 次</td><td data-c="2"><b>1 次</b></td><td data-c="3">0 次</td></tr>
+        <tr><td><b>結尾分號</b></td><td data-c="1">沒有</td><td class="m" data-c="2"><b>while (…); 要有</b></td><td data-c="3">沒有</td></tr>
+        <tr><td><b>三要素在哪</b></td><td data-c="1">分散在各行</td><td data-c="2">分散在各行</td><td data-c="3"><b>都在 ( ) 裡</b></td></tr>
+        <tr class="hl"><td><b>最適合</b></td><td data-c="1">不知道要跑幾次</td><td data-c="2">至少先做一次</td><td data-c="3">知道要跑幾次</td></tr>
       </tbody>
     </table>
-    <div class="row mid mt16" style="gap:16px;justify-content:center">
-      <div class="card" style="min-width:230px"><div class="lbl">知道要跑幾次？</div><div class="mono mt4" style="font-size:19px;color:var(--accent);font-weight:700">→ for</div></div>
-      <div class="card" style="min-width:230px"><div class="lbl">不知道，但要先做一次？</div><div class="mono mt4" style="font-size:19px;color:var(--accent);font-weight:700">→ do-while</div></div>
-      <div class="card" style="min-width:230px"><div class="lbl">其他情況</div><div class="mono mt4" style="font-size:19px;color:var(--accent);font-weight:700">→ while</div></div>
+    <div class="grid g-6-4 mt16" style="gap:18px">
+      <div>
+        <div class="lbl">情境</div>
+        <div class="chips mt4" id="cmpS"></div>
+      </div>
+      <div class="card slot" id="cmpWhy" style="padding:11px 14px;height:104px"></div>
     </div>
   </div>
-  <div class="s-foot">後續將介紹<b>一維陣列</b>：以單一識別字管理一組同型態的資料，並與 for 迴圈搭配使用。</div>
+  <div class="s-foot">口訣：知道次數用 for；不知道次數用 while；至少先做一次用 do-while。下一單元的一維陣列將大量搭配 for 使用。</div>
+</section>
+
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：6 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：6 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">各題對應本週章節：01–02 while、03 do-while、04 for、05 巢狀迴圈。答錯的題目可回到該節的互動頁再試一次。</div>
 </section>
 
 </div></div>
@@ -920,44 +1022,6 @@ System.out.println(i);   // 6</pre></div>
     draw();
   })();
 
-  /* ---- 20 數列產生器 ---- */
-  (function(){
-    var st=$('#sqStart'); if(!st) return;
-    $('#sqPresets').innerHTML=[
-      ['1 到 10',1,'<=',10,'+',1],['0 到 9',0,'<',10,'+',1],['倒數 10 到 1',10,'>=',1,'-',1],
-      ['只要偶數',2,'<=',10,'+',2],['倍增',1,'<=',64,'*',2]
-    ].map(function(p){ return '<button class="btn sm" data-p=\''+JSON.stringify(p.slice(1))+'\'>'+p[0]+'</button>'; }).join('');
-    function draw(){
-      var a=parseInt($('#sqStart').value,10)||0, op=$('#sqOp').value, b=parseInt($('#sqEnd').value,10)||0;
-      var sop=$('#sqStepOp').value, step=parseInt($('#sqStep').value,10)||1;
-      var upd = sop==='+' ? 'i += '+step : (sop==='-' ? 'i -= '+step : 'i *= '+step);
-      if(sop==='+'&&step===1) upd='i++'; if(sop==='-'&&step===1) upd='i--';
-      $('#sqCode').innerHTML=Deck.hl('for (int i = '+a+'; i '+op+' '+b+'; '+upd+') {\n    System.out.print(i + " ");\n}');
-      var out=[], i=a, guard=0, inf=false;
-      function test(x){ if(op==='<=')return x<=b; if(op==='<')return x<b; if(op==='>=')return x>=b; return x>b; }
-      while(test(i)){
-        out.push(i); guard++;
-        if(sop==='+') i+=step; else if(sop==='-') i-=step; else i*=step;
-        if(guard>200 || (sop==='*'&&step<=1)){ inf=true; break; }
-      }
-      $('#sqOut').innerHTML = out.length
-        ? esc(out.slice(0,60).join(' '))+(out.length>60?' …':'')+(inf?' <b>…（停不下來）</b>':'')
-        : '<span class="muted">（一次都不跑）</span>';
-      $('#sqMsg').innerHTML = inf
-        ? '<span style="color:var(--bad)">✗ 這組三要素會造成無窮迴圈 —— i 永遠滿足條件。</span>'
-        : (out.length ? '<span class="muted">共跑 <b>'+out.length+'</b> 次</span>'
-                      : '<span style="color:var(--accent)">條件一開始就是 false，本體一次都不做（for 和 while 都會這樣）。</span>');
-    }
-    ['#sqStart','#sqOp','#sqEnd','#sqStepOp','#sqStep'].forEach(function(s){
-      $(s).addEventListener('input',draw); $(s).addEventListener('change',draw); });
-    $('#sqPresets').addEventListener('click',function(e){
-      var b=e.target.closest('button[data-p]'); if(!b) return;
-      var p=JSON.parse(b.dataset.p);
-      $('#sqStart').value=p[0]; $('#sqOp').value=p[1]; $('#sqEnd').value=p[2];
-      $('#sqStepOp').value=p[3]; $('#sqStep').value=p[4]; draw();
-    });
-    draw();
-  })();
 
   /* ---- 22 for + if ---- */
   (function(){
@@ -1054,6 +1118,179 @@ System.out.println(i);   // 6</pre></div>
       this.textContent='❚❚ 暫停';
       timer=setInterval(function(){ if(shown>=81){stop();return;} shown++; draw(); },45);
     });
+    draw();
+  })();
+
+  /* ===== 迴圈次數試算器（for / while 共用） ===== */
+  function loopRun(i0, op, end, up){
+    function cond(i){
+      if(op==='<') return i<end; if(op==='<=') return i<=end;
+      if(op==='>') return i>end; if(op==='>=') return i>=end; return i!==end;
+    }
+    function step(i){
+      switch(up){
+        case 'i++': return (i+1)|0; case 'i--': return (i-1)|0;
+        case 'i += 2': return (i+2)|0; case 'i += 3': return (i+3)|0; case 'i -= 2': return (i-2)|0;
+        case 'i *= 2': return Math.imul(i,2); case 'i /= 2': return (i/2)|0; case 'i /= 10': return (i/10)|0;
+      }
+      return i;
+    }
+    var seq=[], i=i0, inf=false, stuck=false;
+    while(cond(i)){
+      seq.push(i);
+      var n=step(i);
+      if(n===i){ inf=true; stuck=true; break; }
+      if(seq.length>=60){ inf=true; break; }
+      i=n;
+    }
+    return {seq:seq, i:i, inf:inf, stuck:stuck, cond:'i '+op+' '+end};
+  }
+  function loopShow(p, r, kind){
+    $('#'+p+'Seq').innerHTML=r.seq.length
+      ? r.seq.slice(0,36).map(function(x){ return '<span>'+x+'</span>'; }).join('')+(r.seq.length>36?'<span>…</span>':'')
+      : '<span class="small muted" style="border:none;background:none;padding:3px 0">（一次都沒有執行）</span>';
+    var why=$('#'+p+'Why');
+    if(r.inf){
+      $('#'+p+'Cnt').textContent='∞'; $('#'+p+'After').textContent='—';
+      why.innerHTML='<p class="small mb0" style="color:var(--bad)"><b>無窮迴圈</b>：'+
+        (r.stuck?'i 的值不再改變（'+(kind==='while'&&$('#lwUp').value==='none'?'本體裡沒有更新 i':'更新後仍是 '+r.i)+'），':'更新的方向無法讓條件變成 false，')+
+        '<code class="inl">'+esc(r.cond)+'</code> 永遠成立。</p>';
+    } else {
+      $('#'+p+'Cnt').textContent=r.seq.length; $('#'+p+'After').textContent=r.i;
+      why.innerHTML='<p class="small mb0">i = '+r.i+' 時 <code class="inl">'+esc(r.cond)+'</code> 為 false，迴圈結束。'+
+        (r.seq.length===0?'<br>初值就不符合條件，<b>for 與 while 一次都不會執行</b>（do-while 會執行一次）。':'')+'</p>';
+    }
+  }
+  (function(){
+    if(!$('#lfSeq')) return;
+    var PRE=[['1 到 10',1,'<=',10,'i++'],['0 到 9（跑 n 次）',0,'<',10,'i++'],['倒數 10 到 1',10,'>=',1,'i--'],
+             ['偶數',0,'<=',10,'i += 2'],['倍增',1,'<',100,'i *= 2'],['方向錯了',0,'<',10,'i--'],['!= 跳過終點',0,'!=',10,'i += 3']];
+    $('#lfPre').innerHTML=PRE.map(function(x,k){ return '<button data-k="'+k+'">'+x[0]+'</button>'; }).join('');
+    function draw(){
+      var i0=parseInt($('#lfInit').value,10), end=parseInt($('#lfEnd').value,10);
+      if(isNaN(i0)) i0=0; if(isNaN(end)) end=0;
+      loopShow('lf', loopRun(i0,$('#lfOp').value,end,$('#lfUp').value), 'for');
+    }
+    ['#lfInit','#lfOp','#lfEnd','#lfUp'].forEach(function(x){ $(x).addEventListener('input',function(){ $$('#lfPre button').forEach(function(b){b.classList.remove('on');}); draw(); }); });
+    $('#lfPre').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-k]'); if(!b) return; var x=PRE[+b.dataset.k];
+      $('#lfInit').value=x[1]; $('#lfOp').value=x[2]; $('#lfEnd').value=x[3]; $('#lfUp').value=x[4];
+      $$('#lfPre button').forEach(function(y){ y.classList.toggle('on',y===b); }); draw();
+    });
+    draw();
+  })();
+  (function(){
+    if(!$('#lwSeq')) return;
+    var PRE=[['數位數：一直除以 10',12345,'>',0,'i /= 10;'],['倍增到超過 100',1,'<=',100,'i *= 2;'],['減半到 1',64,'>',1,'i /= 2;'],
+             ['忘了更新',1,'<=',5,'none'],['初值就不成立',10,'<',5,'i++;'],['!= 跳過終點',1,'!=',10,'i += 2;']];
+    $('#lwPre').innerHTML=PRE.map(function(x,k){ return '<button data-k="'+k+'">'+x[0]+'</button>'; }).join('');
+    function draw(){
+      var i0=parseInt($('#lwInit').value,10), end=parseInt($('#lwEnd').value,10);
+      if(isNaN(i0)) i0=0; if(isNaN(end)) end=0;
+      var up=$('#lwUp').value.replace(';','');
+      loopShow('lw', loopRun(i0,$('#lwOp').value,end,up), 'while');
+    }
+    ['#lwInit','#lwOp','#lwEnd','#lwUp'].forEach(function(x){ $(x).addEventListener('input',function(){ $$('#lwPre button').forEach(function(b){b.classList.remove('on');}); draw(); }); });
+    $('#lwPre').addEventListener('click',function(e){
+      var b=e.target.closest('button[data-k]'); if(!b) return; var x=PRE[+b.dataset.k];
+      $('#lwInit').value=x[1]; $('#lwOp').value=x[2]; $('#lwEnd').value=x[3]; $('#lwUp').value=x[4];
+      $$('#lwPre button').forEach(function(y){ y.classList.toggle('on',y===b); }); draw();
+    });
+    $$('#lwPre button')[0].classList.add('on');
+    draw();
+  })();
+
+  /* ===== for ↔ while 對照 ===== */
+  (function(){
+    if(!$('#eqW')) return;
+    function H(t){ return Deck.hlLine(t,{block:false}); }
+    function P(k,t){ return '<span class="eqp" data-k="'+k+'">'+H(t)+'</span>'; }
+    function L(a){ return a.map(function(x){ return '<span class="ln">'+(x||'&nbsp;')+'</span>'; }).join(''); }
+    $('#eqW').innerHTML=L([P(1,'int i = 1;'), H('while (')+P(2,'i <= 5')+H(') {'), '    '+P(4,'System.out.println(i);'), '    '+P(3,'i++;'), '}']);
+    $('#eqF').innerHTML=L([H('for (')+P(1,'int i = 1;')+' '+P(2,'i <= 5;')+' '+P(3,'i++')+H(') {'), '    '+P(4,'System.out.println(i);'), '}', '', '']);
+    var MSG={1:'只執行一次：while 寫在迴圈<b>之前</b>；for 寫在括號的第一段。',
+             2:'每一圈開始前檢查：兩者都寫在 <code class="inl">( )</code> 裡，for 是第二段。',
+             3:'每圈做完本體<b>之後</b>才執行：while 寫在本體最後一行；for 寫在括號第三段。',
+             4:'要重複的事：兩者的本體完全相同。'};
+    function show(k){
+      $$('.eqp').forEach(function(x){ x.classList.toggle('on',x.dataset.k===String(k)); });
+      $$('#eqBtns button').forEach(function(b){ b.classList.toggle('on',b.dataset.k===String(k)); });
+      $('#eqMsg').innerHTML=MSG[k];
+    }
+    $('#eqBtns').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(b) show(+b.dataset.k); });
+    show(1);
+  })();
+
+  /* ===== 三種迴圈：情境判斷 ===== */
+  (function(){
+    if(!$('#cmpS')) return;
+    var S=[
+      ['印出 1 到 100',3,'次數一開始就知道（100 次），三要素寫在同一行最清楚。'],
+      ['計算整數有幾位數',1,'要「一直除以 10 直到變成 0」，事先不知道要跑幾次。'],
+      ['輸入 1～5 的分數，錯了重問',2,'一定要先讓使用者輸入一次，才知道對不對，所以至少做一次。'],
+      ['走訪字串每個字元',3,'次數就是 <code class="inl">s.length()</code>，用 for 從 0 數到 length − 1。'],
+      ['存款每年 5%，幾年翻倍',1,'不知道要幾年，條件是「還沒翻倍就繼續」。'],
+      ['顯示選單，選 0 才離開',2,'選單至少要顯示一次，使用者選擇後才判斷要不要再來。']
+    ];
+    var NAME={1:'while',2:'do-while',3:'for'};
+    $('#cmpS').innerHTML=S.map(function(x,k){ return '<button data-k="'+k+'" style="font-family:var(--sans)">'+x[0]+'</button>'; }).join('');
+    function show(k){
+      var x=S[k];
+      $$('#cmpS button').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===k); });
+      $$('#cmpT [data-c]').forEach(function(c){ c.classList.toggle('colon',+c.dataset.c===x[1]); });
+      $('#cmpWhy').innerHTML='<div class="lbl">'+esc(x[0])+'</div><div class="mono" style="font-size:19px;color:var(--accent);font-weight:700">→ '+NAME[x[1]]+'</div><p class="small mb0 mt4">'+x[2]+'</p>';
+    }
+    $('#cmpS').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(b) show(+b.dataset.k); });
+    $('#cmpWhy').innerHTML='<p class="small muted mb0">點選左側的情境，表格會標出適合的迴圈。</p>';
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'int i = 1;\nwhile (i <= 5) {\n    i += 2;\n}\nSystem.out.println(i);', q:'印出什麼？', o:['5','6','7','9'], a:2,
+       why:'i 依序為 1、3、5，本體各做一次；變成 <b>7</b> 時 <code class="inl">7 &lt;= 5</code> 為 false 才離開，所以印出 7。'},
+      {code:'int n = 1234, c = 0;\nwhile (n > 0) {\n    n /= 10;\n    c++;\n}\nSystem.out.println(c);', q:'印出什麼？', o:['3','4','5','1234'], a:1,
+       why:'n 依序為 1234 → 123 → 12 → 1 → 0，除了 <b>4</b> 次。這是用 while 計算位數的標準寫法。'},
+      {code:'int n = 10;\ndo {\n    n++;\n} while (n < 5);\nSystem.out.println(n);', q:'印出什麼？', o:['10','11','5','什麼都不印'], a:1,
+       why:'do-while <b>先做再檢查</b>：n 先加到 11，再檢查 <code class="inl">11 &lt; 5</code> 為 false 才結束，所以印出 11。'},
+      {code:'int c = 0;\nfor (int i = 1; i <= 3; i++)\n    for (int j = 1; j <= 4; j++)\n        c++;\nSystem.out.println(c);', q:'印出什麼？', o:['7','12','16','3'], a:1,
+       why:'外層 3 次，每次內層跑 4 次：3 × 4 = <b>12</b>。巢狀迴圈的總次數是兩層次數相乘。'},
+      {code:'int i = 0;\nwhile (i < 3); {\n    i++;\n}', q:'執行結果是？', o:['本體執行 3 次','本體執行 1 次','編譯錯誤','無窮迴圈，沒有輸出'], a:3,
+       why:'<code class="inl">while (i &lt; 3);</code> 的分號是<b>空的本體</b>，i 永遠是 0，條件永遠成立；下面的 { } 根本不屬於迴圈。'},
+      {code:'for (int i = 1; i <= 3; i++) {\n    System.out.print(i);\n}\nSystem.out.println(i);', q:'最後一行會怎樣？', o:['印出 3','印出 4','編譯錯誤','印出 0'], a:2,
+       why:'i 宣告在 for 的括號裡，<b>離開迴圈就不存在</b>：cannot be resolved to a variable。要在迴圈外使用，就要把 i 宣告在 for 之前。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
     draw();
   })();
 })();

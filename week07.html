@@ -34,6 +34,38 @@
 .ladder .rung.hit .q, .ladder .rung.hit .ac{ color:var(--accent); font-weight:700; }
 .ladder .rung.skip{ opacity:.38; }
 .ladder .rung.no .q{ color:var(--ink-3); }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.exrow{ display:flex; align-items:center; gap:12px; padding:6px 10px; border-bottom:1px solid var(--rule-soft); }
+.exrow:last-child{ border-bottom:none; }
+.exrow .e{ font-family:var(--mono); font-size:15px; flex:1; color:var(--ink); }
+.cmpres{ display:flex; align-items:center; gap:14px; }
+.cmpres .e{ font-family:var(--mono); font-size:18px; font-weight:700; }
+.tf.err{ background:#fff4e5; color:#a35a00; border:1px solid #e9c99c; min-width:auto; padding:0 10px; }
+.hlrun{ background:rgba(63,122,74,.22); }
+.hlskip{ opacity:.45; }
+.outbad{ color:#f08f7f !important; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -79,7 +111,7 @@
 
 <!-- 4 boolean -->
 <section class="slide" data-title="boolean 的兩個值">
-  <div class="s-head"><p class="eyebrow">布林值</p><h2>boolean 只有兩個值：true 和 false</h2></div>
+  <div class="s-head tight"><p class="eyebrow">布林值</p><h2>boolean 只有兩個值：true 和 false<small>點選右側的值，判斷能不能放進 boolean 變數</small></h2></div>
   <div class="s-body">
     <div class="grid g-6-4" style="gap:22px">
       <div>
@@ -93,10 +125,12 @@ boolean isRaining = false;
 System.out.println(isPass);   // true</pre></div>
       </div>
       <div class="stack" style="gap:10px">
-        <div class="card"><div class="lbl">全部小寫</div>
-          <p class="small mb0">布林常值僅有 <code class="inl">true</code> 與 <code class="inl">false</code>；<code class="inl">True</code> 或 <code class="inl">TRUE</code> 會造成<b>編譯錯誤</b>。</p></div>
-        <div class="card"><div class="lbl">不加引號</div>
-          <p class="small mb0"><code class="inl">"true"</code> 的型態為 <b>String</b> 而非 boolean，不可作為條件運算式。</p></div>
+        <div class="card">
+          <div class="lbl">哪些可以放進 boolean？</div>
+          <div class="mono mb8" style="font-size:15px">boolean ok = <b id="bvVal" style="color:var(--accent)">true</b>;</div>
+          <div class="chips" id="bvChips"><button class="on">true</button><button>false</button><button>True</button><button>TRUE</button><button>"true"</button><button>1</button><button>0</button><button>5 &gt; 3</button></div>
+          <div class="mt8 small" id="bvMsg" style="min-height:44px"></div>
+        </div>
         <div class="card tint"><div class="lbl">命名習慣</div>
           <p class="small mb0">慣例以 <code class="inl">is</code> 或 <code class="inl">has</code> 開頭，例如 <code class="inl">isPass</code>、<code class="inl">hasTicket</code>，使讀者一望即知其型態為 boolean。</p></div>
       </div>
@@ -106,9 +140,9 @@ System.out.println(isPass);   // true</pre></div>
 
 <!-- 5 布林運算式 -->
 <section class="slide" data-title="布林運算式">
-  <div class="s-head"><p class="eyebrow">Boolean Expression</p><h2>布林運算式</h2></div>
+  <div class="s-head tight"><p class="eyebrow">Boolean Expression</p><h2>布林運算式<small>改變 n，觀察每個運算式的結果</small></h2></div>
   <div class="s-body">
-    <div class="grid g2 mb16" style="gap:22px">
+    <div class="grid g2 mb12" style="gap:22px">
       <div class="card">
         <div class="lbl">算術運算式　→　算出數字</div>
         <div class="row mid mt8" style="gap:12px"><span class="mono" style="font-size:19px">3 + 4</span><span class="muted">→</span><span class="mono" style="font-size:21px;font-weight:700">7</span></div>
@@ -120,14 +154,16 @@ System.out.println(isPass);   // true</pre></div>
         <div class="row mid mt8" style="gap:12px"><span class="mono" style="font-size:19px">17 % 5 == 0</span><span class="muted">→</span><span class="tf f">false</span></div>
       </div>
     </div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div class="code sm nonum"><pre>int n = 8;
-boolean even = n % 2 == 0;   // true
-System.out.println(even);</pre></div>
-      <div class="note teal">布林運算式又叫 <b>Conditional Expression</b>（條件運算式）。<br>它就是等一下 <code class="inl">if ( )</code> 括號裡要放的東西。</div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div class="stack" style="gap:10px">
+        <div class="row mid" style="gap:10px"><span class="mono nowrap">int n =</span><input type="number" id="beN" value="8" style="width:80px"></div>
+        <input type="range" id="beR" min="-5" max="30" value="8" style="width:100%">
+        <div class="note teal">布林運算式又叫 <b>Conditional Expression</b>（條件運算式），就是等一下 <code class="inl">if ( )</code> 括號裡要放的東西。</div>
+      </div>
+      <div class="card flat" style="padding:4px 6px" id="beList"></div>
     </div>
-    <div class="note mt16">結果可以<b>印出來</b>、<b>存進 boolean 變數</b>，或<b>直接放進 if</b> —— 三種用法本質上都一樣。</div>
   </div>
+  <div class="s-foot">結果可以<b>印出來</b>、<b>存進 boolean 變數</b>，或<b>直接放進 if</b> —— 三種用法本質上都一樣。</div>
 </section>
 
 <!-- 6 -->
@@ -191,33 +227,31 @@ System.out.println(even);</pre></div>
 
 <!-- 9 型態 -->
 <section class="slide" data-title="可比較的型態">
-  <div class="s-head"><p class="eyebrow">關係運算子</p><h2>可比較的型態</h2></div>
+  <div class="s-head tight"><p class="eyebrow">關係運算子</p><h2>可比較的型態<small>點選運算式，看看結果或錯誤原因</small></h2></div>
   <div class="s-body">
     <div class="grid g3" style="gap:16px">
       <div class="card">
         <div class="tybadge mb8">int / double</div>
         <h4>整數、小數混著比</h4>
-        <div class="code xs nonum mt8"><pre>7 > 3.5     // true
-5 == 5.0    // true</pre></div>
-        <p class="xsmall mt8 mb0">int 會先自動轉成 double 再比（型態轉換規則）。</p>
+        <div class="chips mt8" data-g="ct"><button data-k="0">7 &gt; 3.5</button><button data-k="1">5 == 5.0</button></div>
       </div>
       <div class="card">
         <div class="tybadge mb8" style="background:var(--bad-bg);color:var(--bad)">String / boolean</div>
         <h4>不能比大小</h4>
-        <div class="code xs nonum mt8"><pre>"abc" > "abd"   // 編譯錯誤
-true > false    // 編譯錯誤</pre></div>
-        <p class="xsmall mt8 mb0">boolean 只能用 <code class="inl">==</code> / <code class="inl">!=</code>；<b>String 相等要用 equals()</b>。</p>
+        <div class="chips mt8" data-g="ct"><button data-k="2">"abc" &gt; "abd"</button><button data-k="3">true &gt; false</button><button data-k="4">true == false</button></div>
       </div>
       <div class="card">
         <div class="tybadge mb8">char</div>
         <h4>字元也能比大小</h4>
-        <div class="code xs nonum mt8"><pre>'a' < 'b'   // true
-'A' < 'a'   // true</pre></div>
-        <p class="xsmall mt8 mb0">比的是<b>字元背後的編號</b>，大寫比小寫小。下一頁細看。</p>
+        <div class="chips mt8" data-g="ct"><button data-k="5">'a' &lt; 'b'</button><button data-k="6">'A' &lt; 'a'</button></div>
       </div>
     </div>
-    <div class="note mt16"><b>浮點數不宜直接以 == 比較</b>　<code class="inl">0.1 + 0.2 == 0.3</code> 的結果為 <b>false</b>，因為二進位浮點表示法無法精確表示部分十進位小數，實際運算結果為 0.30000000000000004。處理方式於後續單元說明。</div>
+    <div class="grid g-6-4 mt16" style="gap:16px">
+      <div class="card slot" id="ctRes" style="padding:12px 16px;height:124px"></div>
+      <div class="note"><b>浮點數不宜直接以 == 比較</b>：<div class="chips mt4" data-g="ct"><button data-k="7">0.1 + 0.2 == 0.3</button></div></div>
+    </div>
   </div>
+  <div class="s-foot">String 相等要用 <code class="inl">equals()</code>；boolean 只能用 <code class="inl">==</code> / <code class="inl">!=</code>；char 比的是字元背後的編號，下一頁細看。</div>
 </section>
 
 <!-- 10 char 編號 -->
@@ -375,9 +409,9 @@ System.out.println("結束");</pre>
 
 <!-- 16 if 寫法 -->
 <section class="slide" data-title="if 的寫法">
-  <div class="s-head"><p class="eyebrow">if</p><h2>if 的寫法</h2></div>
+  <div class="s-head tight"><p class="eyebrow">if</p><h2>if 的寫法<small>拖曳 score，觀察區塊內的敘述是否執行</small></h2></div>
   <div class="s-body">
-    <table class="t mb16">
+    <table class="t compact mb12">
       <thead><tr><th class="m">if</th><th class="m">(score &gt;= 60)</th><th class="m">{</th><th class="m">System.out.println("及格");</th><th class="m">}</th></tr></thead>
       <tbody><tr>
         <td><b>關鍵字</b><br><span class="xsmall muted">全部小寫</span></td>
@@ -388,12 +422,13 @@ System.out.println("結束");</pre>
       </tr></tbody>
     </table>
     <div class="grid g-6-4" style="gap:22px">
-      <div class="code sm">
-        <div class="bar"><span class="dot"></span><span class="name">實際寫法：分行、裡面縮排 4 格</span></div>
-<pre>if (score >= 60) {
-    System.out.println("及格");
-    System.out.println("恭喜");
-}</pre>
+      <div class="stack" style="gap:8px">
+        <div class="code sm">
+          <div class="bar"><span class="dot"></span><span class="name">實際寫法：分行、裡面縮排 4 格</span></div>
+<pre data-done="1" id="iwCode"></pre>
+        </div>
+        <div class="row mid" style="gap:10px"><span class="mono">score =</span><input type="number" id="iwS" value="75" style="width:70px"><input type="range" id="iwR" min="0" max="100" value="75" style="flex:1"><span id="iwTF"></span></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="iwOut" style="min-height:42px"></div></div>
       </div>
       <div class="stack" style="gap:10px">
         <div class="card"><div class="lbl">條件一定要是 boolean</div>
@@ -494,38 +529,50 @@ System.out.println("結束");</pre>
 </section>
 
 <!-- 20 四個錯 -->
-<section class="slide dense tighter" data-title="if / else：四類常見錯誤">
-  <div class="s-head"><p class="eyebrow">if / else</p><h2>四個容易錯的地方</h2></div>
+<section class="slide" data-title="if / else：四類常見錯誤">
+  <div class="s-head tight"><p class="eyebrow">if / else</p><h2>四個容易錯的地方<small>切換錯誤類型並改變 score，比較兩種寫法的執行結果</small></h2></div>
   <div class="s-body">
-    <div class="grid g2" style="gap:16px">
-      <div class="card">
-        <div class="row mid mb8"><span class="n alt">1</span><b>條件只寫一個 =</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>if (score = 60)</pre></div></div>
-        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>if (score == 60)</pre></div></div>
-        <p class="xsmall mt8 mb0" style="color:var(--bad)">Type mismatch: cannot convert from int to boolean</p>
+    <div class="row mid mb12" style="gap:14px">
+      <div class="tabs" id="erTabs" style="flex:1"><button data-m="0" class="on">① 條件只寫一個 =</button><button data-m="1">② ( ) 後多分號</button><button data-m="2">③ 省略大括號</button><button data-m="3">④ else 加條件</button></div>
+      <span class="mono small">score =</span><input type="number" id="erS" value="50" style="width:64px">
+    </div>
+    <div class="grid g2" style="gap:18px">
+      <div class="cmp bad" style="padding:10px 12px"><h4>錯誤寫法</h4>
+        <div class="code xs nonum"><pre data-done="1" id="erBad"></pre></div>
+        <div class="console sm mt8"><div class="out" id="erBadOut" style="min-height:40px"></div></div></div>
+      <div class="cmp good" style="padding:10px 12px"><h4>正確寫法</h4>
+        <div class="code xs nonum"><pre data-done="1" id="erGood"></pre></div>
+        <div class="console sm mt8"><div class="out" id="erGoodOut" style="min-height:40px"></div></div></div>
+    </div>
+    <p class="small mt12 mb0" id="erWhy" style="min-height:44px"></p>
+  </div>
+  <div class="s-foot">第 2 與第 3 項語法合法，<b>不會產生編譯錯誤</b>，但執行結果與預期不符，只能靠測試資料發現：試著把 score 改成 50 與 80 比較。</div>
+</section>
+
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：7 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：7 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
       </div>
-      <div class="card">
-        <div class="row mid mb8"><span class="n alt">2</span><b>( ) 後面多一個分號</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>if (score >= 60); { ... }</pre></div></div>
-        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>if (score >= 60) { ... }</pre></div></div>
-        <p class="xsmall mt8 mb0">此寫法語法合法，<b>不會產生編譯錯誤</b>。分號構成空敘述作為 if 的本體，其後的 <code class="inl">{ }</code> 成為獨立區塊，無論條件是否成立皆會執行。</p>
-      </div>
-      <div class="card">
-        <div class="row mid mb8"><span class="n alt">3</span><b>省略大括號</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>if (score >= 60)
-    System.out.println("及格");
-    System.out.println("恭喜");</pre></div></div>
-        <p class="xsmall mt8 mb0">省略大括號時，if 僅控制其後的<b>單一敘述</b>，第二行會無條件執行。縮排不影響語意，應一律加上大括號。</p>
-      </div>
-      <div class="card">
-        <div class="row mid mb8"><span class="n alt">4</span><b>else 後面加條件</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>} else (score < 60) {</pre></div></div>
-        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>} else if (score < 60) {</pre></div></div>
-        <p class="xsmall mt8 mb0"><code class="inl">else</code> 不能放條件；真的需要條件，就改成 <code class="inl">else if</code>。</p>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
       </div>
     </div>
   </div>
-  <div class="s-foot">第 2 與第 3 項皆為語法合法的寫法，<b>不會產生編譯錯誤</b>，但執行結果與預期不符。此類錯誤只能藉由測試資料發現。</div>
+  <div class="s-foot">下一單元處理交換變數、字串與小數的相等比較 —— 本週 == 的限制將在那裡補齊。</div>
 </section>
 
 </div></div>
@@ -534,6 +581,13 @@ System.out.println("結束");</pre>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
   function tf(v){ return '<span class="tf '+(v?'t':'f')+'">'+v+'</span>'; }
 
   /* ---- 7 關係運算子 ---- */
@@ -715,6 +769,152 @@ System.out.println("結束");</pre>
       $('#ordGoodMsg').textContent = v>=90 ? '正確印出 A。' : '';
     }
     s.addEventListener('input',draw); draw();
+  })();
+
+  /* ===== boolean 可放的值 ===== */
+  (function(){
+    var host=$('#bvChips'); if(!host) return;
+    var M={'true':[1,'布林常值，<b>全部小寫</b>。'],'false':[1,'布林常值，<b>全部小寫</b>。'],
+      'True':[0,'編譯錯誤：Java 區分大小寫，<code class="inl">True</code> 會被當成一個沒宣告的變數名稱。'],
+      'TRUE':[0,'編譯錯誤：只有全小寫的 <code class="inl">true</code> 才是布林常值。'],
+      '"true"':[0,'編譯錯誤：加了雙引號就是 <b>String</b>，Type mismatch: cannot convert from String to boolean。'],
+      '1':[0,'編譯錯誤：Java 的 boolean <b>不能用數字</b>代替（C 語言可以，Java 不行）。'],
+      '0':[0,'編譯錯誤：0 是 int，不是 false。'],
+      '5 > 3':[1,'可以：關係運算式的結果本身就是 boolean，這裡得到 <b>true</b>。']};
+    host.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var v=b.textContent, m=M[v];
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      $('#bvVal').textContent=v; $('#bvVal').style.color=m[0]?'var(--good)':'var(--bad)';
+      $('#bvMsg').innerHTML=(m[0]?'<span style="color:var(--good)">✓ </span>':'<span style="color:var(--bad)">✗ </span>')+m[1]; });
+    host.querySelector('button').click();
+  })();
+
+  /* ===== 布林運算式：即時計算 ===== */
+  (function(){
+    var list=$('#beList'); if(!list) return;
+    var E=[['n % 2 == 0',function(n){return n%2===0;},'偶數'],['n > 10',function(n){return n>10;},''],['n >= 0 && n <= 100',function(n){return n>=0&&n<=100;},'0～100 之間'],
+           ['n % 3 == 0 || n % 5 == 0',function(n){return n%3===0||n%5===0;},'3 或 5 的倍數'],['!(n > 10)',function(n){return !(n>10);},'不大於 10']];
+    function draw(n){
+      list.innerHTML=E.map(function(e){ var v=e[1](n); return '<div class="exrow"><span class="e">'+esc(e[0])+'</span><span class="xsmall muted">'+e[2]+'</span><span class="tf '+(v?'t':'f')+'">'+v+'</span></div>'; }).join('');
+    }
+    function set(v){ var n=parseInt(v,10); if(isNaN(n)) n=0; $('#beN').value=n; $('#beR').value=n; draw(n); }
+    $('#beN').addEventListener('input',function(){ set(this.value); }); $('#beR').addEventListener('input',function(){ set(this.value); });
+    set(8);
+  })();
+
+  /* ===== 可比較的型態 ===== */
+  (function(){
+    var res=$('#ctRes'); if(!res) return;
+    var C=[['7 > 3.5','true','int 先自動轉成 double（7.0）再比較。'],['5 == 5.0','true','5 轉成 5.0 後兩者相等。'],
+      ['"abc" > "abd"',null,'編譯錯誤：The operator &gt; is undefined for the argument type(s) String, String。字串不能用 &gt; &lt; 比大小。'],
+      ['true > false',null,'編譯錯誤：boolean 沒有大小之分，只能用 == 或 !=。'],
+      ['true == false','false','boolean 可以用 == 比較是否相同。'],
+      ["'a' < 'b'",'true','比的是字元編號：\'a\' 是 97、\'b\' 是 98。'],["'A' < 'a'",'true','\'A\' 是 65、\'a\' 是 97，<b>大寫比小寫小</b>。'],
+      ['0.1 + 0.2 == 0.3','false','二進位浮點數無法精確表示 0.1，<code class="inl">0.1 + 0.2</code> 實際是 0.30000000000000004，所以不相等。後續單元介紹正確的比較方式。']];
+    var slide=res.closest('section');
+    slide.addEventListener('click',function(e){ var b=e.target.closest('[data-g="ct"] button'); if(!b) return; var c=C[+b.dataset.k];
+      $$('[data-g="ct"] button',slide).forEach(function(x){ x.classList.toggle('on',x===b); });
+      res.innerHTML='<div class="cmpres"><span class="e">'+esc(c[0])+'</span><span class="muted">→</span>'+(c[1]==null?'<span class="tf err">編譯錯誤</span>':'<span class="tf '+(c[1]==='true'?'t':'f')+'">'+c[1]+'</span>')+'</div><p class="small mt8 mb0">'+c[2]+'</p>'; });
+    res.innerHTML='<p class="small muted mb0">點選上方任一運算式。</p>';
+  })();
+
+  /* ===== if 的寫法：score ===== */
+  (function(){
+    var pre=$('#iwCode'); if(!pre) return;
+    var L=['if (score >= 60) {','    System.out.println("及格");','    System.out.println("恭喜");','}'];
+    function draw(n){
+      var ok=n>=60, st={block:false};
+      pre.innerHTML=L.map(function(l,i){ var c=(i===1||i===2)?(ok?'hlrun':'hlskip'):''; return '<span class="ln '+c+'">'+Deck.hlLine(l,st)+'</span>'; }).join('');
+      $('#iwTF').innerHTML='<span class="tf '+(ok?'t':'f')+'">'+ok+'</span>';
+      $('#iwOut').innerHTML=ok?'及格<br>恭喜':'<span style="color:#8a9aa0">（條件為 false，整個區塊跳過，沒有輸出）</span>';
+    }
+    function set(v){ var n=parseInt(v,10); if(isNaN(n)) n=0; $('#iwS').value=n; $('#iwR').value=n; draw(n); }
+    $('#iwS').addEventListener('input',function(){ set(this.value); }); $('#iwR').addEventListener('input',function(){ set(this.value); });
+    set(75);
+  })();
+
+  /* ===== if / else 四類錯誤 ===== */
+  (function(){
+    var host=$('#erTabs'); if(!host) return;
+    var mode=0;
+    var E=[
+      {bad:'if (score = 60) {\n    System.out.println("剛好及格");\n}', good:'if (score == 60) {\n    System.out.println("剛好及格");\n}',
+       run:function(n){ return [null, n===60?'剛好及格':'']; }, err:'Type mismatch: cannot convert from int to boolean',
+       why:'一個 = 是<b>賦值</b>，結果是 int，不能當條件，所以編譯失敗。比較是否相等要用 <code class="inl">==</code>。'},
+      {bad:'if (score >= 60); {\n    System.out.println("及格");\n}', good:'if (score >= 60) {\n    System.out.println("及格");\n}',
+       run:function(n){ return ['及格', n>=60?'及格':'']; },
+       why:'分號成了 if 的<b>空本體</b>，後面的 { } 變成獨立區塊，<b>不論分數都會印「及格」</b>。不會報錯，最難發現。'},
+      {bad:'if (score >= 60)\n    System.out.println("及格");\n    System.out.println("恭喜");', good:'if (score >= 60) {\n    System.out.println("及格");\n    System.out.println("恭喜");\n}',
+       run:function(n){ return [(n>=60?'及格\n':'')+'恭喜', n>=60?'及格\n恭喜':'']; },
+       why:'沒有大括號時，if 只管<b>下一個敘述</b>；第二行縮排看起來在裡面，其實<b>無條件執行</b>。'},
+      {bad:'if (score >= 60) {\n    System.out.println("及格");\n} else (score < 60) {\n    System.out.println("不及格");\n}', good:'if (score >= 60) {\n    System.out.println("及格");\n} else {\n    System.out.println("不及格");\n}',
+       run:function(n){ return [null, n>=60?'及格':'不及格']; }, err:'Syntax error on token "else", delete this token',
+       why:'<code class="inl">else</code> 後面<b>不能放條件</b>：其他情況都進 else。真的要條件就寫 <code class="inl">else if</code>。'}
+    ];
+    function out(el, t, err){
+      if(t===null){ el.innerHTML='<span class="outbad">編譯錯誤：'+esc(err)+'</span>'; }
+      else el.innerHTML=t?esc(t).replace(/\n/g,'<br>'):'<span style="color:#8a9aa0">（沒有輸出）</span>';
+    }
+    function draw(){
+      var e=E[mode], n=parseInt($('#erS').value,10); if(isNaN(n)) n=0;
+      $('#erBad').innerHTML=Deck.hl(e.bad); $('#erGood').innerHTML=Deck.hl(e.good);
+      var r=e.run(n); out($('#erBadOut'),r[0],e.err); out($('#erGoodOut'),r[1]);
+      $('#erWhy').innerHTML=e.why;
+    }
+    tabs(host,function(m){ mode=+m; draw(); });
+    $('#erS').addEventListener('input',draw);
+    draw();
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'int n = 8;\nSystem.out.println(n % 2 == 0);', q:'印出什麼？', o:['0','true','false','8'], a:1,
+       why:'<code class="inl">8 % 2</code> 是 0，<code class="inl">0 == 0</code> 成立，印出 <b>true</b>。'},
+      {code:'boolean b = 5 > 3 && 2 > 4;\nSystem.out.println(b);', q:'印出什麼？', o:['true','false','編譯錯誤','1'], a:1,
+       why:'<code class="inl">&amp;&amp;</code> 要兩邊都成立；<code class="inl">2 &gt; 4</code> 是 false，所以結果是 <b>false</b>。'},
+      {code:'System.out.println(!(3 >= 3));', q:'印出什麼？', o:['true','false','3','編譯錯誤'], a:1,
+       why:'<code class="inl">3 &gt;= 3</code> 是 true，<code class="inl">!</code> 反轉後是 <b>false</b>。'},
+      {code:'int score = 60;\nif (score = 60) {\n    System.out.println("Hi");\n}', q:'結果是？', o:['印出 Hi','什麼都不印','編譯錯誤','執行時發生例外'], a:2,
+       why:'<code class="inl">score = 60</code> 是賦值，結果是 int，不是 boolean，<b>編譯錯誤</b>。'},
+      {code:'int score = 50;\nif (score >= 60); {\n    System.out.println("及格");\n}', q:'結果是？', o:['什麼都不印','印出 及格','編譯錯誤','印出 不及格'], a:1,
+       why:'if 後面的分號是空本體，下面的 { } 是獨立區塊，<b>一定會執行</b>，所以即使 50 分也印出「及格」。'},
+      {code:'int x = 15;\nif (x > 10) {\n    System.out.println("A");\n} else if (x > 5) {\n    System.out.println("B");\n} else {\n    System.out.println("C");\n}', q:'印出什麼？', o:['A','B','A 與 B','C'], a:0,
+       why:'由上往下檢查，<code class="inl">15 &gt; 10</code> 先成立就印 <b>A</b>，後面的 else if 不再檢查。'},
+      {code:"System.out.println('A' < 'a');", q:'印出什麼？', o:['false','編譯錯誤','true','A'], a:2,
+       why:'char 比的是字元編號：\'A\' 是 65、\'a\' 是 97，所以 <b>true</b>。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
   })();
 })();
 </script>

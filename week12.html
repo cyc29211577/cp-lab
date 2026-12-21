@@ -24,6 +24,36 @@
 .vsbox .k{ font-family:var(--mono); font-size:11.5px; color:var(--ink-3); }
 .vsbox .v{ font-family:var(--mono); font-size:21px; font-weight:700; color:var(--ink); }
 .vsbox.hot .v{ color:var(--accent); }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.arr.pick .ac{ cursor:pointer; }
+.arr.pick .ac:hover .v{ border-color:var(--ink-3); }
+.ac.bad .v{ border-color:var(--bad); border-style:dashed; background:var(--bad-bg); color:var(--bad); }
+.cardk{ transition:border-color .15s, background .15s; }
+.cardk.on{ border-color:var(--accent); background:var(--accent-bg); }
+table.t tr.pick td{ background:var(--accent-bg) !important; }
+table.t tr[data-k]{ cursor:pointer; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -94,36 +124,34 @@ for (int i = 0; i < scores.length; i++) {
 
 <!-- 5 三名詞 -->
 <section class="slide" data-title="三個名詞：元素、索引、長度">
-  <div class="s-head"><p class="eyebrow">陣列是什麼</p><h2>三個基本名詞：元素、索引、長度</h2></div>
+  <div class="s-head tight"><p class="eyebrow">陣列是什麼</p><h2>三個基本名詞：元素、索引、長度<small>點選任一格（包含虛線的 [5]），看看它代表什麼</small></h2></div>
   <div class="s-body">
+    <div class="grid g-6-4 mb16" style="gap:22px;align-items:end">
+      <div>
+        <div class="mono small mb4">int[] scores = {90, 75, 60, 82, 48};</div>
+        <div class="arr pick" id="nmArr"></div>
+      </div>
+      <div class="card slot" id="nmInfo" style="padding:10px 14px;height:96px"></div>
+    </div>
     <div class="grid g3" style="gap:16px">
-      <div class="card">
+      <div class="card cardk" data-c="1">
         <div class="row mid mb8"><span class="n">1</span><b>元素 element</b></div>
         <p class="small">陣列中個別儲存的<b>資料</b>。</p>
         <p class="small mono mb0">90、75、60、82、48 都是元素。</p>
       </div>
-      <div class="card">
+      <div class="card cardk" data-c="2">
         <div class="row mid mb8"><span class="n">2</span><b>索引 index</b></div>
         <p class="small">用於定位個別元素的<b>序號</b>。</p>
         <p class="small mb0">從 <b>0</b> 開始數，寫在中括號裡：<code class="inl">scores[0]</code>。</p>
       </div>
-      <div class="card">
+      <div class="card cardk" data-c="3">
         <div class="row mid mb8"><span class="n alt">3</span><b>長度 length</b></div>
         <p class="small">陣列中元素的<b>總數</b>。</p>
-        <p class="small mb0">這排有 5 格，<code class="inl">scores.length</code> 是 <b>5</b>。</p>
-      </div>
-    </div>
-    <div class="card flat mt16">
-      <div class="lbl">索引範圍</div>
-      <div class="row mid" style="gap:16px">
-        <div class="box"><div class="cap">第一格</div><div class="val mono" style="font-size:17px">[0]</div></div>
-        <span class="muted">～</span>
-        <div class="box"><div class="cap">最後一格</div><div class="val mono active" style="font-size:17px">[length − 1]</div></div>
-        <div class="grow"><p class="small mb0"><b>5 格的陣列，最後一格是 [4]，沒有 [5]。</b><br>這是陣列最常見錯誤的來源 —— 去拿 <code class="inl">[5]</code> 會丟 <code class="inl">ArrayIndexOutOfBoundsException</code>。</p></div>
+        <p class="small mb0">這排有 5 格，<code class="inl">scores.length</code> 是 <b>5</b>；最後一格是 <b>[length − 1]</b>。</p>
       </div>
     </div>
   </div>
-  <div class="s-foot">與字串的索引規則一致：索引自 0 起算，最後一個元素的索引為長度減 1。</div>
+  <div class="s-foot">與字串的索引規則一致：索引自 0 起算，最後一個元素的索引為長度減 1。5 格的陣列沒有 [5]。</div>
 </section>
 
 <!-- 6 -->
@@ -163,65 +191,55 @@ double[] heights = new double[n];</pre></div>
 
 <!-- 8 預設值 -->
 <section class="slide" data-title="陣列元素的預設值">
-  <div class="s-head"><p class="eyebrow">宣告與建立</p><h2>陣列建立後各元素具有預設值</h2></div>
+  <div class="s-head tight"><p class="eyebrow">宣告與建立</p><h2>陣列建立後各元素具有預設值<small>點選表格中的型態，觀察每一格的預設值</small></h2></div>
   <div class="s-body">
     <div class="grid g-5-7" style="gap:22px">
-      <div>
-        <div class="code sm nonum mb12"><pre>int[] a = new int[3];
-System.out.println(a[1]);      // 0
-
-String[] names = new String[2];
-System.out.println(names[0]);  // null</pre></div>
-        <div class="arr" id="defArr" style="padding-top:8px"></div>
+      <div class="stack" style="gap:10px">
+        <div class="code sm nonum"><pre data-done="1" id="dvCode"></pre></div>
+        <div class="arr" id="dvArr" style="padding-top:4px"></div>
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="dvOut" style="min-height:24px"></div></div>
       </div>
-      <div>
-        <table class="t compact">
+      <div class="stack" style="gap:10px">
+        <table class="t compact" id="dvTab">
           <thead><tr><th>陣列型態</th><th>每格預設值</th><th>說明</th></tr></thead>
           <tbody>
-            <tr><td class="m">int[]</td><td class="m">0</td><td>整數 0</td></tr>
-            <tr><td class="m">double[]</td><td class="m">0.0</td><td>小數 0</td></tr>
-            <tr><td class="m">boolean[]</td><td class="m">false</td><td>不成立</td></tr>
-            <tr><td class="m">char[]</td><td class="m">'\u0000'</td><td>空字元，印出來看不到</td></tr>
-            <tr class="hl"><td class="m">String[]</td><td class="m"><b>null</b></td><td>還沒有放字串</td></tr>
+            <tr data-k="0" class="pick"><td class="m">int[]</td><td class="m">0</td><td>整數 0</td></tr>
+            <tr data-k="1"><td class="m">double[]</td><td class="m">0.0</td><td>小數 0</td></tr>
+            <tr data-k="2"><td class="m">boolean[]</td><td class="m">false</td><td>不成立</td></tr>
+            <tr data-k="3"><td class="m">char[]</td><td class="m">'\u0000'</td><td>空字元，印出來看不到</td></tr>
+            <tr data-k="4" class="hl"><td class="m">String[]</td><td class="m"><b>null</b></td><td>還沒有放字串</td></tr>
           </tbody>
         </table>
-        <div class="note mt12">區域變數未初始化即使用會造成<b>編譯錯誤</b>；陣列元素則在配置時自動填入預設值，因此可直接讀取。</div>
+        <p class="small mb0" id="dvWhy" style="min-height:44px"></p>
       </div>
     </div>
-    <div class="cmp bad mt12">
-      <h4>String 陣列要小心</h4>
-      <p>預設是 <code class="inl">null</code>，直接呼叫 <code class="inl">names[0].length()</code> 會丟 <code class="inl">NullPointerException</code>。</p>
-    </div>
   </div>
+  <div class="s-foot">區域變數未初始化即使用會造成<b>編譯錯誤</b>；陣列元素則在配置時自動填入預設值，因此可直接讀取。</div>
 </section>
 
 <!-- 9 初始化 -->
 <section class="slide" data-title="初始化串列">
-  <div class="s-head"><p class="eyebrow">初始化</p><h2>內容已知時可使用初始化串列</h2></div>
+  <div class="s-head tight"><p class="eyebrow">初始化</p><h2>內容已知時可使用初始化串列<small>修改大括號裡的資料，兩種寫法同步更新</small></h2></div>
   <div class="s-body">
+    <div class="row mid mb12" style="gap:8px">
+      <span class="mono">int[] scores = {</span><input type="text" id="ilIn" value="90, 75, 60, 82, 48" style="width:260px;font-family:var(--mono)" spellcheck="false"><span class="mono">};</span>
+      <span class="small" id="ilLen" style="margin-left:10px"></span>
+    </div>
+    <div class="arr mb12" id="ilArr" style="padding-top:2px"></div>
     <div class="grid g2" style="gap:20px">
       <div class="card">
         <div class="lbl">寫法 1　先建立，再一格一格放</div>
-        <div class="code sm nonum"><pre>int[] scores = new int[5];
-scores[0] = 90;
-scores[1] = 75;
-scores[2] = 60;
-scores[3] = 82;
-scores[4] = 48;</pre></div>
-        <p class="small mt8 mb0">適合：<b>內容要等執行時才知道</b>（例如用 Scanner 讀）。</p>
+        <div class="code xs nonum"><pre data-done="1" id="ilA"></pre></div>
+        <p class="xsmall mt8 mb0">適合：<b>內容要等執行時才知道</b>（例如用 Scanner 讀）。</p>
       </div>
       <div class="card warn">
         <div class="lbl">寫法 2　宣告時就給初始值</div>
-        <div class="code sm nonum"><pre>int[] scores = {90, 75, 60, 82, 48};
-
-String[] days = {"Mon", "Tue", "Wed"};
-char[] grade = {'A', 'B', 'C'};</pre></div>
-        <p class="small mt8 mb0">長度由<b>大括號裡有幾個值</b>決定，<b>不用寫 [5]</b>。<br>最常用在題目已經給定資料的時候。</p>
+        <div class="code xs nonum"><pre data-done="1" id="ilB"></pre></div>
+        <p class="xsmall mt8 mb0">長度由<b>大括號裡有幾個值</b>決定，<b>不用寫 [n]</b>。初始化串列只能用在宣告那一行。</p>
       </div>
     </div>
-    <div class="note mt16">初始化串列僅能用於宣告的敘述中。若要在之後重新指定整個陣列，須寫為 <code class="inl">scores = new int[]{1, 2, 3};</code>。</div>
   </div>
-  <div class="s-foot">兩種寫法結果相同。題目已給定資料時使用寫法 2；資料須由輸入取得時，使用寫法 1 搭配 for 迴圈。</div>
+  <div class="s-foot">兩種寫法結果相同。之後要重新指定整個陣列，須寫成 <code class="inl">scores = new int[]{1, 2, 3};</code>。</div>
 </section>
 
 <!-- 10 存取 -->
@@ -488,33 +506,22 @@ for (int i = 1; i < scores.length; i++) {
 
 <!-- 21 反向 -->
 <section class="slide" data-title="反向走訪與整體輸出">
-  <div class="s-head tight"><p class="eyebrow">常見用法 4</p><h2>反向走訪與整體輸出</h2></div>
+  <div class="s-head tight"><p class="eyebrow">常見用法 4</p><h2>反向走訪與整體輸出<small>切換寫法並按「執行」，觀察走訪順序與輸出</small></h2></div>
   <div class="s-body">
-    <div class="grid g2" style="gap:20px">
-      <div>
-        <div class="row mid mb8"><span class="pill t">反向印出</span><span class="small muted">i 從 length − 1 往下數</span></div>
-        <div class="code sm nonum"><pre>for (int i = scores.length - 1; i >= 0; i--) {
-    System.out.print(scores[i] + " ");
-}
-// 48 82 60 75 90</pre></div>
-        <div class="note mt12"><b>三個地方都要改</b>：起點 <code class="inl">length − 1</code>、條件 <code class="inl">i &gt;= 0</code>、更新 <code class="inl">i--</code>。少改一個就會出錯或跑不動。</div>
+    <div class="tabs mb12" id="rwTabs"><button data-m="0">正向</button><button data-m="1" class="on">反向</button><button data-m="2">Arrays.toString</button><button data-m="3">直接印陣列名稱</button></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <div class="code sm nonum"><pre data-done="1" id="rwCode"></pre></div>
+        <div class="arr" id="rwArr"></div>
+        <div class="row mid" style="gap:8px"><button class="btn pri sm" id="rwRun">▶ 執行</button><span class="small muted" id="rwSt"></span></div>
       </div>
-      <div>
-        <div class="row mid mb8"><span class="pill o">一次印出整個陣列</span></div>
-        <div class="code sm nonum"><pre>import java.util.Arrays;
-
-System.out.println(Arrays.toString(scores));
-// [90, 75, 60, 82, 48]
-
-System.out.println(scores);
-// [I@1b6d3586   ← 看不懂的位址</pre></div>
-        <div class="cmp bad mt12"><h4>直接印陣列名稱沒有用</h4>
-          <p>只會印出<b>記憶體位址</b>。要用 <code class="inl">Arrays.toString()</code> 或 for 迴圈。</p></div>
+      <div class="stack" style="gap:10px">
+        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="rwOut" style="min-height:30px"></div></div>
+        <div class="card slot" id="rwWhy" style="padding:10px 14px;height:118px"></div>
       </div>
     </div>
-    <div class="note mt16"><code class="inl">Arrays.toString()</code> 常用於除錯時檢視陣列的當前內容，使用前須 <code class="inl">import java.util.Arrays;</code>。</div>
   </div>
-  <div class="s-foot">反向走訪常用於反序輸出與陣列反轉。建議先熟悉正向的標準寫法，再就三個要素逐一調整。</div>
+  <div class="s-foot"><code class="inl">Arrays.toString()</code> 常用於除錯時檢視陣列內容，使用前須 <code class="inl">import java.util.Arrays;</code>。</div>
 </section>
 
 <!-- 22 for-each -->
@@ -588,12 +595,45 @@ scores.length     // 對</pre></div>
   <div class="s-foot">第 1 類錯誤最為常見，訊息為 <code class="inl">Index 5 out of bounds for length 5</code>。出現 out of bounds 時應優先檢查迴圈條件與索引的計算方式。</div>
 </section>
 
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：7 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：7 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">下一單元介紹陣列的特性與操作：複製、交換、反轉，以及兩種排序法。</div>
+</section>
+
 </div></div>
 
 <script src="assets/deck.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
   var A=[90,75,60,82,48];
 
   function arrHtml(vals, opt){
@@ -822,6 +862,150 @@ scores.length     // 對</pre></div>
       },260);
     });
     $('#oobOut').innerHTML='<span class="muted">按「執行錯誤版」看它怎麼拋出例外。</span>';
+  })();
+
+  function acells(a, st){
+    st=st||{};
+    return a.map(function(v,i){
+      var c='ac'; if(st.on===i) c+=' on'; if(st.done&&st.done.indexOf(i)>=0) c+=' done';
+      return '<div class="'+c+'" data-i="'+i+'"><div class="v">'+v+'</div><div class="i">['+i+']</div></div>';
+    }).join('');
+  }
+
+  /* ===== 三個名詞 ===== */
+  (function(){
+    var arr=$('#nmArr'); if(!arr) return;
+    var A=[90,75,60,82,48], sel=0, slide=arr.closest('section');
+    function draw(){
+      arr.innerHTML=acells(A,{on:sel<5?sel:-1})+'<div class="ac ghost'+(sel===5?' bad':'')+'" data-i="5"><div class="v">?</div><div class="i">[5]</div></div>';
+      $$('.cardk',slide).forEach(function(c){ c.classList.toggle('on', sel<5 ? c.dataset.c!=='3' : c.dataset.c==='3'); });
+      $('#nmInfo').innerHTML = sel<5
+        ? '<div class="mono" style="font-size:18px;font-weight:700">scores['+sel+'] → '+A[sel]+'</div><p class="small mt4 mb0">元素 <b>'+A[sel]+'</b>，索引 <b>'+sel+'</b>（第 '+(sel+1)+' 格）。'+(sel===4?'<br>這是最後一格：<code class="inl">scores[scores.length - 1]</code>。':'')+'</p>'
+        : '<div class="mono" style="font-size:13px;font-weight:700;color:var(--bad);word-break:break-all">ArrayIndexOutOfBoundsException</div><p class="small mt4 mb0">length 是 <b>5</b>，合法索引只有 <b>0～4</b>，沒有 [5]。這是陣列最常見的錯誤。</p>';
+    }
+    arr.addEventListener('click',function(e){ var c=e.target.closest('.ac[data-i]'); if(!c) return; sel=+c.dataset.i; draw(); });
+    draw();
+  })();
+
+  /* ===== 預設值 ===== */
+  (function(){
+    var tab=$('#dvTab'); if(!tab) return;
+    var T=[['int','a','0','0'],['double','d','0.0','0.0'],['boolean','b','false','false'],['char','c','\'\\u0000\'',''],['String','names','null','null']];
+    function draw(k){
+      var t=T[k];
+      $$('tr[data-k]',tab).forEach(function(tr){ tr.classList.toggle('pick',+tr.dataset.k===k); });
+      $('#dvCode').innerHTML=Deck.hl(t[0]+'[] '+t[1]+' = new '+t[0]+'[3];\nSystem.out.println('+t[1]+'[1]);'+(k===4?'\nSystem.out.println('+t[1]+'[0].length());':''));
+      $('#dvArr').innerHTML=[0,1,2].map(function(i){ return '<div class="ac'+(k===4?' ghost':'')+'"><div class="v" style="font-size:'+(t[2].length>5?12:16)+'px">'+esc(t[2])+'</div><div class="i">['+i+']</div></div>'; }).join('');
+      $('#dvOut').innerHTML=(t[3]===''?'<span style="color:#8a9aa0">（印出空字元，看起來什麼都沒有）</span>':esc(t[3]))+(k===4?'<br><span style="color:#f08f7f">Exception … NullPointerException</span>':'');
+      $('#dvWhy').innerHTML=k===4?'<span style="color:var(--bad)">String 陣列要小心</span>：每格預設是 <code class="inl">null</code>（還沒有字串），直接呼叫 <code class="inl">names[0].length()</code> 會拋出 <b>NullPointerException</b>。':'建立後每一格自動填入 <b>'+esc(t[2])+'</b>，不必自己歸零。';
+    }
+    tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-k]'); if(tr) draw(+tr.dataset.k); });
+    draw(0);
+  })();
+
+  /* ===== 初始化串列 ===== */
+  (function(){
+    var inp=$('#ilIn'); if(!inp) return;
+    function draw(){
+      var raw=inp.value.split(',').map(function(x){ return x.trim(); }).filter(function(x){ return x!==''; });
+      var bad=raw.filter(function(x){ return !/^-?\d+$/.test(x); });
+      var a=raw.slice(0,10);
+      $('#ilArr').innerHTML=acells(a);
+      $('#ilLen').innerHTML=bad.length?'<span style="color:var(--bad)">✗ int 陣列只能放整數：'+esc(bad[0])+'</span>':'scores.length = <b>'+raw.length+'</b>';
+      $('#ilA').innerHTML=Deck.hl('int[] scores = new int['+raw.length+'];\n'+a.map(function(v,i){ return 'scores['+i+'] = '+v+';'; }).join('\n')+(raw.length>10?'\n// …':''));
+      $('#ilB').innerHTML=Deck.hl('int[] scores = {'+raw.join(', ')+'};');
+    }
+    inp.addEventListener('input',draw); draw();
+  })();
+
+  /* ===== 反向走訪與整體輸出 ===== */
+  (function(){
+    var host=$('#rwTabs'); if(!host) return;
+    var A=[90,75,60,82,48], mode=1, timer=null;
+    var M=[
+      {code:'for (int i = 0; i < scores.length; i++) {\n    System.out.print(scores[i] + " ");\n}', order:[0,1,2,3,4],
+       why:'i 從 0 數到 length − 1，依原本順序印出。'},
+      {code:'for (int i = scores.length - 1; i >= 0; i--) {\n    System.out.print(scores[i] + " ");\n}', order:[4,3,2,1,0],
+       why:'<b>三個地方都要改</b>：起點 <code class="inl">length − 1</code>、條件 <code class="inl">i &gt;= 0</code>、更新 <code class="inl">i--</code>。少改一個就會越界或一次都不跑。'},
+      {code:'import java.util.Arrays;\n\nSystem.out.println(Arrays.toString(scores));', order:null, out:'[90, 75, 60, 82, 48]',
+       why:'一次印出整個陣列（含中括號與逗號），最適合<b>除錯</b>時檢查陣列內容。'},
+      {code:'System.out.println(scores);', order:null, out:'[I@1b6d3586',
+       why:'直接印陣列名稱只會得到<b>型態與記憶體位址</b>（[I 代表 int 陣列），看不到內容。要用 Arrays.toString 或 for 迴圈。'}
+    ];
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+    function draw(){
+      stop(); var m=M[mode];
+      $('#rwCode').innerHTML=Deck.hl(m.code);
+      $('#rwArr').innerHTML=acells(A);
+      $('#rwOut').textContent=''; $('#rwSt').textContent=m.order?'按執行，看 i 走訪的順序':'';
+      $('#rwWhy').innerHTML='<p class="small mb0">'+m.why+'</p>';
+    }
+    $('#rwRun').addEventListener('click',function(){
+      stop(); var m=M[mode];
+      if(!m.order){ $('#rwOut').textContent=m.out; return; }
+      var k=0, out='', done=[];
+      $('#rwOut').textContent='';
+      timer=setInterval(function(){
+        if(k>=m.order.length){ stop(); $('#rwArr').innerHTML=acells(A,{done:done}); $('#rwSt').textContent='迴圈結束'; return; }
+        var i=m.order[k]; out+=A[i]+' '; done.push(i);
+        $('#rwArr').innerHTML=acells(A,{on:i,done:done.slice(0,-1)});
+        $('#rwOut').textContent=out; $('#rwSt').textContent='i = '+i; k++;
+      },450);
+    });
+    tabs(host,function(x){ mode=+x; draw(); });
+    draw();
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'int[] a = new int[5];\nSystem.out.println(a.length);', q:'印出什麼？', o:['4','5','6','0'], a:1,
+       why:'<code class="inl">new int[5]</code> 建立 5 格，length 是 <b>5</b>；最後一格的索引才是 4。'},
+      {code:'int[] a = {3, 8, 1};\nSystem.out.println(a[3]);', q:'會發生什麼事？', o:['印出 1','印出 0','ArrayIndexOutOfBoundsException','編譯錯誤'], a:2,
+       why:'3 格的陣列合法索引是 0～2，<code class="inl">a[3]</code> 越界，<b>執行時</b>拋出例外（編譯不會報錯）。'},
+      {code:'double[] d = new double[2];\nSystem.out.println(d[0]);', q:'印出什麼？', o:['0','null','0.0','編譯錯誤'], a:2,
+       why:'double 陣列每格預設值是 <b>0.0</b>。'},
+      {code:'int[] a = {4, 7, 2};\nint s = 0;\nfor (int i = 0; i < a.length; i++)\n    s += a[i];\nSystem.out.println(s);', q:'印出什麼？', o:['13','3','2','47'], a:0,
+       why:'走訪每一格累加：4 + 7 + 2 = <b>13</b>。'},
+      {code:'int[] a = {1, 2, 3};\nSystem.out.println(a);', q:'印出什麼？', o:['[1, 2, 3]','1 2 3','類似 [I@1b6d3586 的位址','編譯錯誤'], a:2,
+       why:'直接印陣列名稱只會得到<b>位址</b>，要看內容請用 <code class="inl">Arrays.toString(a)</code>。'},
+      {code:'int[] a = {5, 9, 2};\nint max = a[0];\nfor (int i = 1; i < a.length; i++)\n    if (a[i] > max) max = a[i];\nSystem.out.println(max);', q:'印出什麼？', o:['5','2','16','9'], a:3,
+       why:'先假設第一格最大，再逐一比較，遇到更大的就更新：<b>9</b>。'},
+      {code:'int[] a = {5, 9, 2};\nfor (int x : a) {\n    x = 0;\n}\nSystem.out.println(a[0]);', q:'印出什麼？', o:['0','5','9','編譯錯誤'], a:1,
+       why:'for-each 的 x 只是每一格的<b>複本</b>，改 x 不會改到陣列，所以 a[0] 仍是 5。要修改陣列請用一般 for。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
   })();
 })();
 </script>

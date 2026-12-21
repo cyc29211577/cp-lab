@@ -29,6 +29,39 @@
 .bits span{ width:13px; height:19px; display:flex; align-items:center; justify-content:center;
   font-family:var(--mono); font-size:11px; border:1px solid var(--rule-soft); background:#fff; color:var(--ink-2); }
 .bits span.cut{ background:var(--bad-bg); color:var(--bad); border-color:#e3c2bc; }
+.s-body .grid > *{ min-width:0; }
+.chips{ display:flex; gap:6px; flex-wrap:wrap; }
+.chips button{ border:1.5px solid var(--rule); background:#fff; border-radius:3px; padding:6px 12px;
+  font-family:var(--mono); font-size:13.5px; cursor:pointer; color:var(--ink-2); }
+.chips button.on{ border-color:var(--accent); background:var(--accent); color:#fff; font-weight:700; }
+.reveal{ cursor:pointer; }
+.reveal .ans{ visibility:hidden; }
+.reveal.open .ans{ visibility:visible; }
+.reveal .hint{ font-size:11.5px; color:var(--ink-3); }
+.reveal.open .hint{ display:none; }
+.tabs{ display:flex; gap:0; border-bottom:1px solid var(--rule); flex-wrap:wrap; }
+.tabs button{ border:none; background:transparent; padding:7px 14px; cursor:pointer;
+  font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.refmap{ display:flex; align-items:center; justify-content:center; gap:26px; min-height:150px; }
+.refmap .rvars{ display:flex; flex-direction:column; gap:26px; flex:0 0 auto; }
+.refmap .rv{ font-family:var(--mono); font-weight:700; border:2px solid var(--ink); border-radius:4px; padding:7px 14px; background:#fff; min-width:64px; text-align:center; }
+.refmap .rv small{ display:block; font-size:10.5px; color:var(--ink-3); font-weight:400; }
+.refmap svg{ flex:0 0 90px; height:140px; }
+.refmap .objs{ display:flex; flex-direction:column; gap:18px; justify-content:center; min-height:140px; }
+.tf{ display:inline-flex; align-items:center; justify-content:center; min-width:62px; font-family:var(--mono); font-weight:700; font-size:14px; border-radius:3px; padding:2px 8px; }
+.tf.t{ background:var(--good-bg); color:var(--good); border:1px solid #bcd6c1; }
+.tf.f{ background:var(--bad-bg); color:var(--bad); border:1px solid #e3c2bc; }
+.verd{ font-size:12.5px; font-weight:700; }
+.qopt{ display:block; width:100%; text-align:left; border:1.5px solid var(--rule); background:#fff;
+  border-radius:3px; padding:9px 14px; margin-bottom:7px; cursor:pointer; font-family:var(--mono);
+  font-size:14.5px; color:var(--ink-2); transition:all .15s; }
+.qopt:hover{ border-color:var(--ink-3); background:#fafaf7; }
+.qopt.right{ border-color:#a9cdb0; background:var(--good-bg); color:var(--good); font-weight:700; }
+.qopt.wrong{ border-color:#dfb8b1; background:var(--bad-bg); color:var(--bad); }
+.qopt:disabled{ cursor:default; }
+.qdot{ display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--rule); margin-right:4px; }
+.qdot.ok{ background:var(--good); } .qdot.no{ background:var(--bad); }
 </style>
 </head>
 <body>
@@ -247,42 +280,27 @@ System.out.println(name.equals("Amy"));</pre>
 
 <!-- 10 物件圖 -->
 <section class="slide" data-title="內容相同但非同一物件">
-  <div class="s-head tight"><p class="eyebrow">字串比較</p><h2>內容相同但不是同一個物件<small>兩者位於不同的記憶體位置</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">字串比較</p><h2>內容相同但不是同一個物件<small>切換字串的建立方式，觀察變數指向的位置</small></h2></div>
   <div class="s-body">
-    <div class="row mid mb16" style="gap:30px;justify-content:center">
-      <div style="text-align:center">
-        <div class="paper"><div class="ttl">物件 A</div><div class="val">Amy</div><div class="ref">Scanner 讀進來時新做的一份</div></div>
-        <div class="small mt8 mono muted">name</div>
+    <div class="tabs mb12" id="rfTabs"><button data-m="0" class="on">Scanner 讀入</button><button data-m="1">兩個字串常值</button><button data-m="2">new String(…)</button></div>
+    <div class="grid g-6-4" style="gap:22px">
+      <div class="stack" style="gap:10px">
+        <div class="code sm nonum"><pre data-done="1" id="rfCode"></pre></div>
+        <div class="card flat" style="padding:6px 10px"><div class="refmap" id="rfMap"></div></div>
       </div>
-      <div style="text-align:center">
-        <div class="mono" style="font-size:25px;color:var(--bad);font-weight:700">==</div>
-        <div class="small muted mt4">是同一張紙嗎？</div>
-        <div class="pill r mt8">false</div>
-        <div class="hr" style="margin:12px 0"></div>
-        <div class="mono" style="font-size:17px;color:var(--good);font-weight:700">.equals()</div>
-        <div class="small muted mt4">寫的字一樣嗎？</div>
-        <div class="pill g mt8">true</div>
-      </div>
-      <div style="text-align:center">
-        <div class="paper"><div class="ttl">物件 B</div><div class="val">Amy</div><div class="ref">程式裡直接寫的那一份</div></div>
-        <div class="small mt8 mono muted">"Amy"</div>
-      </div>
-    </div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div class="card warn">
-        <div class="lbl">原因</div>
-        <p class="small mb0">String 屬於<b>參考型態</b>（不在八種基本型態之列）。變數儲存的並非文字本身，而是該物件的<b>記憶體位址</b>。<br>因此 <code class="inl">==</code> 比較的是<b>位址</b>，<code class="inl">equals()</code> 比較的才是<b>內容</b>。</p>
-      </div>
-      <div class="card">
-        <div class="lbl">== 偶然成立的情形</div>
-        <div class="code xs nonum mb8"><pre>String a = "Amy";
-String b = "Amy";
-a == b   // true</pre></div>
-        <p class="xsmall mb0">編譯期可決定的字串常值會共用字串池（string pool）中的同一個物件，故 == 恰好成立。此行為不可作為依據，比較內容一律使用 equals()。</p>
+      <div class="stack" style="gap:10px">
+        <div class="card">
+          <div class="row mid" style="gap:10px"><span class="mono" style="min-width:118px">a == b</span><span id="rfEq"></span></div>
+          <div class="small muted mt4">是同一個物件（同一個位址）嗎？</div>
+          <div class="hr"></div>
+          <div class="row mid" style="gap:10px"><span class="mono" style="min-width:118px">a.equals(b)</span><span id="rfEe"></span></div>
+          <div class="small muted mt4">內容（寫的字）一樣嗎？</div>
+        </div>
+        <p class="small mb0" id="rfWhy" style="min-height:66px"></p>
       </div>
     </div>
   </div>
-  <div class="s-foot">這正是 <code class="inl">==</code> 容易被誤用的原因：以常值測試時可能因字串池而恰好成立，<b>但經由 Scanner 讀入的字串必為新建立的物件</b>。</div>
+  <div class="s-foot">String 是<b>參考型態</b>，變數存的是物件的<b>位址</b>：<code class="inl">==</code> 比位址，<code class="inl">equals()</code> 才比內容。字串池讓常值的 == 偶然成立，不可作為依據。</div>
 </section>
 
 <!-- 11 寫法 -->
@@ -340,9 +358,9 @@ System.out.println(1.1 * 3 == 3.3);
 
 <!-- 14 為什麼 -->
 <section class="slide" data-title="浮點數的表示誤差">
-  <div class="s-head"><p class="eyebrow">小數比較</p><h2>部分十進位小數無法以二進位精確表示</h2></div>
+  <div class="s-head tight"><p class="eyebrow">小數比較</p><h2>部分十進位小數無法以二進位精確表示<small>點選不同的小數，比較能否精確儲存</small></h2></div>
   <div class="s-body">
-    <div class="grid g2 mb16" style="gap:22px">
+    <div class="grid g2 mb12" style="gap:22px">
       <div class="card">
         <div class="lbl">十進位表示法</div>
         <div class="mono mt8" style="font-size:21px">1 ÷ 3 = 0.3333…</div>
@@ -359,10 +377,13 @@ System.out.println(1.1 * 3 == 3.3);
       </div>
     </div>
     <div class="card flat">
-      <div class="lbl">0.1 的二進位展開（超出位元數的部分被截斷）</div>
+      <div class="row mid wrap" style="gap:10px">
+        <div class="lbl mb0">二進位展開</div>
+        <div class="chips" id="bitChips"><button class="on">0.1</button><button>0.2</button><button>0.3</button><button>0.5</button><button>0.25</button><button>0.75</button><button>0.625</button></div>
+      </div>
       <div class="bits mt8" id="bitRow"></div>
+      <p class="small mt8 mb0" id="bitMsg"></p>
     </div>
-    <div class="note mt12">double 儲存的是<b>近似值</b>，誤差量級約為 10⁻¹⁷。由於 <code class="inl">==</code> 要求兩值在位元層級完全相同，故比較結果為 false。</div>
   </div>
   <div class="s-foot">0.5、0.25 等分母為 2 的冪次的小數可被精確表示，因此<b>並非所有浮點運算都會產生誤差</b>。但何者精確不易由字面判斷，故慣例上一律避免以 == 比較浮點數。</div>
 </section>
@@ -397,30 +418,19 @@ System.out.println(1.1 * 3 == 3.3);
 
 <!-- 16 三個錯 -->
 <section class="slide" data-title="浮點數比較：三類常見錯誤">
-  <div class="s-head"><p class="eyebrow">小數比較</p><h2>三個容易錯的地方</h2></div>
+  <div class="s-head tight"><p class="eyebrow">小數比較</p><h2>三個容易錯的地方<small>選一組 a、b，比較四種寫法的判斷結果</small></h2></div>
   <div class="s-body">
-    <div class="grid g3" style="gap:14px">
-      <div>
-        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">1</span><b>直接用 ==</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>if (a == 0.3)</pre></div></div>
-        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>Math.abs(a - 0.3) < 1e-9</pre></div></div>
-        <p class="xsmall mt8 mb0">算出來的小數幾乎都帶一點誤差，<code class="inl">==</code> 很容易失敗。</p>
-      </div>
-      <div>
-        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">2</span><b>忘了 Math.abs</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>a - b < 1e-9</pre></div></div>
-        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>Math.abs(a - b) < 1e-9</pre></div></div>
-        <p class="xsmall mt8 mb0">a = 1、b = 5：<code class="inl">1 − 5 = −4</code>，比 1e-9 小，<b>竟然算「相等」</b>。少了絕對值，<b>什麼都「相等」</b>。</p>
-      </div>
-      <div>
-        <div class="row mid mb8"><span class="n alt" style="display:inline-flex">3</span><b>eps 打錯</b></div>
-        <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>1e9   → 十億</pre></div></div>
-        <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>1e-9  → 0.000000001</pre></div></div>
-        <p class="xsmall mt8 mb0"><b>少了負號</b>，門檻變成十億，什麼都「相等」。</p>
-      </div>
+    <div class="row mid wrap mb12" style="gap:10px">
+      <span class="lbl mb0">測試資料</span>
+      <div class="chips" id="feSet"><button data-k="0" class="on">a = 0.1 + 0.2，b = 0.3</button><button data-k="1">a = 1，b = 5</button><button data-k="2">a = 5，b = 1</button><button data-k="3">a = 2.5，b = 2.5</button></div>
     </div>
-    <div class="note mt16">第 2 與第 3 項的徵狀相同：所有比較皆判定為相等。出現此現象時應優先檢查絕對值與門檻的寫法。</div>
+    <table class="t compact" id="feTab"></table>
+    <div class="grid g2 mt12" style="gap:16px">
+      <div class="card warn" style="padding:10px 14px"><div class="lbl">正確寫法</div><code class="inl">Math.abs(a - b) &lt; 1e-9</code><p class="xsmall mt4 mb0">兩數的距離（取絕對值）小於一個很小的門檻，就視為相等。</p></div>
+      <p class="small mb0" id="feWhy" style="align-self:center"></p>
+    </div>
   </div>
+  <div class="s-foot">第 2 與第 3 項的徵狀相同：<b>不相等的數也被判定為相等</b>。出現此現象時應優先檢查絕對值與門檻的寫法。</div>
 </section>
 
 <!-- 17 整理 -->
@@ -451,12 +461,45 @@ b = temp;</pre></div>
   <div class="s-foot">期中複習單元將彙整前半學期的重點與常見錯誤。</div>
 </section>
 
+<!--  自我檢測 -->
+<section class="slide" data-title="自我檢測：7 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：7 題<small>作答後立即顯示解析</small></h2></div>
+  <div class="s-body">
+    <div class="row mid mb12" style="gap:12px">
+      <div id="quizDots"></div>
+      <span class="step-count" id="quizCount"></span>
+      <button class="btn sm" id="quizPrev">◀ 上一題</button>
+      <button class="btn pri sm" id="quizNext">下一題 ▶</button>
+      <button class="btn sm" id="quizReset">↺ 重做</button>
+      <span class="small" id="quizScore" style="margin-left:auto;font-weight:700"></span>
+    </div>
+    <div class="grid g-5-7" style="gap:20px">
+      <div>
+        <div class="code sm nonum" id="quizCode"><pre data-done="1"></pre></div>
+        <p class="small mt8 mb0" id="quizQ" style="font-weight:700;font-size:15.5px"></p>
+      </div>
+      <div>
+        <div id="quizOpts"></div>
+        <div class="card slot" id="quizWhy" style="padding:11px 14px;height:132px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot">期中複習單元將彙整前半學期的重點與常見錯誤。</div>
+</section>
+
 </div></div>
 
 <script src="assets/deck.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
+  function tabs(host, fn){
+    host.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-m]'); if(!b) return;
+      $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); });
+      fn(b.dataset.m);
+    });
+  }
 
   function cups(host, state, actives){
     host.innerHTML=['a','b','temp'].map(function(k){
@@ -590,11 +633,29 @@ b = temp;</pre></div>
   /* ---- 14 bits ---- */
   (function(){
     var row=$('#bitRow'); if(!row) return;
-    var pat='0.0001100110011001100110011001100110011001100110011001101';
-    var html='';
-    pat.split('').forEach(function(c,i){ html+='<span'+(i>40?' class="cut"':'')+'>'+c+'</span>'; });
-    html+='<span class="cut">…</span>';
-    row.innerHTML=html;
+    function draw(txt){
+      var dec=txt.split('.')[1]||'', den=Math.pow(10,dec.length), n=parseInt(dec,10)||0, bits='', exact=false, first=-1;
+      for(var i=0;i<56;i++){ n*=2; var b=n>=den?1:0; if(b){ n-=den; if(first<0) first=i; } bits+=b; if(n===0){ exact=true; break; } }
+      var html='<span style="border:none;background:none;width:auto">0.</span>';
+      bits.split('').forEach(function(c,i){ html+='<span'+(!exact&&first>=0&&i>first+52?' class="cut"':'')+'>'+c+'</span>'; });
+      if(!exact) html+='<span class="cut">…</span>';
+      row.innerHTML=html;
+      var v=parseFloat(txt);
+      function exactDec(x){
+        var dv=new DataView(new ArrayBuffer(8)); dv.setFloat64(0,x);
+        var hi=dv.getUint32(0), lo=dv.getUint32(4), ex=(hi>>>20)&0x7ff;
+        var m=(BigInt(hi&0xfffff)<<BigInt(32))|BigInt(lo); if(ex) m=m|(BigInt(1)<<BigInt(52));
+        var e=(ex||1)-1075, den=BigInt(1)<<BigInt(-e), ip=m/den, rem=m%den, out=ip.toString()+'.';
+        for(var i=0;i<28&&rem>BigInt(0);i++){ rem=rem*BigInt(10); out+=(rem/den).toString(); rem=rem%den; }
+        return out+(rem>BigInt(0)?'…':'');
+      }
+      $('#bitMsg').innerHTML=exact
+        ? '<span style="color:var(--good)">✓ '+txt+' = 分母為 2 的冪次，<b>'+bits.length+' 位就結束</b>，可以精確儲存。</span>'
+        : '<span style="color:var(--bad)">✗ '+txt+' 是<b>無限循環</b>的二進位小數，超過 52 位被截斷。</span>實際存的是 <code class="inl">'+exactDec(v)+'</code>';
+    }
+    $('#bitChips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+      $$('#bitChips button').forEach(function(x){ x.classList.toggle('on',x===b); }); draw(b.textContent); });
+    draw('0.1');
   })();
 
   /* ---- 15 eps ---- */
@@ -617,6 +678,106 @@ b = temp;</pre></div>
         '\n<span class="cursor"></span>';
     }
     ['#epA','#epB','#epN'].forEach(function(s){ $(s).addEventListener('input',draw); }); draw();
+  })();
+
+  /* ===== 字串：三種建立方式 ===== */
+  (function(){
+    var host=$('#rfTabs'); if(!host) return;
+    var M=[
+      {code:'String a = sc.next();   // 輸入 Amy\nString b = "Amy";', same:false, la:'Scanner 新做的', lb:'字串池',
+       why:'Scanner 讀進來的字串一定是<b>新建立</b>的物件，和程式裡的 "Amy" 位址不同，所以 <code class="inl">==</code> 是 false。'},
+      {code:'String a = "Amy";\nString b = "Amy";', same:true, la:'字串池', lb:'',
+       why:'兩個相同的<b>字串常值</b>共用字串池裡的同一個物件，所以 <code class="inl">==</code> <b>偶然</b>成立。不能依賴這個行為。'},
+      {code:'String a = "Amy";\nString b = new String("Amy");', same:false, la:'字串池', lb:'new 新做的',
+       why:'<code class="inl">new</code> 一定建立新物件，內容相同但位址不同。比較內容一律用 <code class="inl">equals()</code>。'}
+    ];
+    function draw(k){
+      var m=M[k];
+      $('#rfCode').innerHTML=Deck.hl(m.code);
+      var paper=function(t,sub){ return '<div class="paper" style="padding:8px 14px"><div class="ttl">'+t+'</div><div class="val" style="font-size:20px">Amy</div>'+(sub?'<div class="ref">'+sub+'</div>':'')+'</div>'; };
+      var svg = m.same
+        ? '<svg viewBox="0 0 90 140"><path d="M0 30 C45 30 45 70 88 70" stroke="#c05f1d" stroke-width="2.5" fill="none" marker-end="url(#ah)"/><path d="M0 110 C45 110 45 70 88 70" stroke="#2d6e78" stroke-width="2.5" fill="none" marker-end="url(#ah2)"/>'
+        : '<svg viewBox="0 0 90 140"><path d="M0 30 L88 30" stroke="#c05f1d" stroke-width="2.5" fill="none" marker-end="url(#ah)"/><path d="M0 110 L88 110" stroke="#2d6e78" stroke-width="2.5" fill="none" marker-end="url(#ah2)"/>';
+      svg+='<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#c05f1d"/></marker><marker id="ah2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8z" fill="#2d6e78"/></marker></defs></svg>';
+      $('#rfMap').innerHTML='<div class="rvars"><div class="rv">a<small>存位址</small></div><div class="rv">b<small>存位址</small></div></div>'+svg+
+        '<div class="objs">'+(m.same?paper('同一個物件',m.la):paper('物件 A',m.la)+paper('物件 B',m.lb))+'</div>';
+      $('#rfEq').innerHTML='<span class="pill '+(m.same?'g':'r')+'">'+m.same+'</span>';
+      $('#rfEe').innerHTML='<span class="pill g">true</span>';
+      $('#rfWhy').innerHTML=m.why;
+    }
+    tabs(host,function(m){ draw(+m); });
+    draw(0);
+  })();
+
+  /* ===== 浮點數比較：四種寫法 ===== */
+  (function(){
+    var tab=$('#feTab'); if(!tab) return;
+    var D=[[0.1+0.2,0.3,'0.1 + 0.2','0.3',true],[1,5,'1','5',false],[5,1,'5','1',false],[2.5,2.5,'2.5','2.5',true]];
+    var F=[['a == b',function(a,b){return a===b;},'直接用 =='],['Math.abs(a - b) < 1e-9',function(a,b){return Math.abs(a-b)<1e-9;},'正確寫法'],
+           ['a - b < 1e-9',function(a,b){return a-b<1e-9;},'② 忘了 Math.abs'],['Math.abs(a - b) < 1e9',function(a,b){return Math.abs(a-b)<1e9;},'③ eps 少了負號']];
+    function draw(k){
+      var d=D[k];
+      tab.innerHTML='<thead><tr><th>寫法</th><th></th><th>判斷結果</th><th>對不對</th></tr></thead><tbody>'+F.map(function(f,i){
+        var r=f[1](d[0],d[1]), right=r===d[4];
+        return '<tr'+(i===1?' class="hl"':'')+'><td class="m">'+esc(f[0])+'</td><td class="xsmall muted">'+f[2]+'</td><td><span class="tf '+(r?'t':'f')+'">'+r+'</span></td><td class="verd" style="color:'+(right?'var(--good)':'var(--bad)')+'">'+(right?'✓ 正確':'✗ 判斷錯誤')+'</td></tr>';
+      }).join('')+'</tbody>';
+      $('#feWhy').innerHTML=d[4]?'a 實際是 <code class="inl">'+d[0]+'</code>，'+(d[0]===d[1]?'與 b 完全相同。':'和 b 差了一點點，<b>== 判斷為不相等</b>。'):'a 與 b 明顯不相等，但<b>少了絕對值</b>或<b>門檻寫成 1e9</b> 的寫法仍判斷為「相等」。';
+      $$('#feSet button').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===k); });
+    }
+    $('#feSet').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(b) draw(+b.dataset.k); });
+    draw(0);
+  })();
+
+  /* ===== 自我檢測 ===== */
+  (function(){
+    var host=$('#quizOpts'); if(!host) return;
+    var Q=[
+      {code:'int a = 3, b = 5;\na = b;\nb = a;\nSystem.out.println(a + " " + b);', q:'印出什麼？', o:['5 3','3 5','5 5','3 3'], a:2,
+       why:'<code class="inl">a = b</code> 之後 a 的 3 已經被覆蓋成 5，再 <code class="inl">b = a</code> 也是 5。交換需要 <b>temp 暫存</b>。'},
+      {code:'String s = sc.next();   // 輸入 Amy\nSystem.out.println(s == "Amy");', q:'印出什麼？', o:['true','false','Amy','編譯錯誤'], a:1,
+       why:'Scanner 讀入的是<b>新物件</b>，== 比的是位址，與常值 "Amy" 不是同一個物件，所以 false。'},
+      {code:'String s = sc.next();   // 輸入 Amy\nSystem.out.println(s.equals("Amy"));', q:'印出什麼？', o:['true','false','Amy','編譯錯誤'], a:0,
+       why:'<code class="inl">equals()</code> 比的是<b>內容</b>，兩者都是 Amy，所以 true。'},
+      {code:'System.out.println("YES".equalsIgnoreCase("yes"));', q:'印出什麼？', o:['false','編譯錯誤','YES','true'], a:3,
+       why:'<code class="inl">equalsIgnoreCase</code> 比較內容時<b>不分大小寫</b>，所以 true。'},
+      {code:'System.out.println(0.1 + 0.2 == 0.3);', q:'印出什麼？', o:['true','false','0.3','編譯錯誤'], a:1,
+       why:'<code class="inl">0.1 + 0.2</code> 實際是 0.30000000000000004，與 0.3 不完全相同，<b>==</b> 為 false。'},
+      {code:'double a = 1, b = 5;\nSystem.out.println(a - b < 1e-9);', q:'印出什麼？', o:['true','false','-4.0','編譯錯誤'], a:0,
+       why:'<code class="inl">1 - 5 = -4</code>，比 1e-9 小，所以 true —— <b>忘了 Math.abs</b>，不相等的數也被判為相等。'},
+      {code:'', q:'判斷兩個 double 是否「相等」，最恰當的寫法是？', o:['a == b','a.equals(b)','Math.abs(a - b) < 1e-9','a - b == 0'], a:2,
+       why:'浮點數存的是近似值，要看兩數的<b>距離</b>是否小於一個很小的門檻。'}
+    ];
+    var k=0, ans=new Array(Q.length).fill(null);
+    function draw(){
+      var q=Q[k];
+      var pre=$('#quizCode').querySelector('pre');
+      if(q.code){ $('#quizCode').style.display=''; pre.innerHTML=Deck.hl(q.code); } else $('#quizCode').style.display='none';
+      $('#quizQ').innerHTML=q.q;
+      host.innerHTML=q.o.map(function(o,i){
+        var cls='';
+        if(ans[k]!=null){ if(i===q.a) cls='right'; else if(i===ans[k]) cls='wrong'; }
+        return '<button class="qopt '+cls+'" data-i="'+i+'"'+(ans[k]!=null?' disabled':'')+'>'+String.fromCharCode(65+i)+'.　'+esc(o)+'</button>';
+      }).join('');
+      var why=$('#quizWhy');
+      if(ans[k]!=null){
+        why.style.display='';
+        why.innerHTML='<div class="lbl">'+(ans[k]===q.a?'<span style="color:var(--good)">✓ 答對了</span>':'<span style="color:var(--bad)">✗ 再想一次</span>')+'</div><p class="small mb0">'+q.why+'</p>';
+      } else why.style.display='none';
+      $('#quizDots').innerHTML=Q.map(function(_,i){
+        var c=ans[i]==null?'':(ans[i]===Q[i].a?'ok':'no');
+        return '<span class="qdot '+c+'"></span>';
+      }).join('');
+      $('#quizCount').textContent=(k+1)+' / '+Q.length;
+      $('#quizPrev').disabled=k===0; $('#quizNext').disabled=k>=Q.length-1;
+      var done=ans.filter(function(x){return x!=null}).length;
+      var ok=ans.filter(function(x,i){return x===Q[i].a}).length;
+      $('#quizScore').innerHTML=done?'答對 <span style="color:var(--good)">'+ok+'</span> / 已作答 '+done:'';
+    }
+    host.addEventListener('click',function(e){ var b=e.target.closest('button[data-i]'); if(!b||ans[k]!=null) return; ans[k]=+b.dataset.i; draw(); });
+    $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
+    $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
+    $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
+    draw();
   })();
 })();
 </script>
