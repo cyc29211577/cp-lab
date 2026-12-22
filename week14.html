@@ -155,24 +155,29 @@ a.length = 10;   // 不能改，length 是唯讀的</pre></div>
       </div>
       <div class="cmp good">
         <h4>想變大，只能「重新做一個再搬過去」</h4>
-        <div class="code xs nonum"><pre>a = Arrays.copyOf(a, 10);   // 新陣列 + 搬資料 + 改指向</pre></div>
+        <div class="code xs nonum"><pre>// 建立新陣列、搬資料、a 改指向它
+a = Arrays.copyOf(a, 10);</pre></div>
       </div>
     </div>
     <div class="grid g-6-4" style="gap:20px">
       <div class="card">
-        <div class="lbl">數量不固定時：開大一點，另外記筆數 count</div>
-        <div class="row mid mt8 mb8" style="gap:8px">
-          <input type="number" id="cpV" value="50" style="width:70px">
+        <div class="lbl">做法 1　開大一點，另外記筆數 count</div>
+        <div class="row mid mt8 mb8 wrap" style="gap:8px">
+          <input type="number" id="cpV" value="50" style="width:64px">
           <button class="btn pri sm" id="cpAdd">加入一筆</button>
           <button class="btn sm" id="cpGrow">擴充成 2 倍</button>
           <button class="btn sm" id="cpReset">↺</button>
+          <span class="mono small nowrap" style="margin-left:auto">a.length = <b id="cpLen"></b>　count = <b id="cpCnt" style="color:var(--accent)"></b></span>
         </div>
         <div class="arr" id="cpArr" style="flex-wrap:wrap"></div>
-        <p class="xsmall mt8 mb0" id="cpMsg"></p>
+        <p class="xsmall mt8 mb0" id="cpMsg" style="min-height:34px"></p>
       </div>
       <div class="stack" style="gap:10px">
-        <div class="boxes"><div class="box"><div class="cap">a.length</div><div class="val" id="cpLen"></div></div><div class="box active"><div class="cap">count</div><div class="val" id="cpCnt"></div></div></div>
-        <div class="note teal">迴圈條件要用 <code class="inl">i &lt; count</code>，不是 <code class="inl">a.length</code>。可自動增減長度的是 <b>ArrayList</b>，它把「不夠就重新配置並搬移」包裝起來。</div>
+        <div class="card warn"><div class="lbl">做法 2　先問、再開（最常見）</div>
+          <div class="code xs nonum mt4"><pre>int n = sc.nextInt();
+int[] a = new int[n];</pre></div>
+          <p class="xsmall mt4 mb0">題目通常會先提供元素個數 n。</p></div>
+        <div class="note teal">可自動增減長度的是 <b>ArrayList</b>，它把「不夠就重新配置並搬移」包裝起來。</div>
       </div>
     </div>
   </div>
@@ -689,8 +694,8 @@ for (int i = 0; i &lt; n - 1; i++) {
         <div class="row mid mb8" style="gap:8px"><span class="lbl mb0">實測</span><span class="mono small" id="ccArr"></span>
           <div class="chips" style="margin-left:auto" id="ccPre"><button data-m="r" class="on">隨機</button><button data-m="s">已排好</button><button data-m="v">完全相反</button></div></div>
         <div class="cnt" id="ccOut"></div>
+        <p class="xsmall mt8 mb0">兩者都是巢狀迴圈、外層最多跑 n−1 趟，資料多時<b>都很慢</b>；實務上改用 <code class="inl">Arrays.sort()</code>，它用的是快很多的演算法。</p>
       </div>
-
     </div>
   </div>
   <div class="s-foot"><b>Bubble 看鄰居、邊走邊換；Selection 看全場、走完才換。</b>常見的題型為「某組資料經 Bubble Sort 執行第一趟後的狀態」，只需依序模擬該趟的比較與交換即可，不必完成整個排序。</div>
@@ -1376,7 +1381,7 @@ for (int i = 0; i &lt; n - 1; i++) {
   (function(){
     if(!$('#cpArr')) return;
     var a, count;
-    function reset(){ a=[0,0,0,0]; count=0; draw('<code class="inl">int[] a = new int[4]; int count = 0;</code>'); }
+    function reset(){ a=[0,0,0,0]; count=0; draw('一開始 <code class="inl">count = 0</code>。走訪時條件要用 <code class="inl">i &lt; count</code>，不是 <code class="inl">a.length</code>。'); }
     function draw(msg){
       $('#cpArr').innerHTML=cells(a,{w:44,empty:a.map(function(_,i){return i;}).filter(function(i){return i>=count;})});
       $('#cpLen').textContent=a.length; $('#cpCnt').textContent=count; $('#cpMsg').innerHTML=msg||'';

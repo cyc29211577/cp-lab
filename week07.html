@@ -805,7 +805,7 @@ System.out.println("結束");</pre>
   (function(){
     var res=$('#ctRes'); if(!res) return;
     var C=[['7 > 3.5','true','int 先自動轉成 double（7.0）再比較。'],['5 == 5.0','true','5 轉成 5.0 後兩者相等。'],
-      ['"abc" > "abd"',null,'編譯錯誤：The operator &gt; is undefined for the argument type(s) String, String。字串不能用 &gt; &lt; 比大小。'],
+      ['"abc" > "abd"',null,'編譯錯誤：The operator &gt; is undefined for the argument type(s) java.lang.String, java.lang.String。字串不能用 &gt; &lt; 比大小。'],
       ['true > false',null,'編譯錯誤：boolean 沒有大小之分，只能用 == 或 !=。'],
       ['true == false','false','boolean 可以用 == 比較是否相同。'],
       ["'a' < 'b'",'true','比的是字元編號：\'a\' 是 97、\'b\' 是 98。'],["'A' < 'a'",'true','\'A\' 是 65、\'a\' 是 97，<b>大寫比小寫小</b>。'],
@@ -845,9 +845,9 @@ System.out.println("結束");</pre>
        why:'分號成了 if 的<b>空本體</b>，後面的 { } 變成獨立區塊，<b>不論分數都會印「及格」</b>。不會報錯，最難發現。'},
       {bad:'if (score >= 60)\n    System.out.println("及格");\n    System.out.println("恭喜");', good:'if (score >= 60) {\n    System.out.println("及格");\n    System.out.println("恭喜");\n}',
        run:function(n){ return [(n>=60?'及格\n':'')+'恭喜', n>=60?'及格\n恭喜':'']; },
-       why:'沒有大括號時，if 只管<b>下一個敘述</b>；第二行縮排看起來在裡面，其實<b>無條件執行</b>。'},
+       why:'沒有大括號時，if 只管<b>下一個敘述</b>；第二行縮排看起來在裡面，其實<b>無條件執行</b>。所以一律加上大括號。'},
       {bad:'if (score >= 60) {\n    System.out.println("及格");\n} else (score < 60) {\n    System.out.println("不及格");\n}', good:'if (score >= 60) {\n    System.out.println("及格");\n} else {\n    System.out.println("不及格");\n}',
-       run:function(n){ return [null, n>=60?'及格':'不及格']; }, err:'Syntax error on token "else", delete this token',
+       run:function(n){ return [null, n>=60?'及格':'不及格']; }, err:'Syntax error, insert "AssignmentOperator Expression" to complete Assignment',
        why:'<code class="inl">else</code> 後面<b>不能放條件</b>：其他情況都進 else。真的要條件就寫 <code class="inl">else if</code>。'}
     ];
     function out(el, t, err){

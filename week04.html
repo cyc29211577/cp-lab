@@ -214,7 +214,7 @@ System.out.println(r);   // 4.0</pre></div>
           <div class="chips" id="rtVar"><button data-m="int">int</button><button data-m="long">long</button><button data-m="double" class="on">double</button></div></div>
         <div class="code sm nonum"><pre data-done="1" id="rtCode"></pre></div>
         <div class="card slot" id="rtMsg" style="padding:11px 14px;height:118px"></div>
-        <div class="note"><code class="inl">round</code> 回傳 <b>long</b> 是個小陷阱：用 int 接要寫成 <code class="inl">(int) Math.round(3.7)</code>。</div>
+        <div class="note" id="rtNote"></div>
       </div>
     </div>
   </div>
@@ -283,7 +283,7 @@ System.out.println(r);   // 4.0</pre></div>
           <span class="mono small">",</span><input type="text" id="pxArg" style="width:130px;font-family:var(--mono)" spellcheck="false"><span class="mono small">);</span>
         </div>
         <div class="row mid wrap" style="gap:6px"><span class="xsmall muted">常見錯誤：</span>
-          <div class="chips" id="pxBad"><button data-k="8">%d 配 3.5</button><button data-k="9">%f 配 18</button><button data-k="10">少了引數</button><button data-k="11">%.2f 配 2.0</button></div></div>
+          <div class="chips" id="pxBad"><button data-k="8">%d 配 3.5</button><button data-k="9">%f 配 18</button><button data-k="10">少了引數</button><button data-k="11">%.2d</button></div></div>
         <div class="lbl mb0">Console</div>
         <div class="pfout" id="pxOut"></div>
         <p class="small mb0" id="pxWhy" style="min-height:44px"></p>
@@ -445,20 +445,22 @@ public class Main {
     <div class="grid g2" style="gap:22px">
       <div class="stack" style="gap:9px">
         <div class="row mid" style="gap:8px"><span class="pill r">陷阱 1</span><b>整數 ÷ 整數 ＝ 整數</b></div>
-        <div class="row mid" style="gap:8px"><span class="small">華氏 f =</span><input type="number" id="t1F" value="100" style="width:80px"><span class="small muted">轉成攝氏</span></div>
+        <div class="row mid" style="gap:8px"><span class="small">華氏</span><select id="t1T" style="font-family:var(--mono)"><option>double</option><option>int</option></select><span class="small">f =</span><input type="number" id="t1F" value="100" style="width:80px"><span class="small muted">轉成攝氏</span></div>
         <div class="chips" id="t1Ops"><button data-m="0" class="on">5 / 9 * (f - 32)</button><button data-m="1">(f - 32) * 5 / 9</button><button data-m="2">5.0 / 9 * (f - 32)</button></div>
         <div class="code sm nonum"><pre data-done="1" id="t1Code"></pre></div>
-        <div class="row mid" style="gap:12px"><span class="res" id="t1Res"></span><span class="small" id="t1Why"></span></div>
+        <div class="res" id="t1Res" style="line-height:1.2"></div>
+        <p class="small mb0" id="t1Why" style="min-height:44px"></p>
       </div>
       <div class="stack" style="gap:9px">
         <div class="row mid" style="gap:8px"><span class="pill r">陷阱 2</span><b>同一級由左往右算</b></div>
         <div class="row mid" style="gap:8px"><span class="small">體重 w =</span><input type="number" id="t2W" value="60" style="width:70px"><span class="small">身高 h =</span><input type="number" id="t2H" value="1.6" step="0.01" style="width:70px"></div>
         <div class="chips" id="t2Ops"><button data-m="0" class="on">w / h * h</button><button data-m="1">w / (h * h)</button><button data-m="2">w / h / h</button></div>
         <div class="code sm nonum"><pre data-done="1" id="t2Code"></pre></div>
-        <div class="row mid" style="gap:12px"><span class="res" id="t2Res"></span><span class="small" id="t2Why"></span></div>
+        <div class="res" id="t2Res" style="line-height:1.2"></div>
+        <p class="small mb0" id="t2Why" style="min-height:44px"></p>
       </div>
     </div>
-    <div class="note mt16"><b>原則</b>　公式中出現除法時，先檢查兩側是否都是整數；分母不是單一數字就加括號。</div>
+    <div class="note mt16"><b>原則</b>　公式中出現除法時，先檢查兩側是否都是整數；分母不是單一數字就加括號。溫度可能有小數，<code class="inl">f</code> 宣告成 <b>double</b> 最保險。</div>
   </div>
 </section>
 
@@ -827,6 +829,8 @@ public class Main {
       $('#rtCode').innerHTML=Deck.hl(v+' n = '+r[0]+';\nSystem.out.println(n);');
       $$('tr[data-k]',tab).forEach(function(x){ x.classList.toggle('pick',+x.dataset.k===k); });
       $$('#rtVar button').forEach(function(b){ b.classList.toggle('on',b.dataset.m===v); });
+      $('#rtNote').innerHTML=k===5?'<b>型態提升</b>：<code class="inl">8.0</code> 是 double，另一個 int 會先放寬成 double，所以結果是 8.0。<b>只要有一個是浮點數，結果就是浮點數</b>。'
+        :'<code class="inl">round</code> 回傳 <b>long</b> 是個小陷阱：用 int 接要寫成 <code class="inl">(int) Math.round(3.7)</code>。';
       if(ok){
         $('#rtMsg').innerHTML='<div class="lbl" style="color:var(--good)">✓ 可以編譯</div><p class="small mb0">回傳 <b>'+r[1]+'</b>，放進 <b>'+v+'</b>（範圍較大）沒問題，印出 <code class="inl">'+show(r[2],v)+'</code>。'+
           (v!==r[1]?'<br><span class="muted">型態自動<b>放寬</b>為 '+v+'。</span>':'')+'</p>';
@@ -844,7 +848,7 @@ public class Main {
   (function(){
     var tab=$('#pxTab'); if(!tab) return;
     var P=[['%d 歲%n','18'],['%f%n','3.14159'],['%.3f%n','Math.PI'],['%s 你好%n','"Amy"'],['%c%n',"'A'"],['Hi%n',''],['%d%%%n','85'],['%5d|%n','42'],
-           ['%d%n','3.5'],['%f%n','18'],['%d 和 %d%n','3'],['%.2f%n','2.0']];
+           ['%d%n','3.5'],['%f%n','18'],['%d 和 %d%n','3'],['%.2d%n','18']];
     function lit(v){ v=v.trim(); if(v==='') return null;
       if(v==='Math.PI') return {t:'Double',v:Math.PI};
       if(/^-?\d+$/.test(v)) return {t:'Integer',v:parseInt(v,10)};
@@ -925,28 +929,34 @@ public class Main {
   (function(){
     if(!$('#t1Ops')) return;
     var o1=0, o2=0;
-    function jd(x){ x=Math.round(x*1e10)/1e10; return Number.isInteger(x)?x+'.0':String(x); }
+    function jd(x){
+      if(isNaN(x)) return 'NaN'; if(!isFinite(x)) return x>0?'Infinity':'-Infinity';
+      if(x===0) return Object.is(x,-0)?'-0.0':'0.0';
+      var a=Math.abs(x), t; if(a>=1e-3&&a<1e7){ t=String(x); return t.indexOf('.')<0?t+'.0':t; }
+      t=x.toExponential().split('e'); return (t[0].indexOf('.')<0?t[0]+'.0':t[0])+'E'+Number(t[1]);
+    }
     function d1(){
-      var f=parseInt($('#t1F').value,10); if(isNaN(f)) f=0; var r, w;
-      if(o1===0){ r=0*(f-32); w='<code class="inl">5 / 9</code> 先算，整數相除得 <b>0</b>，乘什麼都是 0。'; }
-      else if(o1===1){ r=Math.trunc((f-32)*5/9); w='先乘再除，結果仍是<b>整數除法</b>，小數被捨去。'; }
-      else { r=5.0/9*(f-32); w='<code class="inl">5.0</code> 是 double，整個運算變成浮點數，結果正確。'; }
+      var dbl=$('#t1T').value==='double', f=dbl?parseFloat($('#t1F').value):parseInt($('#t1F').value,10), r, w, c; if(isNaN(f)) f=0;
+      if(o1===0){ r=0*(f-32); if(!dbl) r=0; c='bad'; w='<code class="inl">5 / 9</code> 先算，兩個整數相除得 <b>0</b>，乘什麼都是 0。'; }
+      else if(o1===1&&dbl){ r=(f-32)*5/9; c='good'; w='f 是 double，<code class="inl">(f - 32) * 5</code> 先變成小數，再除以 9 就不會捨去，<b>正確</b>。'; }
+      else if(o1===1){ r=Math.trunc((f-32)*5/9)+0; c='accent'; w='f 是 <b>int</b>，乘完還是整數，除以 9 時<b>小數被捨去</b>。把 f 改成 double 就對了。'; }
+      else { r=5.0/9*(f-32); c='good'; w='<code class="inl">5.0</code> 是 double，不論 f 是哪種型態都<b>正確</b>。'; }
       var code=['double c = 5 / 9 * (f - 32);','double c = (f - 32) * 5 / 9;','double c = 5.0 / 9 * (f - 32);'][o1];
-      $('#t1Code').innerHTML=Deck.hl('int f = '+f+';\n'+code);
-      $('#t1Res').textContent=jd(r); $('#t1Res').style.color=o1===2?'var(--good)':(o1===0?'var(--bad)':'var(--accent)'); $('#t1Why').innerHTML=w;
+      $('#t1Code').innerHTML=Deck.hl((dbl?'double f = '+jd(f):'int f = '+f)+';\n'+code);
+      $('#t1Res').textContent=jd(r); $('#t1Res').style.color='var(--'+c+')'; $('#t1Why').innerHTML=w;
     }
     function d2(){
       var w=parseFloat($('#t2W').value)||0, h=parseFloat($('#t2H').value)||1, r, why;
       if(o2===0){ r=w/h*h; why='由左往右：<code class="inl">(w / h) * h</code>，又變回 w。'; }
       else if(o2===1){ r=w/(h*h); why='括號先算 h²，正確。'; } else { r=w/h/h; why='連除兩次 h，也正確。'; }
       var code=['double bmi = w / h * h;','double bmi = w / (h * h);','double bmi = w / h / h;'][o2];
-      $('#t2Code').innerHTML=Deck.hl('double w = '+w+', h = '+h+';\n'+code);
-      $('#t2Res').textContent=jd(Math.round(r*100)/100); $('#t2Res').style.color=o2===0?'var(--bad)':'var(--good)'; $('#t2Why').innerHTML=why;
+      $('#t2Code').innerHTML=Deck.hl('double w = '+jd(w)+', h = '+jd(h)+';\n'+code);
+      $('#t2Res').textContent='約 '+r.toFixed(2); $('#t2Res').style.color=o2===0?'var(--bad)':'var(--good)'; $('#t2Why').innerHTML=why;
     }
     function pick(host,cb){ host.addEventListener('click',function(e){ var b=e.target.closest('button[data-m]'); if(!b) return;
       $$('button',host).forEach(function(x){ x.classList.toggle('on',x===b); }); cb(+b.dataset.m); }); }
     pick($('#t1Ops'),function(m){ o1=m; d1(); }); pick($('#t2Ops'),function(m){ o2=m; d2(); });
-    $('#t1F').addEventListener('input',d1); $('#t2W').addEventListener('input',d2); $('#t2H').addEventListener('input',d2);
+    $('#t1F').addEventListener('input',d1); $('#t1T').addEventListener('input',d1); $('#t2W').addEventListener('input',d2); $('#t2H').addEventListener('input',d2);
     d1(); d2();
   })();
 

@@ -347,7 +347,7 @@ System.out.println("結束");</pre>
         <div>while (i <select id="lwOp"><option>&lt;</option><option>&lt;=</option><option selected>&gt;</option><option>&gt;=</option><option>!=</option></select>
           <input type="number" id="lwEnd" value="0" style="width:62px">) {<span class="cm">　// ②</span></div>
         <div><span class="ind"></span>System.out.print(i + " ");</div>
-        <div><span class="ind"></span><select id="lwUp"><option>i++;</option><option>i--;</option><option>i += 2;</option><option>i -= 2;</option><option>i *= 2;</option><option>i /= 2;</option><option selected>i /= 10;</option><option value="none">// 忘了更新</option></select><span class="cm">　// ③</span></div>
+        <div><span class="ind"></span><select id="lwUp"><option value="++">i++</option><option value="--">i--</option><option value="+=">i +=</option><option value="-=">i -=</option><option value="*=">i *=</option><option value="/=">i /=</option><option value="none">// 忘了更新</option></select> <input type="number" id="lwN" value="10" style="width:58px"><span id="lwSc">;</span><span class="cm">　// ③</span></div>
         <div>}</div>
         <div>System.out.println(i);</div>
       </div>
@@ -533,7 +533,8 @@ System.out.println("分數是 " + score);</pre>
       <select id="lfOp"><option>&lt;</option><option selected>&lt;=</option><option>&gt;</option><option>&gt;=</option><option>!=</option></select>
       <input type="number" id="lfEnd" value="10" style="width:66px">
       <span class="mono">;</span>
-      <select id="lfUp"><option>i++</option><option>i--</option><option>i += 2</option><option>i += 3</option><option>i -= 2</option><option>i *= 2</option><option>i /= 2</option></select>
+      <select id="lfUp"><option value="++">i++</option><option value="--">i--</option><option value="+=">i +=</option><option value="-=">i -=</option><option value="*=">i *=</option><option value="/=">i /=</option></select>
+      <input type="number" id="lfN" value="2" style="width:58px">
       <span class="mono">) {</span>
     </div>
     <div class="grid g-6-4" style="gap:22px">
@@ -1123,82 +1124,72 @@ System.out.println(i);   // 6</pre></div>
 
   /* ===== 迴圈次數試算器（for / while 共用） ===== */
   function loopRun(i0, op, end, up){
+    // 以 Java 的 int 運算模擬；LIM 次內沒有結束才判定為停不下來
+    var m=/^i (\+|-|\*|\/)= (-?\d+)$/.exec(up), k=m?m[1]:'', n=m?parseInt(m[2],10):0;
+    if(up==='i++'){ k='+'; n=1; } if(up==='i--'){ k='-'; n=1; }
     function cond(i){
       if(op==='<') return i<end; if(op==='<=') return i<=end;
       if(op==='>') return i>end; if(op==='>=') return i>=end; return i!==end;
     }
-    function step(i){
-      switch(up){
-        case 'i++': return (i+1)|0; case 'i--': return (i-1)|0;
-        case 'i += 2': return (i+2)|0; case 'i += 3': return (i+3)|0; case 'i -= 2': return (i-2)|0;
-        case 'i *= 2': return Math.imul(i,2); case 'i /= 2': return (i/2)|0; case 'i /= 10': return (i/10)|0;
-      }
-      return i;
-    }
-    var seq=[], i=i0, inf=false, stuck=false;
+    var r={seq:[], cnt:0, i:i0, inf:false, ovf:false, cond:'i '+op+' '+end, why:''}, i=i0, LIM=2000000;
     while(cond(i)){
-      seq.push(i);
-      var n=step(i);
-      if(n===i){ inf=true; stuck=true; break; }
-      if(seq.length>=60){ inf=true; break; }
-      i=n;
+      if(r.seq.length<40) r.seq.push(i);
+      r.cnt++;
+      if(k==='/'&&n===0){ r.err='ArithmeticException: / by zero'; r.i=i; return r; }
+      var x = k==='+'?i+n : k==='-'?i-n : k==='*'?i*n : k==='/'?Math.trunc(i/n) : i;
+      var y = k==='*'?Math.imul(i,n) : x|0;
+      if(y!==x) r.ovf=true;
+      if(y===i){ r.inf=true; r.why=k?'更新後 i 仍是 '+i+'，不再改變':'本體裡沒有更新 i，i 一直是 '+i; break; }
+      i=y;
+      if(r.cnt>=LIM){
+        r.inf=true;
+        var d=k==='+'?n:(k==='-'?-n:0), up1=op==='<'||op==='<=', dn=op==='>'||op==='>=';
+        if((up1&&d>0)||(dn&&d<0)){ r.inf=false; r.many=true; }
+        else if((up1&&d<0)||(dn&&d>0)) r.why='更新的方向和條件相反，i 離終點越來越遠（要等 int 溢位，約 21 億次後才可能停）';
+        else if(op==='!=') r.why='i 一直沒有剛好等於 '+end;
+        else r.why='更新後 i 仍一直符合條件';
+        break;
+      }
     }
-    return {seq:seq, i:i, inf:inf, stuck:stuck, cond:'i '+op+' '+end};
+    r.i=i; return r;
   }
-  function loopShow(p, r, kind){
-    $('#'+p+'Seq').innerHTML=r.seq.length
-      ? r.seq.slice(0,36).map(function(x){ return '<span>'+x+'</span>'; }).join('')+(r.seq.length>36?'<span>…</span>':'')
-      : '<span class="small muted" style="border:none;background:none;padding:3px 0">（一次都沒有執行）</span>';
-    var why=$('#'+p+'Why');
-    if(r.inf){
-      $('#'+p+'Cnt').textContent='∞'; $('#'+p+'After').textContent='—';
-      why.innerHTML='<p class="small mb0" style="color:var(--bad)"><b>無窮迴圈</b>：'+
-        (r.stuck?'i 的值不再改變（'+(kind==='while'&&$('#lwUp').value==='none'?'本體裡沒有更新 i':'更新後仍是 '+r.i)+'），':'更新的方向無法讓條件變成 false，')+
-        '<code class="inl">'+esc(r.cond)+'</code> 永遠成立。</p>';
-    } else {
-      $('#'+p+'Cnt').textContent=r.seq.length; $('#'+p+'After').textContent=r.i;
-      why.innerHTML='<p class="small mb0">i = '+r.i+' 時 <code class="inl">'+esc(r.cond)+'</code> 為 false，迴圈結束。'+
-        (r.seq.length===0?'<br>初值就不符合條件，<b>for 與 while 一次都不會執行</b>（do-while 會執行一次）。':'')+'</p>';
-    }
+  function loopWhy(r){
+    if(r.err) return '<p class="small mb0" style="color:var(--bad)"><b>執行時發生例外</b>：'+r.err+'（除數不能是 0）。</p>';
+    if(r.many) return '<p class="small mb0">方向正確、最後會結束，但次數超過 200 萬次，試算器不再往下數。</p>';
+    if(r.inf) return '<p class="small mb0" style="color:var(--bad)"><b>無窮迴圈</b>：'+r.why+'，<code class="inl">'+esc(r.cond)+'</code> 一直成立。</p>';
+    return '<p class="small mb0">i = '+r.i+' 時 <code class="inl">'+esc(r.cond)+'</code> 為 false，迴圈結束。'+
+      (r.ovf?'<br>注意：i 超過 int 的範圍而<b>溢位</b>，變成了 '+r.i+'。':'')+
+      (r.cnt===0?'<br>初值就不符合條件，<b>for 與 while 一次都不會執行</b>（do-while 會執行一次）。':'')+'</p>';
   }
-  (function(){
-    if(!$('#lfSeq')) return;
-    var PRE=[['1 到 10',1,'<=',10,'i++'],['0 到 9（跑 n 次）',0,'<',10,'i++'],['倒數 10 到 1',10,'>=',1,'i--'],
-             ['偶數',0,'<=',10,'i += 2'],['倍增',1,'<',100,'i *= 2'],['方向錯了',0,'<',10,'i--'],['!= 跳過終點',0,'!=',10,'i += 3']];
-    $('#lfPre').innerHTML=PRE.map(function(x,k){ return '<button data-k="'+k+'">'+x[0]+'</button>'; }).join('');
+  function loopInt(id){ var v=parseInt($(id).value,10); return isNaN(v)?0:Math.max(-2147483648,Math.min(2147483647,v)); }
+  function loopCalc(p, PRE, first){
+    var ids=['Init','Op','End','Up','N'].map(function(x){ return '#'+p+x; });
+    if(!$('#'+p+'Seq')) return;
+    $('#'+p+'Pre').innerHTML=PRE.map(function(x,k){ return '<button data-k="'+k+'">'+x[0]+'</button>'; }).join('');
+    function mark(k){ $$('#'+p+'Pre button').forEach(function(b){ b.classList.toggle('on',+b.dataset.k===k); }); }
     function draw(){
-      var i0=parseInt($('#lfInit').value,10), end=parseInt($('#lfEnd').value,10);
-      if(isNaN(i0)) i0=0; if(isNaN(end)) end=0;
-      loopShow('lf', loopRun(i0,$('#lfOp').value,end,$('#lfUp').value), 'for');
+      var u=$(ids[3]).value, needN=u.length===2&&u.charAt(1)==='=';
+      $(ids[4]).style.display=needN?'':'none';
+      if($('#'+p+'Sc')) $('#'+p+'Sc').style.display=u==='none'?'none':'';
+      var up=u==='none'?'':(needN?'i '+u+' '+loopInt(ids[4]):'i'+u);
+      var r=loopRun(loopInt(ids[0]),$(ids[1]).value,loopInt(ids[2]),up);
+      $('#'+p+'Seq').innerHTML=r.cnt
+        ? r.seq.slice(0,36).map(function(x){ return '<span>'+x+'</span>'; }).join('')+(r.cnt>36?'<span>…</span>':'')
+        : '<span class="small muted" style="border:none;background:none;padding:3px 0">（一次都沒有執行）</span>';
+      var ok=!r.inf&&!r.many&&!r.err;
+      $('#'+p+'Cnt').textContent=r.inf?'∞':r.many?'> 200 萬':r.err?'例外':r.cnt;
+      $('#'+p+'After').textContent=ok?r.i:'—';
+      $('#'+p+'Why').innerHTML=loopWhy(r);
     }
-    ['#lfInit','#lfOp','#lfEnd','#lfUp'].forEach(function(x){ $(x).addEventListener('input',function(){ $$('#lfPre button').forEach(function(b){b.classList.remove('on');}); draw(); }); });
-    $('#lfPre').addEventListener('click',function(e){
-      var b=e.target.closest('button[data-k]'); if(!b) return; var x=PRE[+b.dataset.k];
-      $('#lfInit').value=x[1]; $('#lfOp').value=x[2]; $('#lfEnd').value=x[3]; $('#lfUp').value=x[4];
-      $$('#lfPre button').forEach(function(y){ y.classList.toggle('on',y===b); }); draw();
-    });
-    draw();
-  })();
-  (function(){
-    if(!$('#lwSeq')) return;
-    var PRE=[['數位數：一直除以 10',12345,'>',0,'i /= 10;'],['倍增到超過 100',1,'<=',100,'i *= 2;'],['減半到 1',64,'>',1,'i /= 2;'],
-             ['忘了更新',1,'<=',5,'none'],['初值就不成立',10,'<',5,'i++;'],['!= 跳過終點',1,'!=',10,'i += 2;']];
-    $('#lwPre').innerHTML=PRE.map(function(x,k){ return '<button data-k="'+k+'">'+x[0]+'</button>'; }).join('');
-    function draw(){
-      var i0=parseInt($('#lwInit').value,10), end=parseInt($('#lwEnd').value,10);
-      if(isNaN(i0)) i0=0; if(isNaN(end)) end=0;
-      var up=$('#lwUp').value.replace(';','');
-      loopShow('lw', loopRun(i0,$('#lwOp').value,end,up), 'while');
-    }
-    ['#lwInit','#lwOp','#lwEnd','#lwUp'].forEach(function(x){ $(x).addEventListener('input',function(){ $$('#lwPre button').forEach(function(b){b.classList.remove('on');}); draw(); }); });
-    $('#lwPre').addEventListener('click',function(e){
-      var b=e.target.closest('button[data-k]'); if(!b) return; var x=PRE[+b.dataset.k];
-      $('#lwInit').value=x[1]; $('#lwOp').value=x[2]; $('#lwEnd').value=x[3]; $('#lwUp').value=x[4];
-      $$('#lwPre button').forEach(function(y){ y.classList.toggle('on',y===b); }); draw();
-    });
-    $$('#lwPre button')[0].classList.add('on');
-    draw();
-  })();
+    function load(k){ var x=PRE[k]; $(ids[0]).value=x[1]; $(ids[1]).value=x[2]; $(ids[2]).value=x[3]; $(ids[3]).value=x[4]; if(x[5]!=null) $(ids[4]).value=x[5]; mark(k); draw(); }
+    ids.forEach(function(x){ $(x).addEventListener('input',function(){ mark(-1); draw(); }); });
+    $('#'+p+'Pre').addEventListener('click',function(e){ var b=e.target.closest('button[data-k]'); if(b) load(+b.dataset.k); });
+    load(first);
+  }
+  loopCalc('lf', [['1 到 10',1,'<=',10,'++'],['0 到 9（跑 n 次）',0,'<',10,'++'],['倒數 10 到 1',10,'>=',1,'--'],['偶數',0,'<=',10,'+=',2],
+    ['倍增',1,'<',100,'*=',2],['方向錯了',0,'<',10,'--'],['!= 跳過終點',0,'!=',10,'+=',3]], 0);
+  loopCalc('lw', [['數位數：一直除以 10',12345,'>',0,'/=',10],['倍增到超過 100',1,'<=',100,'*=',2],['減半到 1',64,'>',1,'/=',2],
+    ['忘了更新',1,'<=',5,'none'],['初值就不成立',10,'<',5,'++'],['!= 跳過終點',1,'!=',10,'+=',2]], 0);
 
   /* ===== for ↔ while 對照 ===== */
   (function(){

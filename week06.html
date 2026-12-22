@@ -507,8 +507,9 @@ System.out.println(s.substring(6));</pre>
         <p class="small mb0" id="imWhy" style="min-height:66px"></p>
       </div>
     </div>
+    <div class="note teal mt12"><b>strip() 的用途</b>　<code class="inl">sc.nextLine()</code> 讀進來的資料先 <code class="inl">s = s.strip();</code> 再處理，使用者多打的空白就不會造成錯誤。舊的 <code class="inl">trim()</code> 不會去掉<b>全形空白</b>「　」，<code class="inl">strip()</code> 會，所以這學期統一用 strip。</div>
   </div>
-  <div class="s-foot">String 是<b>不可改變的（immutable）</b>：所有方法都回傳<b>新的字串</b>，必須用變數接住，包含 strip 與 substring。<code class="inl">strip()</code> 連全形空白也會去掉，本學期統一使用。</div>
+  <div class="s-foot">String 是<b>不可改變的（immutable）</b>：所有方法都回傳<b>新的字串</b>，必須用變數接住，包含 strip 與 substring。</div>
 </section>
 
 <!-- 21 String 實驗室 -->
@@ -1013,7 +1014,12 @@ email.substring(0, at);        // 拋出例外</pre></div>
   (function(){
     var tab=$('#ngTab'); if(!tab) return;
     function num(t){ t=t.trim(); if(/^-?\d+$/.test(t)) return {v:parseInt(t,10),i:true}; if(/^-?(\d+\.\d*|\.\d+)$/.test(t)) return {v:parseFloat(t),i:false}; return null; }
-    function jd(x){ if(isNaN(x)) return 'NaN'; x=Math.round(x*1e10)/1e10; return Number.isInteger(x)?x+'.0':String(x); }
+    function jd(x){
+      if(isNaN(x)) return 'NaN'; if(!isFinite(x)) return x>0?'Infinity':'-Infinity';
+      if(x===0) return Object.is(x,-0)?'-0.0':'0.0';
+      var a=Math.abs(x), t; if(a>=1e-3&&a<1e7){ t=String(x); return t.indexOf('.')<0?t+'.0':t; }
+      t=x.toExponential().split('e'); return (t[0].indexOf('.')<0?t[0]+'.0':t[0])+'E'+Number(t[1]);
+    }
     function draw(){
       var A=num($('#ngA').value), B=num($('#ngB').value), out, why, res=$('#ngRes');
       $$('tr[data-k]',tab).forEach(function(tr){ tr.classList.toggle('pick',tr.dataset.k===$('#ngA').value.trim()+'|'+$('#ngB').value.trim()); });
@@ -1031,7 +1037,7 @@ email.substring(0, at);        // 拋出例外</pre></div>
         var fm=((A.v%B.v)+B.v)%B.v; $('#ngFloor').innerHTML=' 此例 <code class="inl">Math.floorMod('+A.v+', '+B.v+')</code> = <b>'+fm+'</b>。';
       } else {
         var rr=A.v%B.v; res.textContent=jd(rr);
-        $('#ngWhy').innerHTML='<p class="small mb4">有一邊是 double，% 也能算：'+jd(A.v)+' 扣掉 '+Math.trunc(A.v/B.v)+' 個 '+jd(B.v)+'，剩 <b>'+jd(rr)+'</b>。</p><p class="small mb0">結果是 double，所以印出時帶有小數點。</p>';
+        $('#ngWhy').innerHTML=B.v===0?'<p class="small mb0">有一邊是 double 時，除以 0 <b>不會</b>拋出例外，% 的結果是 <b>NaN</b>（Not a Number）。</p>':'<p class="small mb4">有一邊是 double，% 也能算：'+jd(A.v)+' 扣掉 '+Math.trunc(A.v/B.v)+' 個 '+jd(B.v)+'，剩 <b>'+jd(rr)+'</b>。</p><p class="small mb0">結果是 double，所以印出時帶有小數點。</p>';
         $('#ngFloor').textContent='';
       }
     }

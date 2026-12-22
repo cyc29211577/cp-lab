@@ -852,30 +852,29 @@ System.out.println("你吃了" + breakfast + "，好吃嗎");</pre>
   (function(){
     var tab=$('#tyTab'); if(!tab) return;
     var ty='int';
-    var R={byte:[-128,127],short:[-32768,32767],int:[-2147483648,2147483647],long:[-9223372036854775808,9223372036854775807]};
+    var R={byte:[-128,127],short:[-32768,32767],int:[-2147483648,2147483647],char:[0,65535]};
     function judge(v){
-      v=v.trim(); var ok, msg;
-      var isInt=/^-?\d+$/.test(v), isNum=/^-?\d*\.\d+$/.test(v)||isInt, isChr=/^'.'$/.test(v), isStr=/^".*"$/.test(v), isBool=v==='true'||v==='false';
-      var isL=/^-?\d+[lL]$/.test(v), isF=/^-?\d*\.?\d+[fF]$/.test(v);
-      if(R[ty]){
-        if(isInt){ var n=Number(v); ok=n>=R[ty][0]&&n<=R[ty][1];
-          if(ok) msg='可以：'+v+' 在 '+ty+' 的範圍內。';
-          else if(ty==='long') msg='超出 long 的範圍。';
-          else msg='放不進去：超出 '+ty+' 的範圍'+(Number(v)<=9.2e18?'，可改用 <code class="inl">long</code>（數字後加 L）。':'。');
-          if(ok&&ty==='long'&&Math.abs(n)>2147483647) msg='可以，但數字超過 int 範圍，必須寫成 <code class="inl">'+v+'L</code>，否則編譯錯誤。';
-        } else if(isL){ ok=ty==='long'; msg=ok?'可以：結尾的 L 表示 long 常值。':'放不進去：'+v+' 是 long 常值，需強制轉型。'; }
-        else if(isNum){ ok=false; msg='放不進去：小數不能直接放進整數型態（會失去小數部分），編譯錯誤。'; }
-        else if(isChr){ ok=ty!=='byte'; msg=ok?'可以，但存的是字元編碼 '+v.charCodeAt(1)+'，通常不會這樣寫。':'放不進去。'; }
-        else { ok=false; msg='放不進去：型態不同。'; }
-      } else if(ty==='double'||ty==='float'){
-        if(isNum||isL){ ok=!(ty==='float'&&!isInt); msg=ok?'可以'+(isInt?'：整數會自動轉成 '+ty+'（'+v+'.0）。':'。'):'放不進去：<code class="inl">'+v+'</code> 預設是 double，float 要寫成 <code class="inl">'+v+'f</code>。'; }
-        else if(isF){ ok=true; msg='可以：結尾的 f 表示 float 常值。'; }
-        else { ok=false; msg='放不進去：型態不同。'; }
-      } else if(ty==='char'){
-        ok=isChr; msg=ok?'可以：單引號裡剛好一個字元。':(isStr?'放不進去：<code class="inl">"A"</code> 是 String（雙引號），char 要用單引號 <code class="inl">\'A\'</code>。':'放不進去：char 要用單引號包住一個字元。');
-      } else {
-        ok=isBool; msg=ok?'可以：boolean 只有 true 與 false。':'放不進去：boolean 只接受 true / false，不接受數字或字串。';
-      }
+      v=v.trim(); var ok=false, msg, big=9223372036854775807;
+      var fl=ty==='float'||ty==='double', n, code;
+      if(/^-?\d+$/.test(v)){
+        n=Number(v);
+        if(ty==='boolean') msg='boolean 只接受 true / false，不接受數字。';
+        else if(n<-2147483648||n>2147483647) msg='沒有加 L 的整數會先被當成 <b>int</b>，'+v+' 超出 int 範圍，編譯錯誤。'+(ty==='long'?'要寫成 <code class="inl">'+v+'L</code>。':fl?'要寫成 <code class="inl">'+v+'.0'+(ty==='float'?'f':'')+'</code>。':'');
+        else if(R[ty]){ ok=n>=R[ty][0]&&n<=R[ty][1];
+          msg=ok?(ty==='char'?'可以，存的是編號 '+v+' 的字元；一般會直接用單引號寫字元。':v+' 在 '+ty+' 的範圍內。'):'超出 '+ty+' 的範圍（'+R[ty][0]+'～'+R[ty][1]+'），編譯錯誤。'; }
+        else { ok=true; msg='整數會自動轉成 '+ty+(fl?'（'+v+'.0）。':'。'); }
+      } else if(/^-?\d+[lL]$/.test(v)){
+        ok=(ty==='long'||fl)&&Math.abs(Number(v.slice(0,-1)))<=big; msg=ok?'結尾的 L 表示 long 常值'+(fl?'，會自動轉成 '+ty+'。':'。'):(ty==='boolean'?'boolean 只接受 true / false。':v+' 是 long 常值，不能直接放進 '+ty+'。');
+      } else if(/^-?(\d+\.\d*|\.\d+)$/.test(v)){
+        ok=ty==='double'; msg=ok?'小數常值預設就是 double。':ty==='float'?'<code class="inl">'+v+'</code> 預設是 double，float 要寫成 <code class="inl">'+v+'f</code>。':ty==='boolean'?'boolean 只接受 true / false。':'小數不能直接放進 '+ty+'（會失去小數部分），編譯錯誤。';
+      } else if(/^-?\d*\.?\d+[fF]$/.test(v)){
+        ok=fl; msg=ok?'結尾的 f 表示 float 常值'+(ty==='double'?'，會自動轉成 double。':'。'):v+' 是 float 常值，不能直接放進 '+ty+'。';
+      } else if(/^'.'$/.test(v)){
+        code=v.charCodeAt(1); ok=ty!=='boolean'&&(!R[ty]||code<=R[ty][1]);
+        msg=ok?(ty==='char'?'單引號裡剛好一個字元。':'可以，但存的是字元編號 '+code+'，通常不會這樣寫。'):(ty==='boolean'?'boolean 只接受 true / false。':'字元編號 '+code+' 超出 '+ty+' 的範圍。');
+      } else if(/^".*"$/.test(v)) msg=ty==='char'?'<code class="inl">'+esc(v)+'</code> 是 String（雙引號），char 要用單引號，例如 <code class="inl">\'A\'</code>。':'雙引號是 <b>String</b>，不能放進 '+ty+'。';
+      else if(v==='true'||v==='false'){ ok=ty==='boolean'; msg=ok?'boolean 只有 true 與 false。':'true / false 只能放進 boolean。'; }
+      else msg='這不是合法的常值，請輸入數字、字元、字串或 true / false。';
       $('#tyMsg').innerHTML='<b class="mono">'+ty+' x = '+esc(v)+';</b>　'+(ok?'<span style="color:var(--good)">✓ ':'<span style="color:var(--bad)">✗ ')+'</span>'+msg;
     }
     tab.addEventListener('click',function(e){ var tr=e.target.closest('tr[data-ty]'); if(!tr) return; ty=tr.dataset.ty;

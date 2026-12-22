@@ -82,7 +82,7 @@
         <ul><li><b>整數除法</b>變成 0</li><li><b>運算順序</b> w/h*h</li><li><b>輸出格式</b>差一格</li></ul></div>
     </div>
   </div>
-  <div class="s-foot">可由右下角的「總覽」按鈕或鍵盤 <span class="kbd">O</span> 開啟全部投影片的索引。</div>
+  <div class="s-foot">期中考涵蓋範圍以本複習單元所列之主題為準。可由右下角的「總覽」按鈕或鍵盤 <span class="kbd">O</span> 開啟全部投影片的索引。</div>
 </section>
 
 <!-- 3 -->
@@ -276,7 +276,7 @@ Math.round(...) → 217
       <table class="t compact">
         <thead><tr><th>呼叫</th><th>結果</th><th>回傳</th><th>注意</th></tr></thead>
         <tbody>
-          <tr><td class="m">s.length()</td><td class="m" id="rvLen">10</td><td class="m">int</td><td>括號不能省</td></tr>
+          <tr><td class="m">s.length()</td><td class="m" id="rvLen">10</td><td class="m">int</td><td>中文、空白都各算 1 個</td></tr>
           <tr><td class="m" id="rvCa">s.charAt(1)</td><td class="m" id="rvCv">'e'</td><td class="m">char</td><td>超出範圍會拋出例外</td></tr>
           <tr><td class="m">s.toUpperCase()</td><td class="m" id="rvUp">"HELLO JAVA"</td><td class="m">String</td><td><b>要接住</b>回傳值</td></tr>
           <tr><td class="m">" Hi ".strip()</td><td class="m">"Hi"</td><td class="m">String</td><td>只去頭尾</td></tr>
@@ -580,8 +580,8 @@ b = temp;</pre></div>
     function draw(){
       var n=iv('#m9N',0), k=iv('#m9K',1)||1;
       $('#m9A').innerHTML=Deck.hl('n % 2 == 0    → '+(n%2===0)+(n%2===0?'   偶數':'   奇數')+'\nn % '+k+' == 0    → '+(n%k===0)+(n%k===0?'   是 '+k+' 的倍數':''));
-      var d=Math.abs(iv('#m9D',0));
-      $('#m9B').innerHTML=Deck.hl('n % 10        → '+(d%10)+'      個位\nn / 10 % 10   → '+(Math.floor(d/10)%10)+'      十位\nn / 100 % 10  → '+(Math.floor(d/100)%10)+'      百位\nn / 1000      → '+Math.floor(d/1000)+'      千位以上');
+      var d=iv('#m9D',0);
+      $('#m9B').innerHTML=Deck.hl('n % 10        → '+(d%10)+'      個位\nn / 10 % 10   → '+(Math.trunc(d/10)%10)+'      十位\nn / 100 % 10  → '+(Math.trunc(d/100)%10)+'      百位\nn / 1000      → '+Math.trunc(d/1000)+'      千位以上');
       var t=Math.max(0,iv('#m9S',0));
       $('#m9C').innerHTML=Deck.hl('s / 3600       → '+Math.floor(t/3600)+' 時\ns % 3600 / 60  → '+Math.floor(t%3600/60)+' 分\ns % 60         → '+(t%60)+' 秒');
       var w=iv('#m9W',2), x=Math.max(0,iv('#m9X',0)), r=(w+x)%7;

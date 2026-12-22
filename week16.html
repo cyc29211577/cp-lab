@@ -572,39 +572,55 @@ for (int i = 0; i &lt; a.length; i++) {         // 列
   }
 
   /* ===== 5 迴圈試算器 ===== */
+  function loopRun(i0, op, end, up){
+    // 以 Java 的 int 運算模擬；LIM 次內沒有結束才判定為停不下來
+    var m=/^i (\+|-|\*|\/)= (-?\d+)$/.exec(up), k=m?m[1]:'', n=m?parseInt(m[2],10):0;
+    if(up==='i++'){ k='+'; n=1; } if(up==='i--'){ k='-'; n=1; }
+    function cond(i){
+      if(op==='<') return i<end; if(op==='<=') return i<=end;
+      if(op==='>') return i>end; if(op==='>=') return i>=end; return i!==end;
+    }
+    var r={seq:[], cnt:0, i:i0, inf:false, ovf:false, cond:'i '+op+' '+end, why:''}, i=i0, LIM=2000000;
+    while(cond(i)){
+      if(r.seq.length<40) r.seq.push(i);
+      r.cnt++;
+      if(k==='/'&&n===0){ r.err='ArithmeticException: / by zero'; r.i=i; return r; }
+      var x = k==='+'?i+n : k==='-'?i-n : k==='*'?i*n : k==='/'?Math.trunc(i/n) : i;
+      var y = k==='*'?Math.imul(i,n) : x|0;
+      if(y!==x) r.ovf=true;
+      if(y===i){ r.inf=true; r.why=k?'更新後 i 仍是 '+i+'，不再改變':'本體裡沒有更新 i，i 一直是 '+i; break; }
+      i=y;
+      if(r.cnt>=LIM){
+        r.inf=true;
+        var d=k==='+'?n:(k==='-'?-n:0), up1=op==='<'||op==='<=', dn=op==='>'||op==='>=';
+        if((up1&&d>0)||(dn&&d<0)){ r.inf=false; r.many=true; }
+        else if((up1&&d<0)||(dn&&d>0)) r.why='更新的方向和條件相反，i 離終點越來越遠（要等 int 溢位，約 21 億次後才可能停）';
+        else if(op==='!=') r.why='i 一直沒有剛好等於 '+end;
+        else r.why='更新後 i 仍一直符合條件';
+        break;
+      }
+    }
+    r.i=i; return r;
+  }
+  function loopWhy(r){
+    if(r.err) return '<p class="small mb0" style="color:var(--bad)"><b>執行時發生例外</b>：'+r.err+'（除數不能是 0）。</p>';
+    if(r.many) return '<p class="small mb0">方向正確、最後會結束，但次數超過 200 萬次，試算器不再往下數。</p>';
+    if(r.inf) return '<p class="small mb0" style="color:var(--bad)"><b>無窮迴圈</b>：'+r.why+'，<code class="inl">'+esc(r.cond)+'</code> 一直成立。</p>';
+    return '<p class="small mb0">i = '+r.i+' 時 <code class="inl">'+esc(r.cond)+'</code> 為 false，迴圈結束。'+
+      (r.ovf?'<br>注意：i 超過 int 的範圍而<b>溢位</b>，變成了 '+r.i+'。':'')+
+      (r.cnt===0?'<br>初值就不符合條件，<b>for 與 while 一次都不會執行</b>（do-while 會執行一次）。':'')+'</p>';
+  }
+  function loopInt(id){ var v=parseInt($(id).value,10); return isNaN(v)?0:Math.max(-2147483648,Math.min(2147483647,v)); }
   (function(){
     if(!$('#lcSeq')) return;
     function draw(){
-      var i0=parseInt($('#lcInit').value,10), end=parseInt($('#lcEnd').value,10);
-      if(isNaN(i0)) i0=0; if(isNaN(end)) end=0;
-      var op=$('#lcOp').value, up=$('#lcUp').value;
-      function cond(i){
-        if(op==='<') return i<end; if(op==='<=') return i<=end;
-        if(op==='>') return i>end; if(op==='>=') return i>=end; return i!==end;
-      }
-      function step(i){
-        if(up==='i++') return i+1; if(up==='i--') return i-1;
-        if(up==='i += 2') return i+2; if(up==='i += 3') return i+3; if(up==='i -= 2') return i-2;
-        if(up==='i *= 2') return i*2; return (i/2)|0;
-      }
-      var seq=[], i=i0, LIM=60, inf=false;
-      while(cond(i)){
-        seq.push(i);
-        var n=step(i);
-        if(seq.length>=LIM || n===i){ inf=true; break; }
-        i=n;
-      }
-      $('#lcSeq').innerHTML=seq.length
-        ? seq.slice(0,40).map(function(x){ return '<span>'+x+'</span>'; }).join('')+(seq.length>40?'<span>…</span>':'')
+      var r=loopRun(loopInt('#lcInit'),$('#lcOp').value,loopInt('#lcEnd'),$('#lcUp').value);
+      $('#lcSeq').innerHTML=r.cnt
+        ? r.seq.map(function(x){ return '<span>'+x+'</span>'; }).join('')+(r.cnt>40?'<span>…</span>':'')
         : '<span class="small muted" style="border:none;background:none">（一次都沒有執行）</span>';
-      if(inf){
-        $('#lcCnt').textContent='∞'; $('#lcAfter').textContent='—';
-        $('#lcWhy').innerHTML='<p class="small mb0" style="color:var(--bad)"><b>無窮迴圈</b>：i 的更新'+(step(i)===i?'讓 i 不再改變':'無法讓條件變成 false')+'，迴圈永遠不會結束。</p>';
-      } else {
-        $('#lcCnt').textContent=seq.length; $('#lcAfter').textContent=i;
-        $('#lcWhy').innerHTML='<p class="small mb0">i = '+i+' 時 <code class="inl">i '+esc(op)+' '+end+'</code> 為 false，迴圈結束。'+
-          (seq.length===0?'<br>初值就不符合條件，<b>for 與 while 一次都不會執行</b>（do-while 會執行一次）。':'')+'</p>';
-      }
+      $('#lcCnt').textContent=r.inf?'∞':r.many?'> 200 萬':r.cnt;
+      $('#lcAfter').textContent=r.inf||r.many?'—':r.i;
+      $('#lcWhy').innerHTML=loopWhy(r);
     }
     ['lcInit','lcEnd'].forEach(function(id){ $('#'+id).addEventListener('input',draw); });
     ['lcOp','lcUp'].forEach(function(id){ $('#'+id).addEventListener('change',draw); });
@@ -731,10 +747,10 @@ for (int i = 0; i &lt; a.length; i++) {         // 列
       ['ArrayIndexOutOfBoundsException: Index -1 …','反向走訪或 indexOf 結果未檢查','確認索引 ≥ 0','12'],
       ['二維陣列 Index 3 out of bounds for length 3','內層上界寫成 a.length，或 i、j 對調','內層用 a[i].length；a[i][j] 順序對照迴圈','15'],
       ['NullPointerException','陣列只宣告沒 new，或不規則陣列的列沒建立','先 new 再使用','15'],
-      ['Cannot invoke "length()" on the array type int[]','陣列的 length 加了括號','a.length（字串才是 s.length()）','12'],
+      ['Cannot invoke length() on the array type int[]','陣列的 length 加了括號','a.length（字串才是 s.length()）','12'],
       ['Type mismatch: cannot convert from int[] to int','把整個陣列當成一個數字','要指定索引 a[i]','12'],
       ['Array constants can only be used in initializers','{1, 2, 3} 不在宣告那一行','改寫 a = new int[]{1, 2, 3};','12'],
-      ['The method add(int) is undefined for the type int[]','陣列沒有 add / remove','自己用迴圈搬移，或改用 ArrayList','14'],
+      ['Cannot invoke add(int) on the array type int[]','陣列沒有 add / remove','自己用迴圈搬移，或改用 ArrayList','14'],
       ['Type mismatch: cannot convert from void to int[]','int[] b = Arrays.sort(a);','sort 沒有回傳值，直接 Arrays.sort(a);','14'],
       ['印出 [I@1b6d3586','直接 println 陣列變數','Arrays.toString(a) 或 deepToString','14'],
       ['Duplicate local variable i','內外層迴圈用同一個變數名','內層改用 j','11'],
