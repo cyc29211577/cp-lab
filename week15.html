@@ -267,35 +267,27 @@ a = {{1, 2}, {3, 4}}; // 錯</pre></div></div>
 
 <!-- 11 走訪動畫 -->
 <section class="slide" data-title="巢狀迴圈走訪">
-  <div class="s-head tight"><p class="eyebrow">走訪</p><h2>巢狀 for：外層跑列、內層跑行<small>按「下一步」或「播放」觀察 i、j 的變化</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">走訪</p><h2>巢狀 for：外層跑列、內層跑行<small>觀察 i、j 怎麼指到每一格</small></h2></div>
   <div class="s-body">
-    <div class="grid g-6-4" style="gap:22px">
-      <div>
-        <div class="code sm mb12" id="trCode">
-          <div class="bar"><span class="dot"></span><span class="name">Print2D.java</span></div>
-<pre>for (int i = 0; i &lt; a.length; i++) {
-    for (int j = 0; j &lt; a[i].length; j++) {
-        System.out.print(a[i][j] + " ");
-    }
-    System.out.println();
-}</pre>
-        </div>
-        <div class="row mid" style="gap:10px">
-          <button class="btn sm" id="trReset">↺ 重設</button>
-          <button class="btn pri sm" id="trNext">下一步 ▶</button>
-          <button class="btn sm" id="trPlay">▶ 播放</button>
-          <span class="step-count" id="trCnt"></span>
-        </div>
-        <div class="card slot mt12" id="trWhy" style="padding:11px 14px;height:62px"></div>
-      </div>
-      <div class="stack">
-        <div class="row mid" style="gap:18px">
-          <div class="boxes"><div class="box"><div class="cap">i</div><div class="val" id="trI">—</div></div>
-          <div class="box"><div class="cap">j</div><div class="val" id="trJ">—</div></div></div>
-          <div id="trGrid"></div>
-        </div>
-        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="trOut" style="min-height:96px"></div></div>
-      </div>
+    <div data-trace>
+<script type="application/json">
+{
+  "file": "Print2D.java",
+  "arr": [{"name": "a", "row": "i", "col": "j", "seen": true}],
+  "vars": ["i", "j"],
+  "rows": 4,
+  "say": {"2i": "<b>內層每次都從 j = 0 重新開始</b>", "2f": "第 {i} 列走完了", "5": "一列印完才換行"},
+  "code": [
+    "int[][] a = {{5, 8, 2, 7}, {3, 9, 4, 1}, {6, 0, 7, 2}};",
+    "for (int i = 0; i < a.length; i++) {",
+    "    for (int j = 0; j < a[i].length; j++) {",
+    "        System.out.print(a[i][j] + \" \");",
+    "    }",
+    "    System.out.println();",
+    "}"
+  ]
+}
+</script>
     </div>
   </div>
   <div class="s-foot">外層每跑<b>一次</b>，內層就要<b>整個跑完</b>一輪。3 列 4 行共印 12 個數字，println 執行 3 次。</div>
@@ -312,12 +304,7 @@ a = {{1, 2}, {3, 4}}; // 錯</pre></div></div>
     <div class="grid g-6-4" style="gap:22px">
       <div>
         <div class="card flat mb12" style="padding:16px 18px"><div id="odGrid"></div></div>
-        <div class="row mid" style="gap:10px">
-          <button class="btn sm" id="odReset">↺ 重設</button>
-          <button class="btn pri sm" id="odNext">下一步 ▶</button>
-          <button class="btn sm" id="odPlay">▶ 播放</button>
-          <span class="step-count" id="odCnt"></span>
-        </div>
+        <div id="odCtl"></div>
       </div>
       <div class="stack">
         <div class="code xs nonum"><pre data-done="1" id="odCode"></pre></div>
@@ -375,43 +362,97 @@ a = {{1, 2}, {3, 4}}; // 錯</pre></div></div>
   <div class="s-foot"><b>sum 在哪一層外面宣告，就在哪個範圍累加。</b>每列總和要在外層裡、內層前歸零；若放在最外面，第二列會接著第一列繼續加。</div>
 </section>
 
+<section class="slide dense" data-title="三種加總：逐步追蹤">
+  <div class="s-head tight"><p class="eyebrow">應用一</p><h2>逐步追蹤：sum 什麼時候歸零<small>比較三種寫法裡 sum 的位置，以及 i、j 誰在外層</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "a", "row": "i", "col": "j", "seen": true}],
+  "vars": ["sum", "i", "j"],
+  "rows": 4,
+  "tabs": [
+    {
+      "label": "全部總和",
+      "say": {"1": "只歸零這一次"},
+      "code": [
+        "int[][] a = {{85, 92, 78}, {70, 64, 88}};",
+        "int sum = 0;",
+        "for (int i = 0; i < a.length; i++) {",
+        "    for (int j = 0; j < a[i].length; j++) {",
+        "        sum += a[i][j];",
+        "    }",
+        "}",
+        "System.out.println(sum);"
+      ]
+    },
+    {
+      "label": "每列總和",
+      "say": {"2": "換一列就重新歸零", "3f": "第 {i} 列加完了"},
+      "code": [
+        "int[][] a = {{85, 92, 78}, {70, 64, 88}};",
+        "for (int i = 0; i < a.length; i++) {",
+        "    int sum = 0;",
+        "    for (int j = 0; j < a[i].length; j++) {",
+        "        sum += a[i][j];",
+        "    }",
+        "    System.out.println(\"第 \" + i + \" 列 \" + sum);",
+        "}"
+      ]
+    },
+    {
+      "label": "每行總和",
+      "say": {"2": "換一行就重新歸零", "3f": "第 {j} 行加完了"},
+      "code": [
+        "int[][] a = {{85, 92, 78}, {70, 64, 88}};",
+        "for (int j = 0; j < a[0].length; j++) {",
+        "    int sum = 0;",
+        "    for (int i = 0; i < a.length; i++) {",
+        "        sum += a[i][j];",
+        "    }",
+        "    System.out.println(\"第 \" + j + \" 行 \" + sum);",
+        "}"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">每列總和是<b>固定 i、讓 j 跑</b>；每行總和是<b>固定 j、讓 i 跑</b>，所以外層要換成 j。</div>
+</section>
+
 <!-- 16 最大值 -->
 <section class="slide" data-title="找最大值與它的位置">
-  <div class="s-head tight"><p class="eyebrow">應用二</p><h2>找最大值，並記住它在第幾列第幾行<small>藍色是目前的最大值</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">應用二</p><h2>找最大值，並記住它在第幾列第幾行<small>看 max、maxR、maxC 什麼時候一起更新</small></h2></div>
   <div class="s-body">
-    <div class="grid g-6-4" style="gap:22px">
-      <div>
-        <div class="row mid mb12" style="gap:18px">
-          <div id="mxGrid"></div>
-        </div>
-        <div class="row mid mb12" style="gap:10px">
-          <button class="btn sm" id="mxReset">↺ 重設</button>
-          <button class="btn pri sm" id="mxNext">下一步 ▶</button>
-          <button class="btn sm" id="mxPlay">▶ 播放</button>
-          <button class="btn sm" id="mxShuffle">⇄ 換一組</button>
-          <span class="step-count" id="mxCnt"></span>
-        </div>
-        <div class="boxes">
-          <div class="box"><div class="cap">max</div><div class="val" id="mxV">—</div></div>
-          <div class="box"><div class="cap">maxR</div><div class="val" id="mxR">—</div></div>
-          <div class="box"><div class="cap">maxC</div><div class="val" id="mxC">—</div></div>
-        </div>
-      </div>
-      <div class="stack">
-        <div class="code xs nonum"><pre>int max = a[0][0];
-int maxR = 0, maxC = 0;
-
-for (int i = 0; i &lt; a.length; i++) {
-    for (int j = 0; j &lt; a[i].length; j++) {
-        if (a[i][j] &gt; max) {
-            max = a[i][j];
-            maxR = i;     // 記住位置
-            maxC = j;
-        }
-    }
-}</pre></div>
-        <div class="card slot" id="mxWhy" style="padding:11px 14px;height:70px"></div>
-      </div>
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "a", "row": "i", "col": "j", "seen": true}],
+  "vars": ["max", "maxR", "maxC", "i", "j"],
+  "xs": true,
+  "params": [
+    {"k": "m", "label": "", "type": "mat", "rows": 3, "cols": 4, "random": true, "value": "{12, 45, 7, 33}, {28, 9, 51, 16}, {40, 22, 3, 38}"}
+  ],
+  "say": {"5t": "找到更大的，三個變數一起更新", "5f": "不更新", "8": "位置改成第 {maxR} 列第 {maxC} 行", "12": "最大值在第 {maxR} 列第 {maxC} 行"},
+  "code": [
+    "int[][] a = {{{m}}};",
+    "int max = a[0][0];",
+    "int maxR = 0, maxC = 0;",
+    "for (int i = 0; i < a.length; i++) {",
+    "    for (int j = 0; j < a[i].length; j++) {",
+    "        if (a[i][j] > max) {",
+    "            max = a[i][j];",
+    "            maxR = i;     // 記住位置",
+    "            maxC = j;",
+    "        }",
+    "    }",
+    "}",
+    "System.out.println(max + \" \" + maxR + \" \" + maxC);"
+  ]
+}
+</script>
     </div>
   </div>
   <div class="s-foot">起點用 <code class="inl">a[0][0]</code> 而不是 0：若資料全為負數，以 0 為起點會得到錯誤答案。與第 12 週一維陣列的原則相同。</div>
@@ -460,6 +501,68 @@ for (int i = 0; i &lt; a.length; i++) {
     </div>
   </div>
   <div class="s-foot">轉置會把第 i 列第 j 行的元素放到第 j 列第 i 行，主對角線上的元素（i == j）位置不變。</div>
+</section>
+
+<section class="slide" data-title="對角線與轉置：逐步追蹤">
+  <div class="s-head tight"><p class="eyebrow">應用三、四</p><h2>逐步追蹤：對角線與轉置<small>看清楚兩個索引之間的關係</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "rows": 2,
+  "tabs": [
+    {
+      "label": "主對角線 a[i][i]",
+      "arr": [{"name": "a", "row": "i", "col": "i", "seen": true}],
+      "vars": ["s", "i"],
+      "say": {"2t": "第 {i} 列只取第 {i} 行"},
+      "code": [
+        "int[][] a = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};",
+        "int s = 0;",
+        "for (int i = 0; i < a.length; i++) {",
+        "    s += a[i][i];",
+        "}",
+        "System.out.println(s);"
+      ]
+    },
+    {
+      "label": "副對角線 a[i][n - 1 - i]",
+      "arr": [{"name": "a", "row": "i", "col": "n - 1 - i", "seen": true}],
+      "vars": ["n", "s", "i"],
+      "say": {"3t": "第 {i} 列取第 {n - 1 - i} 行，兩個索引相加永遠是 {n - 1}"},
+      "code": [
+        "int[][] a = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};",
+        "int n = a.length;",
+        "int s = 0;",
+        "for (int i = 0; i < n; i++) {",
+        "    s += a[i][n - 1 - i];",
+        "}",
+        "System.out.println(s);"
+      ]
+    },
+    {
+      "label": "轉置",
+      "arr": [{"name": "a", "row": "i", "col": "j", "seen": true}, {"name": "t", "row": "j", "col": "i", "seen": true}],
+      "arrRow": true,
+      "split": "1fr 1fr",
+      "vars": ["i", "j"],
+      "say": {"1": "列數和行數對調", "4": "兩個索引互換"},
+      "code": [
+        "int[][] a = {{1, 2, 3}, {4, 5, 6}};",
+        "int[][] t = new int[a[0].length][a.length];",
+        "for (int i = 0; i < a.length; i++) {",
+        "    for (int j = 0; j < a[i].length; j++) {",
+        "        t[j][i] = a[i][j];",
+        "    }",
+        "}"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">對角線只需要<b>一層迴圈</b>：行號可以由列號直接算出來，不必再用一個 j 去找。</div>
 </section>
 
 <!-- 19 Scanner 讀入 -->
@@ -612,6 +715,7 @@ for (i...) {
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -646,20 +750,6 @@ for (i...) {
       if(o.extraCol) h+='<div></div>';
     }
     return h+'</div>';
-  }
-  function player(btns, getLen, onDraw, speed){
-    var k=-1, timer=null;
-    function draw(){ onDraw(k); if(btns.next) btns.next.disabled = k>=getLen()-1; if(btns.cnt) btns.cnt.textContent=(k+1)+' / '+getLen(); }
-    function stop(){ if(timer){clearInterval(timer);timer=null; if(btns.play) btns.play.textContent='▶ 播放';} }
-    if(btns.next) btns.next.addEventListener('click',function(){ stop(); if(k<getLen()-1){k++;draw();} });
-    if(btns.reset) btns.reset.addEventListener('click',function(){ stop(); k=-1; draw(); });
-    if(btns.play) btns.play.addEventListener('click',function(){
-      if(timer){stop();return;}
-      if(k>=getLen()-1) k=-1;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=getLen()-1){stop();return;} k++; draw(); }, speed||650);
-    });
-    return { draw:draw, stop:stop, reset:function(){ stop(); k=-1; draw(); } };
   }
   function tabs(host, fn){
     host.addEventListener('click',function(e){
@@ -755,36 +845,6 @@ for (i...) {
     draw();
   })();
 
-  /* ===== 11 走訪 ===== */
-  (function(){
-    var g=$('#trGrid'); if(!g) return;
-    var pre=$('#trCode pre');
-    var S=[];
-    for(var i=0;i<M0.length;i++){
-      for(var j=0;j<M0[i].length;j++) S.push({i:i,j:j,line:[0,1,2].slice(2),out:M0[i][j]+' '});
-      S.push({i:i,j:null,line:[4],out:'\n'});
-    }
-    function draw(k){
-      var cur=k>=0?S[k]:null, out='', visited={};
-      for(var s=0;s<=k;s++){ out+=S[s].out; if(S[s].j!=null) visited[S[s].i+','+S[s].j]=1; }
-      g.innerHTML=mx(M0,{w:46,cls:function(r,c){
-        if(cur&&cur.j!=null&&r===cur.i&&c===cur.j) return 'on';
-        if(visited[r+','+c]) return 'ok';
-        if(cur&&r===cur.i) return 'row';
-        return ''; }});
-      $('#trI').textContent=cur?cur.i:'—';
-      $('#trJ').textContent=cur?(cur.j==null?'4':cur.j):'—';
-      $('#trOut').innerHTML=esc(out)+'<span class="cursor"></span>';
-      setLines(pre, cur?cur.line:[]);
-      var why='';
-      if(!cur) why='<p class="small mb0">按「下一步」開始。外層的 i 會先停在 0。</p>';
-      else if(cur.j!=null) why='<p class="small mb0">i = '+cur.i+'、j = '+cur.j+'：印出 <code class="inl">a['+cur.i+']['+cur.j+']</code> = <b>'+M0[cur.i][cur.j]+'</b>'+(cur.j===0?'。<b>內層每次都從 j = 0 重新開始。</b>':'。')+'</p>';
-      else why='<p class="small mb0">j 變成 4，<code class="inl">j &lt; a['+cur.i+'].length</code> 不成立，內層結束 → 執行 <b>println 換行</b>，'+(cur.i<2?'接著 i 變成 '+(cur.i+1)+'。':'i 變成 3，外層也結束。')+'</p>';
-      $('#trWhy').innerHTML=why;
-    }
-    player({next:$('#trNext'),reset:$('#trReset'),play:$('#trPlay'),cnt:$('#trCnt')},function(){return S.length;},draw,600).draw();
-  })();
-
   /* ===== 12 列優先 / 行優先 ===== */
   (function(){
     var g=$('#odGrid'); if(!g) return;
@@ -809,7 +869,7 @@ for (i...) {
       $('#odWhy').innerHTML='<div class="lbl">輸出</div><div class="mono" style="font-size:15px;font-weight:700">'+(seq.length?esc(seq.join(' ')):'—')+'</div>'+
         '<p class="xsmall mt8 mb0">'+(mode==='row'?'一列一列由左而右，如同閱讀文字。':'一行一行由上而下：同一行的 3 個數先印完，才換下一行。')+'</p>';
     }
-    pl=player({next:$('#odNext'),reset:$('#odReset'),play:$('#odPlay'),cnt:$('#odCnt')},function(){return order.length;},draw,420);
+    pl=Deck.player($('#odCtl'), { len:function(){return order.length;}, draw:draw, rate:.6 });
     tabs($('#odTabs'),function(m){ mode=m; build(); pl.reset(); });
     build(); pl.draw();
   })();
@@ -873,42 +933,6 @@ for (i...) {
       $('#smWhy').innerHTML='<p class="small mb0">'+D[m].why+'</p>';
     }
     tabs($('#smTabs'),draw); draw('all');
-  })();
-
-  /* ===== 16 最大值 ===== */
-  (function(){
-    var g=$('#mxGrid'); if(!g) return;
-    var M=[[12,45,7,33],[28,9,51,16],[40,22,3,38]], S=[], pl;
-    function build(){
-      S=[]; var mx_=M[0][0], r=0, c=0;
-      for(var i=0;i<M.length;i++) for(var j=0;j<M[i].length;j++){
-        var up=false;
-        if(M[i][j]>mx_){ mx_=M[i][j]; r=i; c=j; up=true; }
-        S.push({i:i,j:j,max:mx_,r:r,c:c,up:up});
-      }
-    }
-    function draw(k){
-      var cur=k>=0?S[k]:null;
-      g.innerHTML=mx(M,{cls:function(i,j){
-        if(cur&&i===cur.i&&j===cur.j) return cur.up?'mk':'on';
-        if(cur&&i===cur.r&&j===cur.c) return 'mk';
-        if(!cur&&i===0&&j===0) return 'mk';
-        return ''; }});
-      $('#mxV').textContent=cur?cur.max:M[0][0]; $('#mxR').textContent=cur?cur.r:0; $('#mxC').textContent=cur?cur.c:0;
-      var w;
-      if(!cur) w='初始：max = a[0][0] = <b>'+M[0][0]+'</b>，位置 (0, 0)。';
-      else if(cur.up) w='a['+cur.i+']['+cur.j+'] = '+M[cur.i][cur.j]+' &gt; 原本的 max → <b>更新</b> max = '+cur.max+'，位置改成 ('+cur.r+', '+cur.c+')。';
-      else w='a['+cur.i+']['+cur.j+'] = '+M[cur.i][cur.j]+' 不大於 '+cur.max+'，不更新。';
-      if(cur&&k===S.length-1) w+='<br><b>走完全部 12 格，最大值 '+cur.max+' 在第 '+cur.r+' 列第 '+cur.c+' 行。</b>';
-      $('#mxWhy').innerHTML='<p class="small mb0">'+w+'</p>';
-    }
-    build();
-    pl=player({next:$('#mxNext'),reset:$('#mxReset'),play:$('#mxPlay'),cnt:$('#mxCnt')},function(){return S.length;},draw,560);
-    $('#mxShuffle').addEventListener('click',function(){
-      M=M.map(function(r){ return r.map(function(){ return Math.floor(Math.random()*90)+1; }); });
-      build(); pl.reset();
-    });
-    pl.draw();
   })();
 
   /* ===== 17 條件格子 ===== */

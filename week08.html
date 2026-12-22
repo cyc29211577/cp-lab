@@ -115,10 +115,7 @@ Math.abs(a - b) < 1e-9</pre>
     <div class="grid g-5-7" style="gap:24px">
       <div>
         <div class="glassrow mb16" id="swFailCups" style="min-height:140px"></div>
-        <div class="ctrl" style="justify-content:center">
-          <button class="btn sm" id="swFailReset">↺ 重設</button>
-          <button class="btn pri sm" id="swFailNext">下一步 ▶</button>
-        </div>
+        <div id="swFailCtl"></div>
       </div>
       <div class="stack">
         <div class="code sm" id="swFailCode">
@@ -144,11 +141,7 @@ System.out.println(a + " " + b);</pre>
     <div class="grid g-5-7" style="gap:24px">
       <div>
         <div class="glassrow mb16" id="swOkCups" style="min-height:140px"></div>
-        <div class="ctrl" style="justify-content:center">
-          <button class="btn sm" id="swOkReset">↺ 重設</button>
-          <button class="btn pri sm" id="swOkNext">下一步 ▶</button>
-          <button class="btn sm" id="swOkPlay">▶ 自動播放</button>
-        </div>
+        <div id="swOkCtl"></div>
       </div>
       <div class="stack">
         <div class="code sm" id="swOkCode">
@@ -173,27 +166,26 @@ System.out.println(a + " " + b);</pre>
   <div class="s-head tight"><p class="eyebrow">SWAP</p><h2>逐行追蹤變數狀態<small>橘色標示該行所修改的變數</small></h2></div>
   <div class="s-body">
     <div data-trace>
-      <script type="application/json">
-      {
-        "file":"Swap.java","sm":true,"table":true,"console":false,"speed":950,
-        "vars":["a","b","temp"],
-        "cols":["a","b","temp"],
-        "code":[
-          "int a = 3;",
-          "int b = 5;",
-          "int temp = a;",
-          "a = b;",
-          "b = temp;"
-        ],
-        "steps":[
-          {"l":0,"v":{"a":"3"},"note":"a 拿到 3"},
-          {"l":1,"v":{"b":"5"},"note":"b 拿到 5"},
-          {"l":2,"v":{"temp":"3"},"note":"先存：把 a 的 3 放進空杯 temp"},
-          {"l":3,"v":{"a":"5"},"note":"再蓋：b 的 5 倒進 a，3 已經有備份不怕"},
-          {"l":4,"v":{"b":"3"},"note":"放回：temp 的 3 倒回 b，交換完成"}
-        ]
-      }
-      </script>
+<script type="application/json">
+{
+  "file": "Swap.java",
+  "vars": ["a", "b", "temp"],
+  "table": {"at": ["0", "1", "2", "3", "4"], "cols": ["a", "b", "temp"]},
+  "tblH": 150,
+  "params": [
+    {"k": "a", "label": "a =", "type": "int", "value": 3, "min": -999, "max": 999},
+    {"k": "b", "label": "b =", "type": "int", "value": 5, "min": -999, "max": 999}
+  ],
+  "say": {"2": "<b>先存</b>：把 a 的值放進空杯 temp", "3": "<b>再蓋</b>：a 原本的值已經有備份，不怕", "4": "<b>放回</b>：temp 倒回 b，交換完成"},
+  "code": [
+    "int a = {{a}};",
+    "int b = {{b}};",
+    "int temp = a;",
+    "a = b;",
+    "b = temp;"
+  ]
+}
+</script>
     </div>
     <div class="grid g2 mt12" style="gap:18px">
       <div class="note"><b>每一行只會改到 = 左邊的那個變數</b>，其他變數不動。看不懂程式在做什麼時，拿紙畫一張表，每跑一行就更新一次。</div>
@@ -236,6 +228,71 @@ System.out.println(a + " " + b);</pre>
     <div class="note mt16">後續的<b>排序演算法</b>其核心動作即為「比較大小，順序不符則交換」，差別僅在於比較的對象與交換的時機。</div>
   </div>
   <div class="s-foot"><code class="inl">temp</code> 宣告於 if 的區塊內，其有效範圍僅限該區塊，離開大括號後即無法存取（參見區塊的概念）。</div>
+</section>
+
+<section class="slide dense" data-title="排列大小：逐步追蹤">
+  <div class="s-head tight"><p class="eyebrow">SWAP 用途</p><h2>逐步追蹤：比較之後才決定要不要交換<small>離開 if 的大括號後，temp 就消失了</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "rows": 2,
+  "tabs": [
+    {
+      "label": "兩個數",
+      "params": [
+        {"k": "a", "label": "a =", "type": "int", "value": 8, "min": -999, "max": 999},
+        {"k": "b", "label": "b =", "type": "int", "value": 3, "min": -999, "max": 999}
+      ],
+      "vars": ["a", "b", "temp"],
+      "say": {"2f": "本來就排好了，不用換"},
+      "code": [
+        "int a = {{a}};",
+        "int b = {{b}};",
+        "if (a > b) {",
+        "    int temp = a;",
+        "    a = b;",
+        "    b = temp;",
+        "}",
+        "System.out.println(a + \" \" + b);"
+      ]
+    },
+    {
+      "label": "三個數",
+      "xs": true,
+      "params": [
+        {"k": "a", "label": "a =", "type": "int", "value": 8, "min": -999, "max": 999},
+        {"k": "b", "label": "b =", "type": "int", "value": 3, "min": -999, "max": 999},
+        {"k": "c", "label": "c =", "type": "int", "value": 1, "min": -999, "max": 999}
+      ],
+      "vars": ["a", "b", "c", "temp"],
+      "say": {"8f": "最大的已經在 c", "6": "前兩個排好了", "11": "最大的到 c 了，但前兩個可能又亂掉", "16": "三個都排好了"},
+      "code": [
+        "int a = {{a}}, b = {{b}}, c = {{c}};",
+        "if (a > b) {",
+        "    int temp = a;",
+        "    a = b;",
+        "    b = temp;",
+        "}",
+        "if (b > c) {",
+        "    int temp = b;",
+        "    b = c;",
+        "    c = temp;",
+        "}",
+        "if (a > b) {",
+        "    int temp = a;",
+        "    a = b;",
+        "    b = temp;",
+        "}",
+        "System.out.println(a + \" \" + b + \" \" + c);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">三個數要比較三次；資料更多時，就要靠迴圈重複這個動作，也就是之後的 Bubble Sort。</div>
 </section>
 
 <!-- 8 -->
@@ -489,6 +546,7 @@ b = temp;</pre></div>
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -514,7 +572,7 @@ b = temp;</pre></div>
 
   /* ---- 4 失敗版 ---- */
   (function(){
-    var nx=$('#swFailNext'); if(!nx) return;
+    if(!$('#swFailCtl')) return;
     var lines=$$('.ln', $('#swFailCode'));
     var states=[
       {a:null,b:null,showTemp:false, act:[], why:'還沒開始。'},
@@ -531,16 +589,13 @@ b = temp;</pre></div>
       lines.forEach(function(l,i){ l.classList.toggle('cur', i===k-1); });
       $('#swFailWhy').innerHTML='<p class="small mb0">'+s.why+'</p>';
       $('#swFailOut').innerHTML = k>=5 ? '5 5\n<span class="cursor"></span>' : '<span class="cursor"></span>';
-      nx.disabled = k>=states.length-1;
     }
-    nx.addEventListener('click',function(){ if(k<states.length-1){k++;draw();} });
-    $('#swFailReset').addEventListener('click',function(){ k=0; draw(); });
-    draw();
+    Deck.player($('#swFailCtl'), { len:function(){ return states.length; }, start:0, draw:function(x){ k=x; draw(); }, compact:true }).draw();
   })();
 
   /* ---- 5 正確版 ---- */
   (function(){
-    var nx=$('#swOkNext'); if(!nx) return;
+    if(!$('#swOkCtl')) return;
     var lines=$$('.ln', $('#swOkCode'));
     var states=[
       {a:null,b:null,temp:null,showTemp:true, act:[], why:'準備三個杯子，temp 先空著。'},
@@ -551,25 +606,15 @@ b = temp;</pre></div>
       {a:5,b:3,temp:3,showTemp:true, act:['b'], why:'<b>STEP 3 放回</b>　把 temp 裡的 3 倒回 b，<b style="color:var(--good)">交換完成</b>。'},
       {a:5,b:3,temp:3,showTemp:true, act:[], why:'輸出 5 3 —— 成功交換。'}
     ];
-    var k=0, timer=null;
+    var k=0;
     function draw(){
       var s=states[k];
       cups($('#swOkCups'), s, s.act);
       lines.forEach(function(l,i){ l.classList.toggle('cur', i===k-1); });
       $('#swOkWhy').innerHTML='<p class="small mb0">'+s.why+'</p>';
       $('#swOkOut').innerHTML = k>=6 ? '5 3\n<span class="cursor"></span>' : '<span class="cursor"></span>';
-      nx.disabled = k>=states.length-1;
     }
-    function stop(){ if(timer){clearInterval(timer);timer=null;$('#swOkPlay').textContent='▶ 自動播放';} }
-    nx.addEventListener('click',function(){ stop(); if(k<states.length-1){k++;draw();} });
-    $('#swOkReset').addEventListener('click',function(){ stop(); k=0; draw(); });
-    $('#swOkPlay').addEventListener('click',function(){
-      if(timer){ stop(); return; }
-      if(k>=states.length-1) k=0;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=states.length-1){stop();return;} k++; draw(); }, 1000);
-    });
-    draw();
+    Deck.player($('#swOkCtl'), { len:function(){ return states.length; }, start:0, draw:function(x){ k=x; draw(); }, compact:true }).draw();
   })();
 
   /* ---- 7 swap + if ---- */

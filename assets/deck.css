@@ -589,6 +589,7 @@ label.fld{ font-size:13px; color:var(--ink-2); display:inline-flex; align-items:
 .slide.dense .lbl{ margin-bottom:3px; }
 .slide.dense .mb8{ margin-bottom:6px; }
 .slide.dense .mb12{ margin-bottom:8px; }
+.slide.dense .mb16{ margin-bottom:10px; }
 .slide.dense .mt16{ margin-top:11px; }
 
 /* 小字輔助 */
@@ -598,7 +599,7 @@ label.fld{ font-size:13px; color:var(--ink-2); display:inline-flex; align-items:
 .mono{ font-family:var(--mono); }
 .nowrap{ white-space:nowrap; }
 .mt0{margin-top:0}.mt4{margin-top:4px}.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
-.mb0{margin-bottom:0}.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}
+.mb0{margin-bottom:0}.mb4{margin-bottom:4px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}
 .hr{ height:1px; background:var(--rule-soft); margin:14px 0; border:0; }
 
 /* 動畫輔助 */
@@ -661,15 +662,70 @@ table.t td, table.t th{ overflow-wrap:anywhere; }
 .slot::-webkit-scrollbar{ width:6px; }
 .slot::-webkit-scrollbar-thumb{ background:#d4d3ca; border-radius:3px; }
 
-/* 逐步執行器：變數列與追蹤表都給固定高度 */
-.trace-ui [data-vbox]{ min-height:74px; }
-.trace-ui [data-out]{ height:96px; overflow:auto; }
-.trace-ui [data-tbl]{ height:168px; max-height:168px; }
-.trace-ui [data-note]{
-  display:inline-block; max-width:430px; vertical-align:top;
-  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-.trace-ui .ctrl{ min-height:30px; }
+/* 播放控制列 */
+.player{ gap:7px; min-height:30px; }
+.player .seek{ flex:1 1 120px; min-width:90px; max-width:300px; margin:0 4px; }
+.spd{ display:inline-flex; align-items:center; font-size:12px; color:var(--ink-3); margin-left:auto; white-space:nowrap; }
+.spd button{ font-family:var(--sans); font-size:12px; padding:3px 8px; margin:0; border:1px solid var(--rule); background:#fff; color:var(--ink-3); cursor:pointer; }
+.spd button:first-of-type{ border-radius:3px 0 0 3px; margin-left:6px; }
+.spd button + button{ border-left:none; }
+.spd button:last-of-type{ border-radius:0 3px 3px 0; }
+.spd button.on{ background:var(--ink); border-color:var(--ink); color:#fff; font-weight:700; }
+
+/* 逐步執行追蹤器 */
+.trace-ui{ display:flex; flex-direction:column; gap:9px; }
+.tr-top{ display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; }
+.tr-tabs{ display:flex; flex-wrap:wrap; border-bottom:1px solid var(--rule); }
+.tr-tabs button{ border:none; background:transparent; padding:5px 13px; cursor:pointer; font-family:var(--sans); font-size:13.5px; font-weight:600; color:var(--ink-3); border-bottom:2px solid transparent; }
+.tr-tabs button.on{ color:var(--accent); border-bottom-color:var(--accent); }
+.tr-top input[type=text]{ font-size:13.5px; padding:3px 8px; }
+.tr-top input.bad{ border-color:var(--bad); background:var(--bad-bg); }
+.tr-main{ display:grid; gap:16px; align-items:start; }
+.tr-main > *{ min-width:0; }
+.tr-r{ display:flex; flex-direction:column; gap:9px; }
+.tr-pair{ display:grid; grid-template-columns:1fr 1fr; gap:9px; align-items:start; }
+.tr-pair > *{ min-width:0; }
+.tr-side{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:start; }
+.tr-r .box{ min-width:58px; }
+.tr-r .box .val{ padding:7px 9px; font-size:17px; height:41px; line-height:23px; white-space:nowrap; }
+.tr-r .boxes{ gap:8px; }
+.trace-ui [data-out]{ overflow:auto; min-height:0; }
+.trace-ui [data-tbl]{ overflow:auto; }
+.trace-ui [data-tbl] th{ position:sticky; top:0; }
+.trace-ui .vars{ font-size:12.8px; } .trace-ui .vars td{ padding:3px 8px; } .trace-ui .vars th{ padding:4px 8px; font-size:12px; }
+.trace-ui .vars tr.now td{ background:var(--accent-bg); }
+.console .out .er{ color:#e06c5f; }
+.tr-why{ font-size:13px; line-height:1.65; color:var(--ink-2); margin-top:8px; }
+.tr-note{ font-size:15px; line-height:1.65; color:var(--ink); background:#fbfaf6; border:1px solid var(--rule); border-left:3px solid var(--accent); border-radius:3px; padding:8px 14px; min-height:43px; }
+.tr-note .inl{ font-size:.93em; }
+.tr-t{ color:var(--good); } .tr-f{ color:var(--bad); }
+.tr-lv{ display:inline-block; font-size:11.5px; font-weight:700; border-radius:3px; padding:0 6px; background:var(--ink); color:#fff; }
+.tr-lv.in{ background:var(--teal); }
+.code .ln .seg{ border-radius:2px; background:rgba(192,95,29,.26); box-shadow:0 0 0 2px rgba(192,95,29,.62); }
+.tr-arrs{ display:flex; flex-direction:column; gap:7px; }
+.tr-arrs.row{ flex-direction:row; gap:26px; }
+.tr-a{ display:flex; align-items:center; gap:10px; min-height:44px; }
+.tr-an{ font-family:var(--mono); font-weight:700; font-size:14px; min-width:22px; }
+.tr-an small{ display:block; font-family:var(--sans); font-size:10.5px; color:var(--accent); white-space:nowrap; }
+.tr-none{ font-size:12.5px; color:var(--ink-3); border:1.5px dashed var(--rule); border-radius:3px; padding:7px 14px; }
+.tr-cs{ display:flex; gap:4px; }
+.tr-cw{ text-align:center; }
+.tr-ci{ font-family:var(--mono); font-size:10.5px; color:var(--ink-3); line-height:1.3; }
+.tr-c{ min-width:41px; padding:7px 6px; text-align:center; font-family:var(--mono); font-size:15.5px; font-weight:700; line-height:1.25; color:var(--ink);
+  background:#fff; border:1.5px solid var(--rule); border-radius:3px; transition:background .2s, border-color .2s, color .2s; }
+.tr-c.sn{ background:#f3f2ec; color:var(--ink-3); }
+.tr-c.dn{ background:var(--good-bg); border-color:#bcd6c1; color:var(--good); }
+.tr-c.dm{ border-style:dashed; background:#fafaf7; color:#c9c7bd; }
+.tr-c.rd{ background:var(--accent-bg); border-color:var(--accent); color:var(--accent); }
+.tr-c.wr{ background:var(--accent); border-color:var(--accent); color:#fff; }
+.tr-cp{ height:28px; font-family:var(--mono); font-size:11px; line-height:1.2; color:var(--accent); font-weight:700; white-space:nowrap; }
+.tr-oob{ align-self:center; margin-left:8px; font-size:11.5px; line-height:1.5; color:var(--bad); font-weight:600; white-space:nowrap; }
+.tr-g{ display:grid; gap:4px; align-items:center; }
+.tr-g .tr-c{ min-width:44px; padding:6px; }
+.tr-gi{ font-family:var(--mono); font-size:11px; line-height:1.3; color:var(--ink-3); text-align:center; white-space:nowrap; min-width:14px; }
+.tr-gi.r{ text-align:right; padding-right:4px; min-width:38px; }
+.tr-gi.on{ color:var(--accent); font-weight:700; }
+.tr-a.two{ align-items:flex-start; }
 
 /* 控制列換行時不要把下面的東西頂掉 */
 .ctrl{ row-gap:8px; }

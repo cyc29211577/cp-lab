@@ -164,7 +164,7 @@ System.out.printf("%.2f%n", r);
 
 <!-- 6 販賣機 -->
 <section class="slide" data-title="方法的黑箱模型">
-  <div class="s-head tight"><p class="eyebrow">Method</p><h2>方法可視為一個黑箱<small>按「代入參數」觀察參數與回傳值的流向</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">Method</p><h2>方法可視為一個黑箱<small>按「下一步」觀察參數與回傳值的流向</small></h2></div>
   <div class="s-body">
     <div class="card flat mb16" style="padding:22px">
       <div class="machine" style="justify-content:center" id="vend">
@@ -174,11 +174,12 @@ System.out.printf("%.2f%n", r);
         <div class="pipe" data-p="p2"></div>
         <div class="chip" data-p="out">?</div>
       </div>
-      <div class="row mid mt16" style="justify-content:center;gap:10px">
+      <div class="row mid mt16" style="justify-content:center;gap:120px">
         <span class="small muted">輸入　參數 Parameter</span>
-        <button class="btn acc sm" id="vendGo">▶ 代入參數</button>
         <span class="small muted">輸出　回傳值 Return</span>
       </div>
+      <div class="mt12" id="vendCtl"></div>
+      <p class="small mt8 mb0" id="vendWhy" style="min-height:22px;text-align:center"></p>
     </div>
     <div class="grid g-6-4" style="gap:20px">
       <div class="code sm nonum"><pre>double r = Math.sqrt(16);
@@ -410,7 +411,7 @@ public class Main {
 
 <!-- 16 Console 流程 -->
 <section class="slide" data-title="主控台與程式的資料流">
-  <div class="s-head tight"><p class="eyebrow">觀念</p><h2>主控台與程式之間的資料流<small>按「執行」可檢視華氏轉攝氏的完整流程</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">觀念</p><h2>主控台與程式之間的資料流<small>按「下一步」檢視華氏轉攝氏的完整流程</small></h2></div>
   <div class="s-body">
     <div class="grid g-7-5" style="gap:22px">
       <div class="flow" id="ftcFlow">
@@ -428,14 +429,78 @@ public class Main {
         <div class="card flat">
           <div class="lbl">輸入</div>
           <input type="number" id="ftcIn" value="212" style="width:120px;font-size:18px">
-          <button class="btn acc sm" id="ftcGo" style="margin-left:8px">▶ 執行</button>
         </div>
+        <div id="ftcCtl"></div>
         <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="ftcOut" style="min-height:62px"></div></div>
         <div class="card" id="ftcWhy" style="padding:11px 14px;min-height:60px"></div>
       </div>
     </div>
   </div>
   <div class="s-foot">Console 即主控台，為標準輸入與標準輸出的介面：使用者由此輸入資料，程式由此輸出結果。</div>
+</section>
+
+<section class="slide" data-title="完整解題：逐行追蹤">
+  <div class="s-head tight"><p class="eyebrow">觀念</p><h2>逐行追蹤：讀入 → 計算 → 印出<small>藍色文字是使用者的輸入；數值可以自己改</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "rows": 4,
+  "tabs": [
+    {
+      "label": "BMI",
+      "params": [
+        {"k": "h", "label": "身高", "type": "num", "value": "1.6"},
+        {"k": "w", "label": "體重", "type": "num", "value": "60"}
+      ],
+      "input": "{{h}} {{w}}",
+      "say": {"3": "括號先算", "4": "印出時才四捨五入，bmi 的值沒有變"},
+      "code": [
+        "Scanner sc = new Scanner(System.in);",
+        "double h = sc.nextDouble();",
+        "double w = sc.nextDouble();",
+        "double bmi = w / (h * h);",
+        "System.out.printf(\"%.2f%n\", bmi);"
+      ]
+    },
+    {
+      "label": "兩數平均",
+      "params": [
+        {"k": "a", "label": "a", "type": "int", "value": 3, "min": -9999, "max": 9999},
+        {"k": "b", "label": "b", "type": "int", "value": 4, "min": -9999, "max": 9999}
+      ],
+      "input": "{{a}} {{b}}",
+      "say": {"3": "除以整數 2，小數被捨去", "4": "除以 2.0，結果才有小數"},
+      "code": [
+        "Scanner sc = new Scanner(System.in);",
+        "int a = sc.nextInt();",
+        "int b = sc.nextInt();",
+        "double wrong = (a + b) / 2;",
+        "double right = (a + b) / 2.0;",
+        "System.out.println(wrong);",
+        "System.out.println(right);"
+      ]
+    },
+    {
+      "label": "四捨五入到小數兩位",
+      "params": [
+        {"k": "x", "label": "x", "type": "num", "value": "3.14159"}
+      ],
+      "say": {"1": "先放大 100 倍", "2": "四捨五入到整數", "3": "再縮小回來"},
+      "code": [
+        "double x = {{x}};",
+        "double big = x * 100;",
+        "long r = Math.round(big);",
+        "double y = r / 100.0;",
+        "System.out.println(y);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">解題時先寫好這三段，再檢查每個變數的<b>型態</b>能不能裝下它要存的值。</div>
 </section>
 
 <!-- 17 陷阱 1 2 -->
@@ -556,6 +621,7 @@ public class Main {
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -618,25 +684,15 @@ public class Main {
 
   /* ---- 6 黑箱模型 ---- */
   (function(){
-    var go=$('#vendGo'); if(!go) return;
-    var v=$('#vend');
-    function reset(){
-      v.querySelector('[data-p=out]').textContent='?';
-      v.querySelector('[data-p=out]').classList.remove('on');
-      v.querySelector('[data-p=in]').classList.remove('on');
-      $$('.pipe',v).forEach(function(p){p.classList.remove('on')});
-    }
-    go.addEventListener('click',function(){
-      reset();
-      var seq=[
-        function(){ v.querySelector('[data-p=in]').classList.add('on'); },
-        function(){ v.querySelector('[data-p=p1]').classList.add('on'); },
-        function(){ v.querySelector('[data-p=box]').style.borderColor='var(--accent)'; },
-        function(){ v.querySelector('[data-p=p2]').classList.add('on'); v.querySelector('[data-p=box]').style.borderColor=''; },
-        function(){ var o=v.querySelector('[data-p=out]'); o.textContent='4.0'; o.classList.add('on','pop'); setTimeout(function(){o.classList.remove('pop')},400); }
-      ];
-      seq.forEach(function(f,i){ setTimeout(f, i*360); });
-    });
+    var v=$('#vend'); if(!v) return;
+    var W=['準備好參數 16。','參數 16 送進方法。','方法內部計算平方根，過程對呼叫端看不到。','算完，把結果送出來。','收到回傳值 <b>4.0</b>（double）。'];
+    function p(n){ return v.querySelector('[data-p='+n+']'); }
+    Deck.player($('#vendCtl'), { len:function(){ return W.length; }, compact:true, draw:function(k){
+      p('in').classList.toggle('on',k>=0); p('p1').classList.toggle('on',k>=1);
+      p('box').style.borderColor=k===2?'var(--accent)':''; p('p2').classList.toggle('on',k>=3);
+      p('out').classList.toggle('on',k>=4); p('out').textContent=k>=4?'4.0':'?';
+      $('#vendWhy').innerHTML=k<0?'':W[k];
+    } }).draw();
   })();
 
   /* ---- 9 printf 對應上色 ---- */
@@ -711,32 +767,17 @@ public class Main {
 
   /* ---- 16 F to C 流程 ---- */
   (function(){
-    var go=$('#ftcGo'); if(!go) return;
-    var flow=$('#ftcFlow');
-    function clear(){ $$('.fnode',flow).forEach(function(n){n.classList.remove('on','done')});
-                      $$('.farr',flow).forEach(function(a){a.classList.remove('on')}); }
-    go.addEventListener('click',function(){
-      clear(); $('#ftcOut').innerHTML='';
-      var fv=parseFloat($('#ftcIn').value)||0;
-      var cv=(fv-32)*5/9;
-      var texts=[
-        '使用者輸入 '+fv,
-        'f 這個盒子現在裝著 '+fv,
-        'c = ('+fv+' − 32) × 5 ÷ 9 = '+cv,
-        '把 c 印出去',
-        'Console 顯示結果'
-      ];
-      [0,1,2,3,4].forEach(function(i){
-        setTimeout(function(){
-          $$('.fnode',flow).forEach(function(n,j){ n.classList.toggle('on', j===i); n.classList.toggle('done', j<i); });
-          var a=flow.querySelector('.farr[data-a="'+(i-1)+'"]'); if(a) a.classList.add('on');
-          $('#ftcWhy').innerHTML='<p class="small mb0">'+esc(texts[i])+'</p>';
-          if(i===0) $('#ftcOut').innerHTML='<span class="in">'+fv+'</span>';
-          if(i===4) $('#ftcOut').innerHTML='<span class="in">'+fv+'</span>\n'+cv;
-        }, i*620);
-      });
-    });
-    $('#ftcWhy').innerHTML='<p class="small muted mb0">按「執行」看資料怎麼流動。</p>';
+    var flow=$('#ftcFlow'); if(!flow) return;
+    var ctl=Deck.player($('#ftcCtl'), { len:function(){ return 5; }, compact:true, draw:function(k){
+      var fv=parseFloat($('#ftcIn').value)||0, cv=(fv-32)*5/9;
+      var T=['使用者輸入 '+fv,'f 這個盒子現在裝著 '+fv,'c = ('+fv+' − 32) × 5 ÷ 9 = '+cv,'把 c 印出去','Console 顯示結果'];
+      $$('.fnode',flow).forEach(function(n,j){ n.classList.toggle('on',j===k); n.classList.toggle('done',j<k); });
+      $$('.farr',flow).forEach(function(a){ a.classList.toggle('on',+a.dataset.a<k); });
+      $('#ftcOut').innerHTML=(k>=0?'<span class="in">'+fv+'</span>':'')+(k>=4?'\n'+cv:'');
+      $('#ftcWhy').innerHTML=k<0?'<p class="small muted mb0">按「下一步」看資料怎麼流動。</p>':'<p class="small mb0">'+esc(T[k])+'</p>';
+    } });
+    $('#ftcIn').addEventListener('input',function(){ ctl.reset(); });
+    ctl.draw();
   })();
 
   /* ---- 18 輸出比對 ---- */

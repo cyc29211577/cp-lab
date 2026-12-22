@@ -401,6 +401,54 @@ System.out.println(1 / 2 * 10);</pre>
   <div class="s-foot"><code class="inl">1 / 2 * 10</code> 的結果為 <b>0</b>：同優先級由左至右求值，先得 1 / 2 ＝ 0，再乘 10 仍為 0。<b>公式中含有分數時須特別檢查運算元的型態。</b></div>
 </section>
 
+<section class="slide" data-title="運算與型態：逐行追蹤">
+  <div class="s-head tight"><p class="eyebrow">基本運算</p><h2>逐行追蹤：型態怎麼影響計算結果<small>每一行都先算右邊，再放進左邊的變數</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "a", "label": "a =", "type": "int", "value": 7, "min": -999, "max": 999},
+    {"k": "b", "label": "b =", "type": "int", "value": 2, "min": 1, "max": 99}
+  ],
+  "rows": 4,
+  "tabs": [
+    {
+      "label": "整數除法與 double",
+      "say": {"4": "兩個 int 先算出整數，小數已經不見了", "5": "先把 a 變成 double，小數才會留下來"},
+      "code": [
+        "int a = {{a}};",
+        "int b = {{b}};",
+        "int q = a / b;",
+        "int r = a % b;",
+        "double x = a / b;",
+        "double y = (double) a / b;",
+        "System.out.println(q + \" 餘 \" + r);",
+        "System.out.println(x + \" 和 \" + y);"
+      ]
+    },
+    {
+      "label": "字串串接的順序",
+      "say": {"2": "由左往右：遇到字串之後，+ 都變成串接", "3": "括號先算，所以是數字相加", "4": "前兩個都是數字，先相加再串接"},
+      "code": [
+        "int a = {{a}};",
+        "int b = {{b}};",
+        "String s1 = \"和是\" + a + b;",
+        "String s2 = \"和是\" + (a + b);",
+        "String s3 = a + b + \"是和\";",
+        "System.out.println(s1);",
+        "System.out.println(s2);",
+        "System.out.println(s3);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">判斷的關鍵是<b>運算那一刻</b>兩邊的型態，而不是最後放進哪一種變數。</div>
+</section>
+
 <!-- 15 運算順序 -->
 <section class="slide" data-title="運算順序與指定運算子">
   <div class="s-head tight"><p class="eyebrow">基本運算</p><h2>運算順序與指定運算子<small>逐步求值，看清楚先算哪一段</small></h2></div>
@@ -608,6 +656,7 @@ System.out.println("你吃了" + breakfast + "，好吃嗎");</pre>
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){

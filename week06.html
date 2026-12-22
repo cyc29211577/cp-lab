@@ -255,13 +255,72 @@ System.out.println(s.substring(6));</pre>
   <div class="s-body">
     <div class="row mid mb12" style="gap:14px">
       <label class="fld">總秒數 s = <input type="number" id="tmS" value="3725" style="width:112px;font-size:17px"></label>
-      <button class="btn pri sm" id="tmNext">下一步 ▶</button>
-      <button class="btn sm" id="tmReset">↺ 重設</button>
+      <div class="grow" id="tmCtl"></div>
     </div>
-    <div class="stack" style="gap:4px" id="tmSteps"></div>
+    <div class="grid g3" style="gap:16px;align-items:start;min-height:172px" id="tmSteps"></div>
     <div class="note mt16">通則：<code class="inl">/</code> 求得較大單位的數量，<code class="inl">%</code> 求得換算後的剩餘量。分鐘轉小時、公分轉公尺、幣值兌換皆適用此模式。</div>
   </div>
   <div class="s-foot"><code class="inl">s % 3600 / 60</code> 依<b>由左至右</b>求值，先取餘數再除，恰為所需的順序。驗算：1×3600 + 2×60 + 5 = 3725。</div>
+</section>
+
+<section class="slide" data-title="/ 和 %：逐行追蹤">
+  <div class="s-head tight"><p class="eyebrow">MOD %</p><h2>逐行追蹤：/ 往左推，% 拿最後一位<small>修改數字，觀察每一行拿到什麼</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "rows": 3,
+  "tabs": [
+    {
+      "label": "拆位數",
+      "params": [
+        {"k": "n", "label": "n =", "type": "int", "value": 4728, "min": 0, "max": 9999, "w": 80}
+      ],
+      "say": {"1": "拿最後一位", "2": "先砍掉一位，再拿最後一位", "3": "先砍掉兩位，再拿最後一位"},
+      "code": [
+        "int n = {{n}};",
+        "int one = n % 10;",
+        "int ten = n / 10 % 10;",
+        "int hundred = n / 100 % 10;",
+        "int thousand = n / 1000;",
+        "System.out.println(thousand + hundred + ten + one);"
+      ]
+    },
+    {
+      "label": "秒 → 時分秒",
+      "params": [
+        {"k": "s", "label": "s =", "type": "int", "value": 3725, "min": 0, "max": 86399, "w": 80}
+      ],
+      "say": {"2": "扣掉整小時後剩下的秒數", "3": "剩下的再換成分鐘"},
+      "code": [
+        "int s = {{s}};",
+        "int hour = s / 3600;",
+        "int rest = s % 3600;",
+        "int min = rest / 60;",
+        "int sec = rest % 60;",
+        "System.out.println(hour + \":\" + min + \":\" + sec);"
+      ]
+    },
+    {
+      "label": "100 天後星期幾",
+      "params": [
+        {"k": "w", "label": "今天（日=0）", "type": "int", "value": 2, "min": 0, "max": 6},
+        {"k": "d", "label": "幾天後", "type": "int", "value": 100, "min": 0, "max": 99999, "w": 70}
+      ],
+      "say": {"2": "每 7 天繞一圈，只看餘數"},
+      "code": [
+        "int today = {{w}};",
+        "int days = {{d}};",
+        "int day = (today + days) % 7;",
+        "System.out.println(day);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">想拿哪一位，就先用 <code class="inl">/</code> 把它推到最後一位，再用 <code class="inl">% 10</code> 拿出來。</div>
 </section>
 
 <!-- 10 循環 -->
@@ -602,6 +661,55 @@ System.out.println(s.substring(6));</pre>
   <div class="s-foot">將 indexOf 的結果傳入 substring 前須先排除 <b>−1</b> 的情況，學過 if 之後即可加上檢查。若誤寫為 <code class="inl">subString</code> 或 <code class="inl">indexof</code>，編譯器會回報 <code class="inl">The method … is undefined for the type String</code>。</div>
 </section>
 
+<section class="slide" data-title="字串處理：逐行追蹤">
+  <div class="s-head tight"><p class="eyebrow">indexOf / substring</p><h2>逐行追蹤：先找位置，再切一段<small>格子上方是索引；▲ 指向目前找到的位置</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "rows": 3,
+  "arr": [{"name": "s", "ptr": ["p"]}],
+  "tabs": [
+    {
+      "label": "切出姓與名",
+      "say": {"1": "空白在第 {p} 格", "2": "0 到 p − 1，不含空白", "3": "從空白的下一格開始"},
+      "code": [
+        "String s = \"Amy Chen\";",
+        "int p = s.indexOf(\" \");",
+        "String first = s.substring(0, p);",
+        "String last = s.substring(p + 1);",
+        "System.out.println(last + first);"
+      ]
+    },
+    {
+      "label": "取帳號",
+      "say": {"1": "@ 在第 {p} 格", "3": "String 不可變，要用變數接住"},
+      "code": [
+        "String s = \"Bob@scu\";",
+        "int p = s.indexOf(\"@\");",
+        "String id = s.substring(0, p);",
+        "id = id.toUpperCase();",
+        "System.out.println(id + \" \" + id.length());"
+      ]
+    },
+    {
+      "label": "找不到：-1",
+      "say": {"1": "找不到就回傳 -1，不會中止", "2": "substring(0, -1) 不合法"},
+      "code": [
+        "String s = \"Amy\";",
+        "int p = s.indexOf(\" \");",
+        "String first = s.substring(0, p);",
+        "System.out.println(first);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">indexOf 可能回傳 −1，切字串之前要先檢查；學過 if 之後就能加上這個判斷。</div>
+</section>
+
 <!-- 24 四個錯 -->
 <section class="slide dense" data-title="indexOf / substring：四類常見錯誤">
   <div class="s-head"><p class="eyebrow">indexOf / substring</p><h2>四個容易錯的地方</h2></div>
@@ -666,6 +774,7 @@ email.substring(0, at);        // 拋出例外</pre></div>
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -810,11 +919,9 @@ email.substring(0, at);        // 拋出例外</pre></div>
              '<span class="xsmall muted">'+x.note+'</span></div>'
             :'<div class="small muted">…</div>')+'</div>';
       }).join('')+
-      (k>=3?'<div class="note teal mt12">'+S+' 秒 = <b>'+h+' 時 '+m+' 分 '+sec+' 秒</b>　驗算：'+h+'×3600 + '+m+'×60 + '+sec+' = '+(h*3600+m*60+sec)+'</div>':'');
-      $('#tmNext').disabled = k>=3;
+      (k>=3?'<div class="note teal" style="grid-column:1/-1">'+S+' 秒 = <b>'+h+' 時 '+m+' 分 '+sec+' 秒</b>　驗算：'+h+'×3600 + '+m+'×60 + '+sec+' = '+(h*3600+m*60+sec)+'</div>':'');
     }
-    $('#tmNext').addEventListener('click',function(){ if(k<3){k++;draw();} });
-    $('#tmReset').addEventListener('click',function(){ k=0; draw(); });
+    Deck.player($('#tmCtl'), { len:function(){ return 4; }, start:0, compact:true, draw:function(x){ k=x; draw(); } }).draw();
     s.addEventListener('input',function(){ draw(); });
     draw();
   })();

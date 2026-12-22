@@ -365,7 +365,7 @@ boolean dig = c >= '0' && c <= '9';</pre></div>
 
 <!-- 15 if 流程 -->
 <section class="slide" data-title="if：條件成立時執行">
-  <div class="s-head tight"><p class="eyebrow">if</p><h2>if：條件成立時執行，否則略過<small>修改分數後按「執行」可檢視控制流程</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">if</p><h2>if：條件成立時執行，否則略過<small>修改分數，再一步一步看流程怎麼走</small></h2></div>
   <div class="s-body">
     <div class="grid g-5-7" style="gap:24px">
       <div class="flow" id="ifFlow">
@@ -389,8 +389,8 @@ boolean dig = c >= '0' && c <= '9';</pre></div>
       <div class="stack">
         <div class="row mid" style="gap:12px">
           <label class="fld">score = <input type="number" id="ifScore" value="75" style="width:82px;font-size:17px"></label>
-          <button class="btn acc sm" id="ifRun">▶ 執行</button>
         </div>
+        <div id="ifCtl"></div>
         <div class="code sm" id="ifCode">
           <div class="bar"><span class="dot"></span><span class="name">Demo.java</span></div>
 <pre>int score = 75;
@@ -528,6 +528,76 @@ System.out.println("結束");</pre>
   <div class="s-foot">無須重複指定上界：能執行到 <code class="inl">else if (score &gt;= 80)</code>，即表示前一個條件 <code class="inl">&gt;= 90</code> 已為 false，故不必額外加上 <code class="inl">&amp;&amp; score &lt; 90</code>。</div>
 </section>
 
+<section class="slide" data-title="if / else if：逐步追蹤">
+  <div class="s-head tight"><p class="eyebrow">if / else</p><h2>逐步追蹤：從上往下，第一個成立的才執行<small>修改分數，比較兩種條件順序</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "rows": 2,
+  "tabs": [
+    {
+      "label": "正確順序：嚴格 → 寬鬆",
+      "params": [
+        {"k": "s", "label": "score =", "type": "int", "value": 85, "min": 0, "max": 100}
+      ],
+      "code": [
+        "int score = {{s}};",
+        "if (score >= 90) {",
+        "    System.out.println(\"A\");",
+        "} else if (score >= 80) {",
+        "    System.out.println(\"B\");",
+        "} else if (score >= 60) {",
+        "    System.out.println(\"C\");",
+        "} else {",
+        "    System.out.println(\"F\");",
+        "}"
+      ]
+    },
+    {
+      "label": "順序寫反",
+      "params": [
+        {"k": "s", "label": "score =", "type": "int", "value": 85, "min": 0, "max": 100}
+      ],
+      "why": "寬鬆的 <code class=\"inl\">&gt;= 60</code> 放在最前面，高分也在第一關就被攔下，後面的分支<b>永遠不會執行</b>。",
+      "code": [
+        "int score = {{s}};",
+        "if (score >= 60) {",
+        "    System.out.println(\"C\");",
+        "} else if (score >= 80) {",
+        "    System.out.println(\"B\");",
+        "} else if (score >= 90) {",
+        "    System.out.println(\"A\");",
+        "} else {",
+        "    System.out.println(\"F\");",
+        "}"
+      ]
+    },
+    {
+      "label": "&& 與 || 的短路",
+      "params": [
+        {"k": "a", "label": "a =", "type": "int", "value": 10, "min": -999, "max": 999},
+        {"k": "b", "label": "b =", "type": "int", "value": 0, "min": -999, "max": 999}
+      ],
+      "why": "<code class=\"inl\">b != 0</code> 不成立時，右邊的 <code class=\"inl\">a / b</code> <b>根本不會計算</b>，所以不會發生除以 0 的例外。把 b 改成 3 再走一次。",
+      "code": [
+        "int a = {{a}};",
+        "int b = {{b}};",
+        "if (b != 0 && a / b > 2) {",
+        "    System.out.println(\"商大於 2\");",
+        "} else {",
+        "    System.out.println(\"不成立\");",
+        "}"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">一整串 if / else if / else <b>至多執行一個分支</b>；執行完就直接跳到整串的後面。</div>
+</section>
+
 <!-- 20 四個錯 -->
 <section class="slide" data-title="if / else：四類常見錯誤">
   <div class="s-head tight"><p class="eyebrow">if / else</p><h2>四個容易錯的地方<small>切換錯誤類型並改變 score，比較兩種寫法的執行結果</small></h2></div>
@@ -577,6 +647,7 @@ System.out.println("結束");</pre>
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -648,44 +719,26 @@ System.out.println("結束");</pre>
 
   /* ---- 15 if 流程 ---- */
   (function(){
-    var run=$('#ifRun'); if(!run) return;
-    var flow=$('#ifFlow'), lines=$$('.ln', $('#ifCode'));
-    function clear(){
-      $$('.fnode,.dia',flow).forEach(function(n){ n.classList.remove('on','done'); });
-      $$('.farr',flow).forEach(function(x){ x.classList.remove('on'); });
-      $$('.lbl2',flow).forEach(function(x){ x.classList.remove('hit'); });
-      lines.forEach(function(l){ l.classList.remove('cur','dim'); });
-    }
-    function go(){
-      clear();
+    var flow=$('#ifFlow'); if(!flow) return;
+    var lines=$$('.ln', $('#ifCode'));
+    function n(i){ return flow.querySelector('[data-n="'+i+'"]'); }
+    function a(i){ return flow.querySelector('[data-a="'+i+'"]'); }
+    var ctl=Deck.player($('#ifCtl'), { len:function(){ return 4; }, compact:true, draw:function(k){
       var s=parseInt($('#ifScore').value,10); if(isNaN(s)) s=0;
+      var pass=s>=60;
       $('#ifSv').textContent=s;
       lines[0].innerHTML=Deck.hlLine('int score = '+s+';',{});
-      var pass=s>=60;
-      $('#ifOut').innerHTML='';
-      var seq=[
-        function(){ flow.querySelector('[data-n="0"]').classList.add('on'); lines[0].classList.add('cur'); },
-        function(){ flow.querySelector('[data-n="0"]').classList.remove('on');
-                    flow.querySelector('[data-n="1"]').classList.add('on');
-                    flow.querySelector('[data-a="0"]').classList.add('on');
-                    lines[0].classList.remove('cur'); lines[2].classList.add('cur'); },
-        function(){ flow.querySelector('[data-n="1"]').classList.remove('on');
-                    flow.querySelector('[data-n="1"]').classList.add('done');
-                    flow.querySelector('.lbl2[data-l="'+(pass?'t':'f')+'"]').classList.add('hit');
-                    flow.querySelector('[data-a="'+(pass?1:2)+'"]').classList.add('on');
-                    lines[2].classList.remove('cur');
-                    if(pass){ flow.querySelector('[data-n="2"]').classList.add('on'); lines[3].classList.add('cur'); $('#ifOut').innerHTML='及格\n'; }
-                    else { lines[3].classList.add('dim'); } },
-        function(){ flow.querySelector('[data-n="2"]').classList.remove('on');
-                    flow.querySelector('[data-a="3"]').classList.add('on');
-                    flow.querySelector('[data-n="3"]').classList.add('on');
-                    lines[3].classList.remove('cur'); lines[5].classList.add('cur');
-                    $('#ifOut').innerHTML=(pass?'及格\n':'')+'結束\n<span class="cursor"></span>'; }
-      ];
-      seq.forEach(function(f,i){ setTimeout(f, i*620); });
-    }
-    run.addEventListener('click',go);
-    $('#ifScore').addEventListener('input',function(){ $('#ifSv').textContent=this.value; });
+      n(0).classList.toggle('on',k===0); n(1).classList.toggle('on',k===1); n(1).classList.toggle('done',k>1);
+      n(2).classList.toggle('on',k===2&&pass); n(3).classList.toggle('on',k===3);
+      a(0).classList.toggle('on',k>=1); a(1).classList.toggle('on',k>=2&&pass); a(2).classList.toggle('on',k>=2&&!pass); a(3).classList.toggle('on',k>=3);
+      flow.querySelector('.lbl2[data-l="t"]').classList.toggle('hit',k>=2&&pass);
+      flow.querySelector('.lbl2[data-l="f"]').classList.toggle('hit',k>=2&&!pass);
+      var cur=k===0?0:k===1?2:k===2&&pass?3:k===3?5:-1;
+      lines.forEach(function(l,i){ l.classList.toggle('cur',i===cur); l.classList.toggle('dim',i===3&&k>=2&&!pass); });
+      $('#ifOut').innerHTML=(k>=2&&pass?'及格\n':'')+(k>=3?'結束\n':'')+'<span class="cursor"></span>';
+    } });
+    $('#ifScore').addEventListener('input',function(){ ctl.reset(); });
+    ctl.draw();
   })();
 
   /* ---- 17 if / else ---- */

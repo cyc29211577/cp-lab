@@ -379,6 +379,67 @@ System.out.println(a[0]);   // 99</pre></div></div>
   <div class="s-foot">Bubble 確定的是<b>尾端</b>，Selection 確定的是<b>前端</b>。兩者都只需 n − 1 趟；改成由大到小，只要把比較的 &gt; 與 &lt; 對調。</div>
 </section>
 
+<section class="slide dense" data-title="兩種排序：逐行追蹤">
+  <div class="s-head tight"><p class="eyebrow">排序</p><h2>逐行追蹤：Bubble 與 Selection<small>「下一趟」跳到外層的下一圈；表格是每一趟結束後的陣列，也就是考題常問的答案</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "50, 20, 40, 10", "min": 2, "max": 6, "random": 5}
+  ],
+  "jump": "下一趟",
+  "console": false,
+  "table": {"at": ["2u"], "cols": ["i", "Arrays.toString(a)"], "heads": ["第幾趟之後", "陣列內容"]},
+  "tblH": 130,
+  "tabs": [
+    {
+      "label": "Bubble Sort",
+      "vars": ["n", "i", "j", "temp"],
+      "arr": [{"name": "a", "ptr": ["j", "j + 1"], "done": "_k >= n - i"}],
+      "say": {"4t": "左邊比較大，要交換", "4f": "不用換", "3f": "第 {i + 1} 趟結束，{a[n - 1 - i]} 就定位"},
+      "code": [
+        "int[] a = {{{data}}};",
+        "int n = a.length;",
+        "for (int i = 0; i < n - 1; i++) {",
+        "    for (int j = 0; j < n - 1 - i; j++) {",
+        "        if (a[j] > a[j + 1]) {",
+        "            int temp = a[j];",
+        "            a[j] = a[j + 1];",
+        "            a[j + 1] = temp;",
+        "        }",
+        "    }",
+        "}"
+      ]
+    },
+    {
+      "label": "Selection Sort",
+      "vars": ["n", "i", "minIdx", "j", "temp"],
+      "arr": [{"name": "a", "ptr": ["i", "j", "minIdx"], "done": "_k < i"}],
+      "say": {"5t": "找到更小的", "5f": "minIdx 不變", "4f": "最小的是第 {minIdx} 格的 {a[minIdx]}"},
+      "code": [
+        "int[] a = {{{data}}};",
+        "int n = a.length;",
+        "for (int i = 0; i < n - 1; i++) {",
+        "    int minIdx = i;",
+        "    for (int j = i + 1; j < n; j++) {",
+        "        if (a[j] < a[minIdx]) {",
+        "            minIdx = j;",
+        "        }",
+        "    }",
+        "    int temp = a[i];",
+        "    a[i] = a[minIdx];",
+        "    a[minIdx] = temp;",
+        "}"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+</section>
+
 <!-- 14 Arrays -->
 <section class="slide dense" data-title="Arrays 方法速查">
   <div class="s-head"><p class="eyebrow">Arrays</p><h2>Arrays 方法速查<small>import java.util.Arrays;</small></h2></div>
@@ -480,42 +541,90 @@ for (int i = 0; i &lt; a.length; i++) {         // 列
   <div class="s-head tight"><p class="eyebrow">追蹤</p><h2>程式追蹤<small>先在紙上寫出追蹤表，再按「下一步」對答案</small></h2></div>
   <div class="s-body">
     <div data-trace>
-      <script type="application/json">
-      {
-        "file": "Trace.java",
-        "sm": true,
-        "table": true,
-        "vars": ["i", "j", "s"],
-        "code": [
-          "int[][] a = {{1, 2}, {3, 4}};",
-          "int s = 0;",
-          "for (int i = 0; i < 2; i++) {",
-          "    for (int j = 0; j < 2; j++) {",
-          "        if (i != j) s += a[i][j];",
-          "    }",
-          "}",
-          "System.out.println(s);"
-        ],
-        "steps": [
-          {"l": 0, "note": "建立 2 × 2 的陣列"},
-          {"l": 1, "v": {"s": "0"}},
-          {"l": 2, "v": {"i": "0"}},
-          {"l": 3, "v": {"j": "0"}},
-          {"l": 4, "note": "i == j（0 == 0），條件不成立，不累加"},
-          {"l": 3, "v": {"j": "1"}},
-          {"l": 4, "v": {"s": "2"}, "note": "i != j，s += a[0][1] = 2"},
-          {"l": 3, "v": {"j": "2"}, "note": "j < 2 不成立，內層結束"},
-          {"l": 2, "v": {"i": "1"}},
-          {"l": 3, "v": {"j": "0"}, "note": "內層的 j 重新從 0 開始"},
-          {"l": 4, "v": {"s": "5"}, "note": "i != j，s += a[1][0] = 3"},
-          {"l": 3, "v": {"j": "1"}},
-          {"l": 4, "note": "i == j（1 == 1），不累加"},
-          {"l": 3, "v": {"j": "2"}, "note": "內層結束"},
-          {"l": 2, "v": {"i": "2"}, "note": "i < 2 不成立，外層結束"},
-          {"l": 7, "out": "5\n", "note": "答案：非對角線元素的和 2 + 3 = 5"}
-        ]
-      }
-      </script>
+<script type="application/json">
+{
+  "file": "Trace.java",
+  "rows": 5,
+  "tabs": [
+    {
+      "label": "二維陣列",
+      "arr": [{"name": "a", "row": "i", "col": "j", "seen": true}],
+      "vars": ["i", "j", "s"],
+      "say": {"3i": "內層的 j 重新從 0 開始", "7": "非對角線元素的和"},
+      "code": [
+        "int[][] a = {{1, 2}, {3, 4}};",
+        "int s = 0;",
+        "for (int i = 0; i < 2; i++) {",
+        "    for (int j = 0; j < 2; j++) {",
+        "        if (i != j) s += a[i][j];",
+        "    }",
+        "}",
+        "System.out.println(s);"
+      ]
+    },
+    {
+      "label": "巢狀迴圈",
+      "vars": ["i", "j", "c"],
+      "say": {"2i": "j 從 i 開始，不是從 1"},
+      "code": [
+        "int c = 0;",
+        "for (int i = 1; i <= 3; i++) {",
+        "    for (int j = i; j <= 3; j++) {",
+        "        System.out.print(j);",
+        "        c++;",
+        "    }",
+        "    System.out.println();",
+        "}",
+        "System.out.println(c);"
+      ]
+    },
+    {
+      "label": "while",
+      "vars": ["n", "r"],
+      "say": {"3": "原本的 r 往左推一位，再補上 n 的最後一位"},
+      "code": [
+        "int n = 352;",
+        "int r = 0;",
+        "while (n > 0) {",
+        "    r = r * 10 + n % 10;",
+        "    n /= 10;",
+        "}",
+        "System.out.println(r);"
+      ]
+    },
+    {
+      "label": "一維陣列",
+      "arr": [{"name": "a", "ptr": ["i"]}],
+      "vars": ["i"],
+      "say": {"2": "a[{i - 1}] 是上一圈已經改過的值"},
+      "code": [
+        "int[] a = {4, 7, 2, 9, 6};",
+        "for (int i = 1; i < a.length; i++) {",
+        "    a[i] = a[i] + a[i - 1];",
+        "}",
+        "System.out.println(Arrays.toString(a));"
+      ]
+    },
+    {
+      "label": "break / continue",
+      "vars": ["s", "i"],
+      "code": [
+        "int s = 0;",
+        "for (int i = 1; i <= 10; i++) {",
+        "    if (i % 2 == 0) {",
+        "        continue;",
+        "    }",
+        "    if (i > 7) {",
+        "        break;",
+        "    }",
+        "    s += i;",
+        "}",
+        "System.out.println(s);"
+      ]
+    }
+  ]
+}
+</script>
     </div>
   </div>
   <div class="s-foot">考試中的追蹤題，請照著<b>每一步更新一列追蹤表</b>的方式寫，特別注意內層變數每次都會重新從初值開始。</div>
@@ -549,6 +658,7 @@ for (int i = 0; i &lt; a.length; i++) {         // 列
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){

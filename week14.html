@@ -210,6 +210,58 @@ int[] a = new int[n];</pre></div>
   <div class="s-foot">陣列變數儲存的是物件的記憶體位址，而非資料本身。<code class="inl">b = a</code> 僅複製該位址，兩個識別字因而指向<b>同一個陣列物件</b>。<br>此性質與 String 相同：兩者皆為<b>參考型態</b>，<code class="inl">==</code> 比較的是位址而非內容。</div>
 </section>
 
+<section class="slide" data-title="b = a 與複製：逐步追蹤">
+  <div class="s-head tight"><p class="eyebrow">特性二</p><h2>逐步追蹤：b = a 沒有複製，逐格搬才有<small>留意畫面上有幾排格子</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "a", "ptr": ["i"]}, {"name": "b", "ptr": ["i"]}],
+  "vars": [],
+  "rows": 3,
+  "tabs": [
+    {
+      "label": "b = a（只抄位址）",
+      "say": {"2": "畫面上只有一排格子，所以 a 也看得到這個改變"},
+      "code": [
+        "int[] a = {10, 20, 30};",
+        "int[] b = a;",
+        "b[0] = 999;",
+        "System.out.println(a[0]);"
+      ]
+    },
+    {
+      "label": "迴圈逐格複製",
+      "vars": ["i"],
+      "say": {"5": "只改到 b 這一排，a 不受影響"},
+      "code": [
+        "int[] a = {10, 20, 30};",
+        "int[] b = new int[a.length];",
+        "for (int i = 0; i < a.length; i++) {",
+        "    b[i] = a[i];",
+        "}",
+        "b[0] = 999;",
+        "System.out.println(a[0]);"
+      ]
+    },
+    {
+      "label": "Arrays.copyOf",
+      "say": {"1": "真的另外做了一排"},
+      "code": [
+        "int[] a = {10, 20, 30};",
+        "int[] b = Arrays.copyOf(a, a.length);",
+        "b[0] = 999;",
+        "System.out.println(a[0]);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">判斷有沒有複製，就看有沒有出現 <code class="inl">new</code> 或 copyOf 這類會<b>建立新陣列</b>的動作。</div>
+</section>
+
 <!-- 6 複製方法 -->
 <section class="slide dense" data-title="複製陣列的四種方式">
   <div class="s-head tight"><p class="eyebrow">特性二</p><h2>複製陣列的四種方式<small>點選分頁可檢視各自的寫法與適用情境</small></h2></div>
@@ -284,95 +336,130 @@ System.out.println(Arrays.equals(a, b)); // true</pre></div>
 
 <!-- 9 交換 -->
 <section class="slide" data-title="操作一：交換兩個元素">
-  <div class="s-head tight"><p class="eyebrow">操作一</p><h2>交換兩個元素<small>選定兩個索引後按「執行」</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">操作一</p><h2>交換兩個元素<small>選定兩個索引，一行一行看 temp 的作用</small></h2></div>
   <div class="s-body">
-    <div class="grid g-6-4" style="gap:20px">
-      <div>
-        <div class="row mid mb12" style="gap:14px">
-          <label class="fld">i = <input type="number" id="swI" value="1" min="0" max="4" style="width:62px"></label>
-          <label class="fld">j = <input type="number" id="swJ" value="3" min="0" max="4" style="width:62px"></label>
-          <button class="btn acc sm" id="swGo">▶ 執行</button>
-          <button class="btn sm" id="swReset">↺ 重設</button>
-        </div>
-        <div class="row mid mb12" style="gap:20px">
-          <div class="box"><div class="cap">temp</div><div class="val" id="swT" style="font-size:18px">—</div></div>
-          <div class="arr" id="swArr"></div>
-        </div>
-        <div class="card slot" id="swWhy" style="padding:11px 14px;height:64px"></div>
-      </div>
-      <div class="stack">
-        <div class="code sm" id="swCode">
-          <div class="bar"><span class="dot"></span><span class="name">Swap.java</span></div>
-<pre>int temp = a[i];
-a[i] = a[j];
-a[j] = temp;</pre>
-        </div>
-        <div class="note teal"><b>和 String 比較完全一樣的三行</b>，只是把變數 <code class="inl">a</code>、<code class="inl">b</code> 換成格子 <code class="inl">a[i]</code>、<code class="inl">a[j]</code>。<br><b>先存、再蓋、後放回。</b></div>
-        <div class="cmp bad"><h4>少了 temp</h4>
-          <div class="code xs nonum"><pre>a[i] = a[j];
-a[j] = a[i];   // 兩格都變成同一個值</pre></div></div>
-      </div>
+    <div data-trace>
+<script type="application/json">
+{
+  "file": "Swap.java",
+  "arr": [{"name": "a", "ptr": ["i", "j"]}],
+  "params": [
+    {"k": "i", "label": "i =", "type": "int", "value": 1, "min": 0, "max": 4},
+    {"k": "j", "label": "j =", "type": "int", "value": 3, "min": 0, "max": 4}
+  ],
+  "tabs": [
+    {
+      "label": "正確：用 temp",
+      "vars": ["i", "j", "temp"],
+      "say": {"3": "<b>先存</b>", "4": "<b>再蓋</b>，原本的值還在 temp 裡", "5": "<b>放回</b>，交換完成"},
+      "code": [
+        "int[] a = {10, 20, 30, 40, 50};",
+        "int i = {{i}};",
+        "int j = {{j}};",
+        "int temp = a[i];",
+        "a[i] = a[j];",
+        "a[j] = temp;"
+      ]
+    },
+    {
+      "label": "錯誤：少了 temp",
+      "vars": ["i", "j"],
+      "say": {"3": "原本的值被蓋掉，沒有地方可以找回來", "4": "兩格都變成同一個值"},
+      "code": [
+        "int[] a = {10, 20, 30, 40, 50};",
+        "int i = {{i}};",
+        "int j = {{j}};",
+        "a[i] = a[j];",
+        "a[j] = a[i];"
+      ]
+    }
+  ]
+}
+</script>
     </div>
+    <div class="note teal mt12"><b>和 String 比較完全一樣的三行</b>，只是把變數 <code class="inl">a</code>、<code class="inl">b</code> 換成格子 <code class="inl">a[i]</code>、<code class="inl">a[j]</code>。<b>先存、再蓋、後放回。</b></div>
   </div>
   <div class="s-foot">交換是排序演算法的基本操作。本節的兩種排序法皆以「比較大小，順序不符則交換」為核心。</div>
 </section>
 
 <!-- 10 反轉 -->
 <section class="slide" data-title="操作二：反轉整個陣列">
-  <div class="s-head tight"><p class="eyebrow">操作二</p><h2>反轉陣列：自兩端向中間逐對交換<small>按「播放」可檢視兩個索引的移動</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">操作二</p><h2>反轉陣列：自兩端向中間逐對交換<small>兩個索引從兩端往中間靠</small></h2></div>
   <div class="s-body">
-    <div class="arr mb12" id="rvArr" style="justify-content:flex-start"></div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div>
-        <div class="row mid mb12" style="gap:10px">
-          <button class="btn sm" id="rvReset">↺ 重設</button>
-          <button class="btn pri sm" id="rvNext">下一步 ▶</button>
-          <button class="btn sm" id="rvPlay">▶ 播放</button>
-          <span class="step-count" id="rvCnt"></span>
-        </div>
-        <div class="code sm nonum"><pre>for (int i = 0; i &lt; a.length / 2; i++) {
-    int temp = a[i];
-    a[i] = a[a.length - 1 - i];
-    a[a.length - 1 - i] = temp;
-}</pre></div>
-      </div>
-      <div class="stack">
-        <div class="card slot" id="rvWhy" style="padding:11px 14px;height:70px"></div>
-        <div class="cmp bad"><h4>跑完整圈會「轉回來」</h4>
-          <p>條件寫成 <code class="inl">i &lt; a.length</code>：前半交換完，後半<b>又把它換回去</b>，結果跟沒做一樣。<b>只能跑一半。</b></p></div>
-        <div class="note teal">長度為奇數時，正中央的元素無須交換；<code class="inl">5 / 2 = 2</code>，整數除法恰好將其排除於迴圈範圍之外。</div>
-      </div>
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "a", "ptr": ["i", "a.length - 1 - i"]}],
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "10, 20, 30, 40, 50", "min": 2, "max": 7}
+  ],
+  "vars": ["i", "temp"],
+  "tabs": [
+    {
+      "label": "正確：只跑一半",
+      "say": {"1t": "要交換第 {i} 格和第 {a.length - 1 - i} 格", "4": "這兩格定位了", "1f": "正中間那格不用動"},
+      "code": [
+        "int[] a = {{{data}}};",
+        "for (int i = 0; i < a.length / 2; i++) {",
+        "    int temp = a[i];",
+        "    a[i] = a[a.length - 1 - i];",
+        "    a[a.length - 1 - i] = temp;",
+        "}",
+        "System.out.println(Arrays.toString(a));"
+      ]
+    },
+    {
+      "label": "錯誤：跑完整圈",
+      "say": {"1t": "{i < a.length / 2 ? \"前半：正在反轉\" : \"後半：又把它換回去\"}"},
+      "why": "跑完整圈會「轉回來」：前半交換完，後半<b>又把它換回去</b>，結果跟沒做一樣。<b>只能跑一半。</b>",
+      "code": [
+        "int[] a = {{{data}}};",
+        "for (int i = 0; i < a.length; i++) {",
+        "    int temp = a[i];",
+        "    a[i] = a[a.length - 1 - i];",
+        "    a[a.length - 1 - i] = temp;",
+        "}",
+        "System.out.println(Arrays.toString(a));"
+      ]
+    }
+  ]
+}
+</script>
     </div>
+    <div class="note teal mt12">長度為奇數時，正中央的元素無須交換；<code class="inl">5 / 2 = 2</code>，整數除法恰好將其排除於迴圈範圍之外。</div>
   </div>
   <div class="s-foot">配對規則為<b>索引 i 與索引 length − 1 − i</b>。以長度 5 為例，0 與 4、1 與 3 互換，索引 2 位於中點不需處理。</div>
 </section>
 
 <!-- 11 插入 -->
 <section class="slide" data-title="操作三：插入元素">
-  <div class="s-head tight"><p class="eyebrow">操作三</p><h2>插入：先將後方元素後移以空出位置<small>選定插入位置後按「播放」</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">操作三</p><h2>插入：先將後方元素後移以空出位置<small>虛線格是已配置但還沒使用的位置</small></h2></div>
   <div class="s-body">
-    <div class="row mid mb12" style="gap:14px">
-      <label class="fld">插在第 <input type="number" id="insP" value="2" min="0" max="5" style="width:58px"> 格</label>
-      <label class="fld">要插入的值 <input type="number" id="insV" value="99" style="width:72px"></label>
-      <button class="btn sm" id="insReset">↺ 重設</button>
-      <button class="btn pri sm" id="insNext">下一步 ▶</button>
-      <button class="btn sm" id="insPlay">▶ 播放</button>
-      <span class="step-count" id="insCnt"></span>
-    </div>
-    <div class="arr mb12" id="insArr" style="justify-content:flex-start"></div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div class="code sm nonum"><pre>// 容量 8，目前有 count 筆，要在第 p 格插入 value
-
-for (int i = count; i &gt; p; i--) {   // 從最後面開始，往後挪
-    a[i] = a[i - 1];
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "a", "ptr": ["i", "p"], "dim": "_k >= count"}],
+  "vars": ["count", "p", "value", "i"],
+  "params": [
+    {"k": "p", "label": "插在第幾格", "type": "int", "value": 2, "min": 0, "max": 5},
+    {"k": "v", "label": "要插入的值", "type": "int", "value": 99, "min": -999, "max": 9999}
+  ],
+  "say": {"5": "把第 {i - 1} 格往後挪一格", "4f": "空位出來了", "8": "陣列長度還是 {a.length}，從頭到尾沒有變過"},
+  "code": [
+    "int[] a = {10, 20, 30, 40, 50, 0, 0, 0};",
+    "int count = 5;            // 目前真的有幾筆",
+    "int p = {{p}};",
+    "int value = {{v}};",
+    "for (int i = count; i > p; i--) {   // 從最後面開始",
+    "    a[i] = a[i - 1];                // 往後挪",
+    "}",
+    "a[p] = value;",
+    "count++;"
+  ]
 }
-a[p] = value;
-count++;</pre></div>
-      <div class="stack">
-        <div class="card slot" id="insWhy" style="padding:11px 14px;height:70px"></div>
-        <div class="note"><b>陣列長度不會變</b>，所以一定要<b>事先開大一點</b>，並用 <code class="inl">count</code> 記住目前真的有幾筆。</div>
-      </div>
+</script>
     </div>
+    <div class="note mt12"><b>陣列長度不會變</b>，所以一定要<b>事先開大一點</b>，並用 <code class="inl">count</code> 記住目前真的有幾筆。</div>
   </div>
   <div class="s-foot">插入時必須<b>從最後面開始，一格一格往後挪</b>。下一頁將說明反向搬移所導致的結果。</div>
 </section>
@@ -381,26 +468,28 @@ count++;</pre></div>
 <section class="slide" data-title="操作四：刪除元素">
   <div class="s-head tight"><p class="eyebrow">操作四</p><h2>刪除：將後方元素前移以填補空缺<small>起始位置與搬移方向皆與插入相反</small></h2></div>
   <div class="s-body">
-    <div class="row mid mb12" style="gap:14px">
-      <label class="fld">刪掉第 <input type="number" id="delP" value="1" min="0" max="4" style="width:58px"> 格</label>
-      <button class="btn sm" id="delReset">↺ 重設</button>
-      <button class="btn pri sm" id="delNext">下一步 ▶</button>
-      <button class="btn sm" id="delPlay">▶ 播放</button>
-      <span class="step-count" id="delCnt"></span>
-    </div>
-    <div class="arr mb12" id="delArr" style="justify-content:flex-start"></div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div class="code sm nonum"><pre>// 目前有 count 筆，要刪掉第 p 格
-
-for (int i = p; i &lt; count - 1; i++) {   // 從最前面開始，往前挪
-    a[i] = a[i + 1];
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "a", "ptr": ["i", "p"], "dim": "_k >= count"}],
+  "vars": ["count", "p", "i"],
+  "params": [
+    {"k": "p", "label": "刪掉第幾格", "type": "int", "value": 1, "min": 0, "max": 4}
+  ],
+  "say": {"4": "後面的往前補上來", "6": "最後一格的舊資料還在，但 i < count 的迴圈再也不會讀到它"},
+  "code": [
+    "int[] a = {10, 20, 30, 40, 50, 0, 0, 0};",
+    "int count = 5;            // 目前真的有幾筆",
+    "int p = {{p}};",
+    "for (int i = p; i < count - 1; i++) {   // 從刪除位置開始",
+    "    a[i] = a[i + 1];                    // 往前挪",
+    "}",
+    "count--;                  // 最後一格不用清"
+  ]
 }
-count--;                   // 最後一格不用清，count 少一就讀不到了</pre></div>
-      <div class="stack">
-        <div class="card slot" id="delWhy" style="padding:11px 14px;height:70px"></div>
-        <div class="note teal"><b>最後一個元素為何不需清除？</b><br>後續所有迴圈皆以 <code class="inl">i &lt; count</code> 為條件，該位置不會被讀取。是否清除不影響程式行為，僅影響除錯時的可讀性。</div>
-      </div>
+</script>
     </div>
+    <div class="note teal mt12"><b>最後一個元素為何不需清除？</b><br>後續所有迴圈皆以 <code class="inl">i &lt; count</code> 為條件，該位置不會被讀取。是否清除不影響程式行為，僅影響除錯時的可讀性。</div>
   </div>
   <div class="s-foot">插入時元素往後挪，故從最後面開始；刪除時元素往前挪，故從刪除位置開始。兩者的起始位置與搬移方向皆相反。</div>
 </section>
@@ -409,12 +498,8 @@ count--;                   // 最後一格不用清，count 少一就讀不到�
 <section class="slide" data-title="搬移方向錯誤的後果">
   <div class="s-head tight"><p class="eyebrow">最常見的錯</p><h2>搬移方向錯誤會造成資料自我覆寫<small>按「下一步」可同時比對兩種方向的結果</small></h2></div>
   <div class="s-body">
-    <div class="row mid mb12" style="gap:10px">
-      <button class="btn sm" id="dirReset">↺ 重設</button>
-      <button class="btn pri sm" id="dirNext">下一步 ▶</button>
-      <button class="btn sm" id="dirPlay">▶ 播放</button>
-      <span class="small muted">情境：在第 1 格插入 99</span>
-    </div>
+    <p class="small muted mb8">情境：在第 1 格插入 99</p>
+    <div class="mb12" id="dirCtl"></div>
     <div class="grid g2" style="gap:20px">
       <div>
         <div class="row mid mb8"><span class="pill g">✓ 從最後面開始，往後挪</span></div>
@@ -472,18 +557,12 @@ count--;                   // 最後一格不用清，count 少一就讀不到�
 
 <!-- 16 Bubble 原理 -->
 <section class="slide" data-title="Bubble Sort：比較相鄰元素">
-  <div class="s-head tight"><p class="eyebrow">Bubble Sort　氣泡排序</p><h2>Bubble Sort：比較相鄰元素並視需要交換<small>按「播放」可檢視最大值逐步移至尾端的過程</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">Bubble Sort　氣泡排序</p><h2>Bubble Sort：比較相鄰元素並視需要交換<small>一步一步看最大值怎麼移到尾端，或用「下一趟」跳過整趟</small></h2></div>
   <div class="s-body">
     <div class="bars mb8" id="bbBars"></div>
+    <div class="row mid mb12" style="gap:10px"><div class="grow" id="bbCtl"></div><button class="btn sm" id="bbShuffle">⇄ 換一組</button></div>
     <div class="grid g-6-4" style="gap:20px">
       <div>
-        <div class="row mid mb12" style="gap:10px">
-          <button class="btn sm" id="bbReset">↺ 重設</button>
-          <button class="btn pri sm" id="bbNext">下一步 ▶</button>
-          <button class="btn sm" id="bbPlay">▶ 播放</button>
-          <button class="btn sm" id="bbShuffle">⇄ 換一組</button>
-          <span class="step-count" id="bbCnt"></span>
-        </div>
         <div class="ctr">
           <div class="b"><div class="k">第幾趟 i</div><div class="n" id="bbPass">—</div></div>
           <div class="b hot"><div class="k">比較次數</div><div class="n" id="bbC">0</div></div>
@@ -536,6 +615,42 @@ for (int i = 0; i &lt; n - 1; i++) {            // 外層：總共跑 n-1 趟
   <div class="s-foot">內層若寫為 <code class="inl">j &lt; n - 1</code>（未減去 i），結果仍然正確，但會重複比較已排序的區段，增加不必要的比較次數。</div>
 </section>
 
+<section class="slide" data-title="Bubble Sort：逐行追蹤變數">
+  <div class="s-head tight"><p class="eyebrow">Bubble Sort</p><h2>逐行追蹤：i、j、temp 與陣列的變化<small>「下一趟」會跳到外層的下一圈；右側表格記錄每一趟結束後的陣列</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "50, 20, 40, 10, 30", "min": 2, "max": 6, "random": 5}
+  ],
+  "vars": ["n", "i", "j", "temp"],
+  "jump": "下一趟",
+  "console": false,
+  "arr": [{"name": "a", "ptr": ["j", "j + 1"], "done": "_k >= n - i"}],
+  "table": {"at": ["2u"], "cols": ["i", "Arrays.toString(a)"], "heads": ["第幾趟之後", "陣列內容"]},
+  "tblH": 138,
+  "say": {"2t": "第 {i + 1} 趟開始", "4t": "左邊比較大，要交換", "4f": "順序正確，不用換", "7": "交換完成", "3f": "第 {i + 1} 趟結束，{a[n - 1 - i]} 就定位"},
+  "code": [
+    "int[] a = {{{data}}};",
+    "int n = a.length;",
+    "for (int i = 0; i < n - 1; i++) {",
+    "    for (int j = 0; j < n - 1 - i; j++) {",
+    "        if (a[j] > a[j + 1]) {",
+    "            int temp = a[j];",
+    "            a[j] = a[j + 1];",
+    "            a[j + 1] = temp;",
+    "        }",
+    "    }",
+    "}"
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot"><span style="color:var(--accent)">淺橘</span>是正在讀取的格子，<span style="color:var(--accent)"><b>深橘</b></span>是剛寫入的格子，<span style="color:var(--good)">綠色</span>是已經就定位的區段。</div>
+</section>
+
 <!-- 18 Bubble 優化 -->
 <section class="slide" data-title="Bubble Sort：提早結束的最佳化">
   <div class="s-head tight"><p class="eyebrow">Bubble Sort</p><h2>以旗標偵測已排序狀態並提早結束<small>可選用不同的資料分布比較其效果</small></h2></div>
@@ -573,20 +688,53 @@ for (int i = 0; i &lt; n - 1; i++) {            // 外層：總共跑 n-1 趟
   <div class="s-foot">此最佳化僅對接近已排序的資料有效。對隨機或逆序的資料無法減少任何一趟，反而增加一次旗標判斷的成本。</div>
 </section>
 
+<section class="slide dense" data-title="swapped 旗標：逐行追蹤">
+  <div class="s-head tight"><p class="eyebrow">Bubble Sort</p><h2>逐行追蹤：swapped 怎麼讓排序提早結束<small>這組資料只差一步就排好；也可以換成自己的資料</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "xs": true,
+  "params": [
+    {"k": "near", "label": "資料", "type": "ints", "value": "10, 20, 40, 30", "min": 2, "max": 6}
+  ],
+  "vars": ["n", "i", "swapped", "j", "temp"],
+  "jump": "下一趟",
+  "console": false,
+  "arr": [{"name": "a", "ptr": ["j", "j + 1"], "done": "_k >= n - i"}],
+  "say": {"3": "每一趟開始前先假設「沒有換過」", "9": "做個記號：這一趟換過了", "12t": "整趟都沒換，表示已經排好", "12f": "這一趟換過，還要再檢查一趟"},
+  "code": [
+    "int[] a = {{{near}}};",
+    "int n = a.length;",
+    "for (int i = 0; i < n - 1; i++) {",
+    "    boolean swapped = false;",
+    "    for (int j = 0; j < n - 1 - i; j++) {",
+    "        if (a[j] > a[j + 1]) {",
+    "            int temp = a[j];",
+    "            a[j] = a[j + 1];",
+    "            a[j + 1] = temp;",
+    "            swapped = true;",
+    "        }",
+    "    }",
+    "    if (!swapped) {",
+    "        break;",
+    "    }",
+    "}"
+  ]
+}
+</script>
+    </div>
+  </div>
+</section>
+
 <!-- 19 Selection 原理 -->
 <section class="slide" data-title="Selection Sort：每趟選出最小值">
   <div class="s-head tight"><p class="eyebrow">Selection Sort　選擇排序</p><h2>Selection Sort：每趟選出最小值置於前端<small>即求最小值的程序重複執行</small></h2></div>
   <div class="s-body">
     <div class="bars mb8" id="ssBars"></div>
+    <div class="row mid mb12" style="gap:10px"><div class="grow" id="ssCtl"></div><button class="btn sm" id="ssShuffle">⇄ 換一組</button></div>
     <div class="grid g-6-4" style="gap:20px">
       <div>
-        <div class="row mid mb12" style="gap:10px">
-          <button class="btn sm" id="ssReset">↺ 重設</button>
-          <button class="btn pri sm" id="ssNext">下一步 ▶</button>
-          <button class="btn sm" id="ssPlay">▶ 播放</button>
-          <button class="btn sm" id="ssShuffle">⇄ 換一組</button>
-          <span class="step-count" id="ssCnt"></span>
-        </div>
         <div class="ctr">
           <div class="b"><div class="k">第幾趟 i</div><div class="n" id="ssPass">—</div></div>
           <div class="b"><div class="k">目前最小 minIdx</div><div class="n" id="ssMin">—</div></div>
@@ -643,17 +791,50 @@ for (int i = 0; i &lt; n - 1; i++) {
   <div class="s-foot">若需<b>由大到小</b>排序，將比較運算子 <code class="inl">&lt;</code> 改為 <code class="inl">&gt;</code>，並將變數更名為 <code class="inl">maxIdx</code> 以符合語意。</div>
 </section>
 
+<section class="slide dense" data-title="Selection Sort：逐行追蹤變數">
+  <div class="s-head tight"><p class="eyebrow">Selection Sort</p><h2>逐行追蹤：minIdx 什麼時候會換<small>「下一趟」會跳到外層的下一圈；右側表格記錄每一趟結束後的陣列</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "50, 20, 40, 10, 30", "min": 2, "max": 6, "random": 5}
+  ],
+  "vars": ["n", "i", "minIdx", "j", "temp"],
+  "jump": "下一趟",
+  "console": false,
+  "arr": [{"name": "a", "ptr": ["i", "j", "minIdx"], "done": "_k < i"}],
+  "table": {"at": ["2u"], "cols": ["i", "Arrays.toString(a)"], "heads": ["第幾趟之後", "陣列內容"]},
+  "tblH": 138,
+  "say": {"3": "先假設第 {i} 格最小", "5t": "找到更小的", "5f": "minIdx 不變", "4f": "整段看完，最小的是第 {minIdx} 格的 {a[minIdx]}", "9": "準備交換第 {i} 格和第 {minIdx} 格", "11": "這一趟只交換一次"},
+  "code": [
+    "int[] a = {{{data}}};",
+    "int n = a.length;",
+    "for (int i = 0; i < n - 1; i++) {",
+    "    int minIdx = i;",
+    "    for (int j = i + 1; j < n; j++) {",
+    "        if (a[j] < a[minIdx]) {",
+    "            minIdx = j;",
+    "        }",
+    "    }",
+    "    int temp = a[i];",
+    "    a[i] = a[minIdx];",
+    "    a[minIdx] = temp;",
+    "}"
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">注意 <b>minIdx 存的是位置</b>：看箭頭 ▲ 指向哪一格，而不是看它的數字大小。</div>
+</section>
+
 <!-- 21 賽跑 -->
 <section class="slide" data-title="兩種排序法的同步比較">
   <div class="s-head tight"><p class="eyebrow">並排比較</p><h2>兩種排序法的同步比較<small>觀察比較次數與交換次數的差異</small></h2></div>
   <div class="s-body">
-    <div class="row mid mb12" style="gap:10px">
-      <button class="btn sm" id="rcReset">↺ 重設</button>
-      <button class="btn pri sm" id="rcNext">下一步 ▶</button>
-      <button class="btn sm" id="rcPlay">▶ 同時播放</button>
-      <button class="btn sm" id="rcShuffle">⇄ 換一組</button>
-      <span class="small muted" id="rcDone"></span>
-    </div>
+    <div class="row mid mb8" style="gap:10px"><div class="grow" id="rcCtl"></div><button class="btn sm" id="rcShuffle">⇄ 換一組</button></div>
+    <p class="small muted mb8" id="rcDone" style="min-height:22px"></p>
     <div class="grid g2" style="gap:22px">
       <div>
         <div class="row mid mb8"><span class="pill o">Bubble Sort</span></div>
@@ -802,6 +983,7 @@ for (int i = 0; i &lt; n - 1; i++) {
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -847,19 +1029,9 @@ for (int i = 0; i &lt; n - 1; i++) {
     }).join('');
   }
   function range(a,b){ var r=[]; for(var i=a;i<b;i++) r.push(i); return r; }
-  function player(btns, getLen, onDraw, speed){
-    var k=-1, timer=null;
-    function draw(){ onDraw(k); if(btns.next) btns.next.disabled = k>=getLen()-1; }
-    function stop(){ if(timer){clearInterval(timer);timer=null; if(btns.play) btns.play.textContent='▶ 播放';} }
-    if(btns.next) btns.next.addEventListener('click',function(){ stop(); if(k<getLen()-1){k++;draw();} });
-    if(btns.reset) btns.reset.addEventListener('click',function(){ stop(); k=-1; draw(); });
-    if(btns.play) btns.play.addEventListener('click',function(){
-      if(timer){stop();return;}
-      if(k>=getLen()-1) k=-1;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=getLen()-1){stop();return;} k++; draw(); }, speed||650);
-    });
-    return { draw:function(){draw();}, stop:stop, get k(){return k;}, set k(v){k=v;} };
+  function player(host, getLen, onDraw, opt){
+    var o={len:getLen, draw:onDraw}; for(var x in (opt||{})) o[x]=opt[x];
+    return Deck.player($(host), o);
   }
 
   /* ===== 5 參考複製 ===== */
@@ -957,137 +1129,6 @@ for (int i = 0; i &lt; n - 1; i++) {
     ['#eqA','#eqB'].forEach(function(s){ $(s).addEventListener('input',draw); }); draw();
   })();
 
-  /* ===== 9 交換 ===== */
-  (function(){
-    var go=$('#swGo'); if(!go) return;
-    var BASE=[10,20,30,40,50];
-    var arr=BASE.slice(), temp=null, lines=$$('.ln', $('#swCode'));
-    function draw(st,msg,line){
-      $('#swArr').innerHTML=cells(arr, st||{});
-      $('#swT').textContent = temp==null?'—':temp;
-      $('#swWhy').innerHTML='<p class="small mb0">'+(msg||'選好 i 和 j，按執行。')+'</p>';
-      lines.forEach(function(l,n){ l.classList.toggle('cur', n===line); });
-    }
-    function reset(){ arr=BASE.slice(); temp=null; draw(null,null,-1); }
-    go.addEventListener('click',function(){
-      reset();
-      var i=Math.max(0,Math.min(4,parseInt($('#swI').value,10)||0));
-      var j=Math.max(0,Math.min(4,parseInt($('#swJ').value,10)||0));
-      if(i===j){ draw({on:[i]},'<b>i 和 j 一樣</b>，等於跟自己交換 —— 做了跟沒做一樣。',-1); return; }
-      var seq=[
-        function(){ temp=arr[i]; draw({src:[i],on:[i]},'<b>① 先存</b>　<code class="inl">temp = a['+i+']</code> → temp 現在是 '+temp,0); },
-        function(){ arr[i]=arr[j]; draw({on:[i],src:j},'<b>② 再蓋</b>　<code class="inl">a['+i+'] = a['+j+']</code> → 第 '+i+' 格被蓋成 '+arr[i]+'（原本的值在 temp 裡）',1); },
-        function(){ arr[j]=temp; draw({on:[i,j]},'<b>③ 放回</b>　<code class="inl">a['+j+'] = temp</code> → 交換完成',2); }
-      ];
-      seq.forEach(function(f,n){ setTimeout(f, n*780); });
-    });
-    $('#swReset').addEventListener('click',reset);
-    reset();
-  })();
-
-  /* ===== 10 反轉 ===== */
-  (function(){
-    var host=$('#rvArr'); if(!host) return;
-    var BASE=[10,20,30,40,50];
-    var steps=[];
-    (function build(){
-      var a=BASE.slice(), n=a.length;
-      steps.push({arr:a.slice(), note:'準備開始。配對規則：<b>第 i 格 ↔ 第 '+(n-1)+' − i 格</b>。'});
-      for(var i=0;i<Math.floor(n/2);i++){
-        var j=n-1-i;
-        steps.push({arr:a.slice(), ptr:{}, on:[i,j], i:i,
-          note:'i = '+i+' → 要交換第 '+i+' 格（'+a[i]+'）和第 '+j+' 格（'+a[j]+'）'});
-        var t=a[i]; a[i]=a[j]; a[j]=t;
-        steps.push({arr:a.slice(), on:[i,j], ok:range(0,i+1).concat(range(j,n)), i:i,
-          note:'交換完成 → '+a[i]+' 和 '+a[j]+'　<span class="muted">（這兩格定位了）</span>'});
-      }
-      steps.push({arr:a.slice(), ok:range(0,n), done:true,
-        note:n%2 ? '<b>做完了。</b>長度是奇數，正中間那格不用動（'+Math.floor(n/2)+' / 2 剛好把它排除掉）。' : '<b>做完了。</b>'});
-    })();
-    var p=player({next:$('#rvNext'),reset:$('#rvReset'),play:$('#rvPlay')}, function(){return steps.length;}, function(k){
-      var s = k<0 ? steps[0] : steps[k];
-      var ptr={};
-      if(k>=0 && s.i!=null){ ptr[s.i]='i'; ptr[BASE.length-1-s.i]='len-1-i'; }
-      host.innerHTML=cells(s.arr, {on:k<0?[]:(s.on||[]), ok:s.ok||[], ptr:ptr, w:58});
-      $('#rvWhy').innerHTML='<p class="small mb0">'+(k<0?steps[0].note:s.note)+'</p>';
-      $('#rvCnt').textContent=(k+1)+' / '+steps.length;
-    }, 700);
-    p.draw();
-  })();
-
-  /* ===== 11 插入 ===== */
-  (function(){
-    var host=$('#insArr'); if(!host) return;
-    var CAP=8, BASE=[10,20,30,40,50];
-    var steps=[], ctl;
-    function build(){
-      var a=BASE.slice(); while(a.length<CAP) a.push(0);
-      var count=BASE.length;
-      var p=Math.max(0,Math.min(count,parseInt($('#insP').value,10)||0));
-      var v=parseInt($('#insV').value,10); if(isNaN(v)) v=99;
-      steps=[];
-      steps.push({arr:a.slice(), count:count, note:'目前有 <b>'+count+'</b> 筆（容量 '+CAP+'）。要在第 <b>'+p+'</b> 格插入 <b>'+v+'</b>。'});
-      for(var i=count;i>p;i--){
-        a[i]=a[i-1];
-        steps.push({arr:a.slice(), count:count+1, on:[i], src:i-1,
-          note:'<code class="inl">a['+i+'] = a['+(i-1)+']</code>　把第 '+(i-1)+' 格的 '+a[i]+' 往後挪一格'});
-      }
-      a[p]=v;
-      steps.push({arr:a.slice(), count:count+1, on:[p],
-        note:'<code class="inl">a['+p+'] = '+v+'</code>　空位出來了，把值放進去'});
-      steps.push({arr:a.slice(), count:count+1, ok:range(0,count+1), done:true,
-        note:'<code class="inl">count++</code>　現在有 <b>'+(count+1)+'</b> 筆。<b>陣列長度還是 '+CAP+'，從頭到尾沒有變過。</b>'});
-      if(ctl) ctl.k=-1;
-    }
-    function render(k){
-      var s = k<0 ? steps[0] : steps[k];
-      var used = s.count;
-      host.innerHTML=cells(s.arr, {
-        on:k<0?[]:(s.on||[]), ok:s.ok||[], src:k<0?null:s.src,
-        empty:range(used,CAP), w:52,
-        ptr:(function(){ var o={}; o[used-1]=''; return null; })()
-      });
-      $('#insWhy').innerHTML='<p class="small mb0">'+(k<0?steps[0].note:s.note)+'</p>';
-      $('#insCnt').textContent=(k+1)+' / '+steps.length;
-    }
-    ctl=player({next:$('#insNext'),reset:$('#insReset'),play:$('#insPlay')}, function(){return steps.length;}, render, 760);
-    ['#insP','#insV'].forEach(function(s){ $(s).addEventListener('input',function(){ ctl.stop(); build(); ctl.k=-1; ctl.draw(); }); });
-    build(); ctl.draw();
-  })();
-
-  /* ===== 12 刪除 ===== */
-  (function(){
-    var host=$('#delArr'); if(!host) return;
-    var CAP=8, BASE=[10,20,30,40,50];
-    var steps=[], ctl;
-    function build(){
-      var a=BASE.slice(); while(a.length<CAP) a.push(0);
-      var count=BASE.length;
-      var p=Math.max(0,Math.min(count-1,parseInt($('#delP').value,10)||0));
-      steps=[];
-      steps.push({arr:a.slice(), count:count, on:[p],
-        note:'目前有 <b>'+count+'</b> 筆。要刪掉第 <b>'+p+'</b> 格（值是 '+a[p]+'）。'});
-      for(var i=p;i<count-1;i++){
-        a[i]=a[i+1];
-        steps.push({arr:a.slice(), count:count, on:[i], src:i+1,
-          note:'<code class="inl">a['+i+'] = a['+(i+1)+']</code>　把後面的 '+a[i]+' 往前補上來'});
-      }
-      steps.push({arr:a.slice(), count:count-1, ok:range(0,count-1), gone:[count-1], done:true,
-        note:'<code class="inl">count--</code>　現在有 <b>'+(count-1)+'</b> 筆。最後一格的舊資料還在，<b>但因為迴圈條件是 i &lt; count，再也不會被讀到。</b>'});
-      if(ctl) ctl.k=-1;
-    }
-    function render(k){
-      var s = k<0 ? steps[0] : steps[k];
-      host.innerHTML=cells(s.arr, { on:k<0?[]:(s.on||[]), ok:s.ok||[], src:k<0?null:s.src,
-        empty:range(s.count,CAP), gone:s.gone||[], w:52 });
-      $('#delWhy').innerHTML='<p class="small mb0">'+(k<0?steps[0].note:s.note)+'</p>';
-      $('#delCnt').textContent=(k+1)+' / '+steps.length;
-    }
-    ctl=player({next:$('#delNext'),reset:$('#delReset'),play:$('#delPlay')}, function(){return steps.length;}, render, 760);
-    $('#delP').addEventListener('input',function(){ ctl.stop(); build(); ctl.k=-1; ctl.draw(); });
-    build(); ctl.draw();
-  })();
-
   /* ===== 13 方向 ===== */
   (function(){
     var g=$('#dirGood'); if(!g) return;
@@ -1109,13 +1150,13 @@ for (int i = 0; i &lt; n - 1; i++) {
       bs.push({arr:b.slice(),msg:'<b style="color:var(--bad)">10 99 20 20 20 20 — 30 40 50 全不見了。</b>',done:true});
     })();
     var n=Math.max(gs.length,bs.length);
-    var ctl=player({next:$('#dirNext'),reset:$('#dirReset'),play:$('#dirPlay')}, function(){return n;}, function(k){
+    var ctl=player('#dirCtl', function(){return n;}, function(k){
       var a = gs[Math.min(Math.max(k,0),gs.length-1)], b = bs[Math.min(Math.max(k,0),bs.length-1)];
       g.innerHTML=cells(a.arr,{on:k<0?[]:(a.on||[]),src:k<0?null:a.src,ok:a.ok||[],empty:k<0?range(count,CAP):range(count+1,CAP),w:44});
       $('#dirBad').innerHTML=cells(b.arr,{on:k<0?[]:(b.on||[]),src:k<0?null:b.src,empty:k<0?range(count,CAP):range(count+1,CAP),w:44});
       $('#dirGoodMsg').innerHTML=k<0?'<span class="muted">按下一步開始。</span>':a.msg;
       $('#dirBadMsg').innerHTML=k<0?'<span class="muted">按下一步開始。</span>':b.msg;
-    }, 820);
+    });
     ctl.draw();
   })();
 
@@ -1200,12 +1241,11 @@ for (int i = 0; i &lt; n - 1; i++) {
       var s = k<0 ? steps[0] : steps[k];
       host.innerHTML=barHTML(s.arr, {cmp:k<0?null:s.cmp, swap:s.swap, ok:s.ok, ptr:k<0?null:s.ptr});
       $('#bbWhy').innerHTML='<div class="lbl">現在在做什麼</div><p class="small mb0">'+(k<0?steps[0].note:s.note)+'</p>';
-      $('#bbCnt').textContent=(k+1)+' / '+steps.length;
       $('#bbPass').textContent=k<0?'—':s.pass;
       $('#bbC').textContent=k<0?0:s.c; $('#bbS').textContent=k<0?0:s.s;
       $('#bbOk').textContent=k<0?0:(s.ok?s.ok.length:0);
     }
-    ctl=player({next:$('#bbNext'),reset:$('#bbReset'),play:$('#bbPlay')}, function(){return steps.length;}, render, 560);
+    ctl=player('#bbCtl', function(){return steps.length;}, render, { jump:{ label:'下一趟', next:function(k){ for(var q=k+1;q<steps.length;q++) if(/趟結束|排序完成/.test(steps[q].note)) return q; return steps.length-1; } } });
     $('#bbShuffle').addEventListener('click',function(){ ctl.stop(); data=randArr(6); steps=bubbleSteps(data); ctl.k=-1; ctl.draw(); });
     ctl.draw();
   })();
@@ -1268,12 +1308,11 @@ for (int i = 0; i &lt; n - 1; i++) {
       var s = k<0 ? steps[0] : steps[k];
       host.innerHTML=barHTML(s.arr, {cmp:k<0?null:s.cmp, swap:s.swap, ok:s.ok, min:k<0?null:s.min, ptr:k<0?null:s.ptr});
       $('#ssWhy').innerHTML='<div class="lbl">現在在做什麼</div><p class="small mb0">'+(k<0?steps[0].note:s.note)+'</p>';
-      $('#ssCnt').textContent=(k+1)+' / '+steps.length;
       $('#ssPass').textContent=k<0?'—':s.pass;
       $('#ssMin').textContent=(k<0||s.min==null)?'—':s.min;
       $('#ssC').textContent=k<0?0:s.c; $('#ssS').textContent=k<0?0:s.s;
     }
-    ctl=player({next:$('#ssNext'),reset:$('#ssReset'),play:$('#ssPlay')}, function(){return steps.length;}, render, 560);
+    ctl=player('#ssCtl', function(){return steps.length;}, render, { jump:{ label:'下一趟', next:function(k){ for(var q=k+1;q<steps.length;q++) if(/趟結束|排序完成/.test(steps[q].note)) return q; return steps.length-1; } } });
     $('#ssShuffle').addEventListener('click',function(){ ctl.stop(); data=randArr(6); steps=selectionSteps(data); ctl.k=-1; ctl.draw(); });
     ctl.draw();
   })();
@@ -1283,7 +1322,7 @@ for (int i = 0; i &lt; n - 1; i++) {
     var hb=$('#rcB'); if(!hb) return;
     var data=[50,20,70,10,40,30];
     var B=bubbleSteps(data), S=selectionSteps(data);
-    var k=-1, timer=null;
+    var k=-1;
     function at(list,i){ return list[Math.min(Math.max(i,0), list.length-1)]; }
     function draw(){
       var b=at(B,k), s=at(S,k);
@@ -1296,22 +1335,10 @@ for (int i = 0; i &lt; n - 1; i++) {
       $('#rcDone').innerHTML = k>=n-1
         ? '兩邊都排完了 — Bubble 用了 <b>'+B[B.length-1].s+'</b> 次交換，Selection 只用了 <b>'+S[S.length-1].s+'</b> 次。'
         : (k<0?'按下一步或同時播放。':'');
-      $('#rcNext').disabled = k>=n-1;
     }
-    function stop(){ if(timer){clearInterval(timer);timer=null;$('#rcPlay').textContent='▶ 同時播放';} }
-    $('#rcNext').addEventListener('click',function(){ stop(); var n=Math.max(B.length,S.length); if(k<n-1){k++;draw();} });
-    $('#rcReset').addEventListener('click',function(){ stop(); k=-1; draw(); });
-    $('#rcPlay').addEventListener('click',function(){
-      var n=Math.max(B.length,S.length);
-      if(timer){stop();return;}
-      if(k>=n-1) k=-1;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=n-1){stop();return;} k++; draw(); },420);
-    });
-    $('#rcShuffle').addEventListener('click',function(){
-      stop(); data=randArr(6); B=bubbleSteps(data); S=selectionSteps(data); k=-1; draw();
-    });
-    draw();
+    var ctl=Deck.player($('#rcCtl'), { len:function(){ return Math.max(B.length,S.length); }, playLabel:'▶ 同時播放', draw:function(x){ k=x; draw(); } });
+    $('#rcShuffle').addEventListener('click',function(){ data=randArr(6); B=bubbleSteps(data); S=selectionSteps(data); ctl.reset(); });
+    ctl.draw();
   })();
 
   /* ===== 24 Arrays 方法 ===== */

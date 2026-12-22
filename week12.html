@@ -382,27 +382,44 @@ int last  = scores[scores.length - 1];   // 48</pre>
 
 <!-- 17 走訪 -->
 <section class="slide dense" data-title="逐一走訪的過程">
-  <div class="s-head tight"><p class="eyebrow">陣列 + for</p><h2>逐一走訪的過程<small>按「播放」可檢視索引的移動</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">陣列 + for</p><h2>逐一走訪的過程<small>觀察索引 i 指向哪一格；資料可以自己改</small></h2></div>
   <div class="s-body">
-    <div class="code sm nonum mb12"><pre>int[] scores = {90, 75, 60, 82, 48};
-
-for (int i = 0; i < scores.length; i++) {
-    System.out.println(scores[i]);
-}</pre></div>
-    <div class="arr mb16" id="wkArr"></div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div>
-        <div class="row mid mb12" style="gap:10px">
-          <button class="btn sm" id="wkReset">↺ 重設</button>
-          <button class="btn pri sm" id="wkNext">下一步 ▶</button>
-          <button class="btn sm" id="wkPlay">▶ 播放</button>
-        </div>
-        <table class="t compact" id="wkTable"></table>
-      </div>
-      <div class="stack">
-        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="wkOut" style="min-height:112px"></div></div>
-        <div class="card slot" id="wkWhy" style="padding:11px 14px;height:62px"></div>
-      </div>
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "90, 75, 60, 82, 48", "min": 1, "max": 7, "random": 5}
+  ],
+  "arr": [{"name": "scores", "ptr": ["i"], "seen": true}],
+  "vars": ["i"],
+  "rows": 6,
+  "tabs": [
+    {
+      "label": "一般 for",
+      "table": {"at": ["1c"], "cols": ["i", "i < scores.length", "scores[i]"], "heads": ["i", "i < length ?", "scores[i]"]},
+      "say": {"1f": "沒有去碰不存在的 scores[{i}]"},
+      "code": [
+        "int[] scores = {{{data}}};",
+        "for (int i = 0; i < scores.length; i++) {",
+        "    System.out.println(scores[i]);",
+        "}"
+      ]
+    },
+    {
+      "label": "for-each",
+      "vars": ["s"],
+      "arr": [{"name": "scores", "seen": true}],
+      "why": "for-each 沒有索引，每一圈直接把下一格的<b>值</b>交給 s。",
+      "code": [
+        "int[] scores = {{{data}}};",
+        "for (int s : scores) {",
+        "    System.out.println(s);",
+        "}"
+      ]
+    }
+  ]
+}
+</script>
     </div>
   </div>
   <div class="s-foot">當 i 遞增至 5 時，<code class="inl">5 &lt; 5</code> 為 false，迴圈隨即結束，因此不會存取不存在的 scores[5]。這正是條件須使用 <code class="inl">&lt;</code> 而非 <code class="inl">&lt;=</code> 的原因。</div>
@@ -410,33 +427,51 @@ for (int i = 0; i < scores.length; i++) {
 
 <!-- 18 加總平均 -->
 <section class="slide" data-title="應用：加總與平均">
-  <div class="s-head tight"><p class="eyebrow">常見用法 1</p><h2>加總與平均<small>按「播放」可檢視累加器的變化</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">常見用法 1</p><h2>加總與平均<small>觀察累加器 sum 每一圈的變化</small></h2></div>
   <div class="s-body">
-    <div class="arr mb12" id="sumArr"></div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div>
-        <div class="code sm nonum mb12"><pre>int sum = 0;              // 迴圈外面先歸零
-
-for (int i = 0; i < scores.length; i++) {
-    sum += scores[i];
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "90, 75, 60, 82, 48", "min": 1, "max": 7, "random": 5}
+  ],
+  "arr": [{"name": "scores", "ptr": ["i"], "seen": true}],
+  "vars": ["i", "sum", "avg"],
+  "tabs": [
+    {
+      "label": "正確：sum 在迴圈外歸零",
+      "table": {"at": ["3"], "cols": ["i", "scores[i]", "sum"], "heads": ["i", "scores[i]", "sum"]},
+      "tblH": 138,
+      "say": {"1": "迴圈外面先歸零", "5": "先轉成 double 再除，小數才不會被捨去"},
+      "code": [
+        "int[] scores = {{{data}}};",
+        "int sum = 0;              // 迴圈外面先歸零",
+        "for (int i = 0; i < scores.length; i++) {",
+        "    sum += scores[i];",
+        "}",
+        "double avg = (double) sum / scores.length;",
+        "System.out.println(sum + \" \" + avg);"
+      ]
+    },
+    {
+      "label": "錯誤：sum = 0 放進迴圈裡",
+      "table": {"at": ["3"], "cols": ["i", "scores[i]", "sum"], "heads": ["i", "scores[i]", "sum"]},
+      "tblH": 138,
+      "say": {"2": "又被歸零了，前面加的全部不見"},
+      "vars": ["i", "sum"],
+      "why": "每跑一圈就被歸零，最後只剩最後一格的值。<b>累加器一定要宣告在迴圈外面。</b>",
+      "code": [
+        "int[] scores = {{{data}}};",
+        "for (int i = 0; i < scores.length; i++) {",
+        "    int sum = 0;",
+        "    sum += scores[i];",
+        "    System.out.print(sum + \" \");",
+        "}"
+      ]
+    }
+  ]
 }
-double avg = (double) sum / scores.length;</pre></div>
-        <div class="row mid" style="gap:10px">
-          <button class="btn sm" id="smReset">↺ 重設</button>
-          <button class="btn pri sm" id="smNext">下一步 ▶</button>
-          <button class="btn sm" id="smPlay">▶ 播放</button>
-        </div>
-      </div>
-      <div class="stack">
-        <div class="row" style="gap:12px">
-          <div class="vsbox grow"><div class="k">i</div><div class="v" id="smI">—</div></div>
-          <div class="vsbox grow"><div class="k">scores[i]</div><div class="v" id="smC">—</div></div>
-          <div class="vsbox grow hot"><div class="k">sum</div><div class="v" id="smS">0</div></div>
-        </div>
-        <div class="card slot" id="smWhy" style="padding:11px 14px;height:70px"></div>
-        <div class="cmp bad"><h4>sum = 0 放進迴圈裡</h4>
-          <p>每跑一圈就被歸零，最後只剩最後一格的值。<b>累加器一定要宣告在迴圈外面。</b></p></div>
-      </div>
+</script>
     </div>
   </div>
   <div class="s-foot">整數相除會截斷小數部分，因此平均值須寫為 <code class="inl">(double) sum / scores.length</code>（參見型態轉換規則）。</div>
@@ -444,38 +479,72 @@ double avg = (double) sum / scores.length;</pre></div>
 
 <!-- 19 最大值 -->
 <section class="slide dense" data-title="應用：求最大值與最小值">
-  <div class="s-head tight"><p class="eyebrow">常見用法 2</p><h2>求最大值：以第一個元素為初值逐一比較<small>按「播放」可檢視比較與替換的過程</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">常見用法 2</p><h2>求最大值：以第一個元素為初值逐一比較<small>觀察什麼時候會換掉 max</small></h2></div>
   <div class="s-body">
-    <div class="arr mb12" id="mxArr"></div>
-    <div class="grid g-6-4" style="gap:20px">
-      <div>
-        <div class="code sm nonum mb12"><pre>int max = scores[0];      // 先拿第一格當最大
-
-for (int i = 1; i < scores.length; i++) {
-    if (scores[i] > max) {
-        max = scores[i];
+    <div data-trace>
+<script type="application/json">
+{
+  "params": [
+    {"k": "md", "label": "資料", "type": "ints", "value": "60, 75, 48, 90, 82", "min": 1, "max": 7, "random": 5}
+  ],
+  "arr": [{"name": "scores", "ptr": ["i"], "seen": true}],
+  "why": "<b>初值為何取 scores[0]？</b>若寫 <code class=\"inl\">max = 0</code>，當所有元素皆為負數時結果會錯誤地停留在 0。<br><b>i 為何自 1 起算？</b>索引 0 已作為初值，無須與自身比較。自 0 起算結果亦正確，僅多一次比較。<br><b>如何取得其位置？</b>另行宣告 <code class=\"inl\">int maxIdx = 0;</code>，在更新 max 的同時寫入 <code class=\"inl\">maxIdx = i;</code>。",
+  "tabs": [
+    {
+      "label": "最大值",
+      "vars": ["i", "max"],
+      "table": {"at": ["3c"], "cols": ["i", "scores[i]", "max"], "heads": ["i", "scores[i]", "比較前的 max"]},
+      "tblH": 128,
+      "say": {"1": "先拿第一格當最大", "3t": "換它當最大", "3f": "不換，max 不變"},
+      "code": [
+        "int[] scores = {{{md}}};",
+        "int max = scores[0];      // 先拿第一格當最大",
+        "for (int i = 1; i < scores.length; i++) {",
+        "    if (scores[i] > max) {",
+        "        max = scores[i];",
+        "    }",
+        "}",
+        "System.out.println(max);"
+      ]
+    },
+    {
+      "label": "最小值",
+      "vars": ["i", "min"],
+      "table": {"at": ["3c"], "cols": ["i", "scores[i]", "min"], "heads": ["i", "scores[i]", "比較前的 min"]},
+      "tblH": 128,
+      "say": {"3t": "換它當最小", "3f": "不換，min 不變"},
+      "code": [
+        "int[] scores = {{{md}}};",
+        "int min = scores[0];",
+        "for (int i = 1; i < scores.length; i++) {",
+        "    if (scores[i] < min) {    // 只改比較方向",
+        "        min = scores[i];",
+        "    }",
+        "}",
+        "System.out.println(min);"
+      ]
+    },
+    {
+      "label": "最大值與位置",
+      "vars": ["i", "maxIdx"],
+      "arr": [{"name": "scores", "ptr": ["i", "maxIdx"], "seen": true}],
+      "table": {"at": ["3c"], "cols": ["i", "scores[i]", "maxIdx"], "heads": ["i", "scores[i]", "比較前的 maxIdx"]},
+      "tblH": 128,
+      "say": {"3t": "記住新的位置 {i}"},
+      "code": [
+        "int[] scores = {{{md}}};",
+        "int maxIdx = 0;           // 記位置，不是記值",
+        "for (int i = 1; i < scores.length; i++) {",
+        "    if (scores[i] > scores[maxIdx]) {",
+        "        maxIdx = i;",
+        "    }",
+        "}",
+        "System.out.println(maxIdx + \" \" + scores[maxIdx]);"
+      ]
     }
-}</pre></div>
-        <div class="row mid" style="gap:10px">
-          <button class="btn sm" id="mxReset">↺ 重設</button>
-          <button class="btn pri sm" id="mxNext">下一步 ▶</button>
-          <button class="btn sm" id="mxPlay">▶ 播放</button>
-        </div>
-      </div>
-      <div class="stack">
-        <div class="row" style="gap:12px">
-          <div class="vsbox grow"><div class="k">i</div><div class="v" id="mxI">—</div></div>
-          <div class="vsbox grow"><div class="k">scores[i]</div><div class="v" id="mxC">—</div></div>
-          <div class="vsbox grow hot"><div class="k">max</div><div class="v" id="mxM">—</div></div>
-        </div>
-        <div class="card slot" id="mxWhy" style="padding:11px 14px;height:70px"></div>
-        <div class="card tint">
-          <div class="lbl">三點說明</div>
-          <p class="xsmall mb0"><b>初值為何取 scores[0]？</b>若寫 <code class="inl">max = 0</code>，當所有元素皆為負數時結果會錯誤地停留在 0。<br>
-          <b>i 為何自 1 起算？</b>索引 0 已作為初值，無須與自身比較。自 0 起算結果亦正確，僅多一次比較。<br>
-          <b>如何取得其位置？</b>另行宣告 <code class="inl">int maxIdx = 0;</code>，在更新 max 的同時寫入 <code class="inl">maxIdx = i;</code>。</p>
-        </div>
-      </div>
+  ]
+}
+</script>
     </div>
   </div>
   <div class="s-foot">此法先以第一個元素作為暫定最大值，再逐一與其後的元素比較，遇到更大者即更新。求最小值時將 <code class="inl">&gt;</code> 改為 <code class="inl">&lt;</code> 即可。</div>
@@ -504,21 +573,135 @@ for (int i = 1; i < scores.length; i++) {
   </div>
 </section>
 
+<section class="slide" data-title="計數與搜尋：逐步追蹤">
+  <div class="s-head tight"><p class="eyebrow">常見用法 3</p><h2>逐步追蹤：計數、搜尋與越界<small>修改資料、門檻或目標，再一步一步走</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "scores", "ptr": ["i"], "seen": true}],
+  "tabs": [
+    {
+      "label": "計數",
+      "params": [
+        {"k": "data", "label": "資料", "type": "ints", "value": "90, 75, 60, 82, 48", "min": 1, "max": 7, "random": 5},
+        {"k": "T", "label": "門檻", "type": "int", "value": 60, "min": 0, "max": 200}
+      ],
+      "vars": ["count", "i"],
+      "say": {"3t": "達到 {{T}}，計數加一"},
+      "code": [
+        "int[] scores = {{{data}}};",
+        "int count = 0;",
+        "for (int i = 0; i < scores.length; i++) {",
+        "    if (scores[i] >= {{T}}) {",
+        "        count++;",
+        "    }",
+        "}",
+        "System.out.println(count);"
+      ]
+    },
+    {
+      "label": "搜尋",
+      "params": [
+        {"k": "data", "label": "資料", "type": "ints", "value": "90, 75, 60, 82, 48", "min": 1, "max": 7, "random": 5},
+        {"k": "F", "label": "要找", "type": "int", "value": 82, "min": -999, "max": 999}
+      ],
+      "vars": ["target", "pos", "i"],
+      "say": {"2": "-1 代表還沒找到", "4t": "找到了", "6": "後面的格子不用再看", "9": "{pos == -1 ? \"每一格都看過了，沒有找到\" : \"在第 \" + pos + \" 格\"}"},
+      "code": [
+        "int[] scores = {{{data}}};",
+        "int target = {{F}};",
+        "int pos = -1;             // -1 代表沒找到",
+        "for (int i = 0; i < scores.length; i++) {",
+        "    if (scores[i] == target) {",
+        "        pos = i;",
+        "        break;            // 找到就不用再找",
+        "    }",
+        "}",
+        "System.out.println(pos);"
+      ]
+    },
+    {
+      "label": "錯誤：條件寫成 <=",
+      "params": [
+        {"k": "data", "label": "資料", "type": "ints", "value": "90, 75, 60, 82, 48", "min": 1, "max": 7, "random": 5}
+      ],
+      "vars": ["i"],
+      "say": {"1t": "要去讀第 {i} 格"},
+      "why": "最後一圈 i 等於 length，但<b>沒有那一格</b>。",
+      "code": [
+        "int[] scores = {{{data}}};",
+        "for (int i = 0; i <= scores.length; i++) {",
+        "    System.out.println(scores[i]);",
+        "}"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">把要找的數字改成陣列裡沒有的值，看看 pos 為什麼最後還是 −1。</div>
+</section>
+
 <!-- 21 反向 -->
 <section class="slide" data-title="反向走訪與整體輸出">
-  <div class="s-head tight"><p class="eyebrow">常見用法 4</p><h2>反向走訪與整體輸出<small>切換寫法並按「執行」，觀察走訪順序與輸出</small></h2></div>
+  <div class="s-head tight"><p class="eyebrow">常見用法 4</p><h2>反向走訪與整體輸出<small>切換寫法，觀察走訪順序與輸出</small></h2></div>
   <div class="s-body">
-    <div class="tabs mb12" id="rwTabs"><button data-m="0">正向</button><button data-m="1" class="on">反向</button><button data-m="2">Arrays.toString</button><button data-m="3">直接印陣列名稱</button></div>
-    <div class="grid g-6-4" style="gap:22px">
-      <div class="stack" style="gap:10px">
-        <div class="code sm nonum"><pre data-done="1" id="rwCode"></pre></div>
-        <div class="arr" id="rwArr"></div>
-        <div class="row mid" style="gap:8px"><button class="btn pri sm" id="rwRun">▶ 執行</button><span class="small muted" id="rwSt"></span></div>
-      </div>
-      <div class="stack" style="gap:10px">
-        <div class="console sm"><div class="bar">Console<span class="sq"></span></div><div class="out" id="rwOut" style="min-height:30px"></div></div>
-        <div class="card slot" id="rwWhy" style="padding:10px 14px;height:118px"></div>
-      </div>
+    <div data-trace>
+<script type="application/json">
+{
+  "arr": [{"name": "scores", "ptr": ["i"], "seen": true}],
+  "params": [
+    {"k": "data", "label": "資料", "type": "ints", "value": "90, 75, 60, 82, 48", "min": 1, "max": 7, "random": 5}
+  ],
+  "vars": ["i"],
+  "console": true,
+  "rows": 3,
+  "tabs": [
+    {
+      "label": "反向",
+      "why": "<b>三個地方都要改</b>：起點 <code class=\"inl\">length − 1</code>、條件 <code class=\"inl\">i &gt;= 0</code>、更新 <code class=\"inl\">i--</code>。少改一個就會越界或一次都不跑。",
+      "code": [
+        "int[] scores = {{{data}}};",
+        "for (int i = scores.length - 1; i >= 0; i--) {",
+        "    System.out.print(scores[i] + \" \");",
+        "}"
+      ]
+    },
+    {
+      "label": "正向",
+      "why": "i 從 0 數到 length − 1，依原本順序印出。",
+      "code": [
+        "int[] scores = {{{data}}};",
+        "for (int i = 0; i < scores.length; i++) {",
+        "    System.out.print(scores[i] + \" \");",
+        "}"
+      ]
+    },
+    {
+      "label": "Arrays.toString",
+      "why": "一次印出整個陣列（含中括號與逗號），最適合<b>除錯</b>時檢查陣列內容。",
+      "vars": [],
+      "code": [
+        "import java.util.Arrays;",
+        "",
+        "int[] scores = {{{data}}};",
+        "System.out.println(Arrays.toString(scores));"
+      ]
+    },
+    {
+      "label": "直接印陣列名稱",
+      "why": "直接印陣列名稱只會得到<b>型態與記憶體位址</b>（[I 代表 int 陣列），看不到內容。要用 Arrays.toString 或 for 迴圈。",
+      "vars": [],
+      "code": [
+        "int[] scores = {{{data}}};",
+        "System.out.println(scores);"
+      ]
+    }
+  ]
+}
+</script>
     </div>
   </div>
   <div class="s-foot"><code class="inl">Arrays.toString()</code> 常用於除錯時檢視陣列內容，使用前須 <code class="inl">import java.util.Arrays;</code>。</div>
@@ -565,11 +748,9 @@ for (int i = 1; i < scores.length; i++) {
         <div class="row mid mb8"><span class="n alt">1</span><b>條件寫成 &lt;=</b></div>
         <div class="cmp bad mb8"><h4></h4><div class="code xs nonum"><pre>i <= scores.length</pre></div></div>
         <div class="cmp good"><h4></h4><div class="code xs nonum"><pre>i < scores.length</pre></div></div>
-        <div class="row mid mt8" style="gap:10px">
-          <button class="btn sm" id="oobRun">▶ 執行錯誤版</button>
-          <span class="small" id="oobMsg"></span>
-        </div>
-        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out" id="oobOut" style="min-height:62px"></div></div>
+        <div class="mt8" id="oobCtl"></div>
+        <p class="small mt4 mb0" id="oobMsg" style="min-height:21px"></p>
+        <div class="console sm mt8"><div class="bar">Console<span class="sq"></span></div><div class="out" id="oobOut" style="min-height:151px;line-height:1.5"></div></div>
       </div>
       <div class="grid" style="gap:14px;align-content:start">
         <div class="card">
@@ -623,6 +804,7 @@ scores.length     // 對</pre></div>
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
@@ -729,99 +911,6 @@ scores.length     // 對</pre></div>
     n.addEventListener('input',draw); draw();
   })();
 
-  /* ---- 17 走訪 ---- */
-  (function(){
-    var nx=$('#wkNext'); if(!nx) return;
-    var k=-1, timer=null;
-    function draw(){
-      var i = k;
-      var fin = k>=A.length;
-      $('#wkArr').innerHTML=arrHtml(A,{on: fin?null:i, done: fin?A.length:Math.max(0,i), ptr: fin?null:i});
-      var out=''; for(var q=0;q<=Math.min(k,A.length-1);q++) out+=A[q]+'\n';
-      $('#wkOut').innerHTML=esc(out)+'<span class="cursor"></span>';
-      var rows='';
-      for(var r=0;r<=Math.min(k,A.length);r++){
-        var cond = r<A.length;
-        rows+='<tr'+(r===k?' class="hl"':'')+'><td class="m">'+r+'</td><td class="m">'+(cond?'true':'false → 結束')+'</td>'+
-              '<td class="m">'+(cond?A[r]:'—')+'</td><td class="m">'+(cond?A[r]:'—（不執行）')+'</td></tr>';
-      }
-      $('#wkTable').innerHTML='<thead><tr><th>i</th><th>i &lt; 5 ?</th><th>scores[i]</th><th>印出</th></tr></thead><tbody>'+rows+'</tbody>';
-      $('#wkWhy').innerHTML = k<0 ? '<p class="small muted mb0">按「下一步」開始。</p>'
-        : (fin ? '<p class="small mb0"><b>i = 5，5 &lt; 5 是 false</b> → 迴圈結束。沒有去碰不存在的 scores[5]。</p>'
-               : '<p class="small mb0">i = '+i+' → 印出 scores['+i+'] = <b>'+A[i]+'</b>，然後 i++ 往右移一格。</p>');
-      nx.disabled=k>=A.length;
-    }
-    function stop(){ if(timer){clearInterval(timer);timer=null;$('#wkPlay').textContent='▶ 播放';} }
-    nx.addEventListener('click',function(){ stop(); if(k<A.length){k++;draw();} });
-    $('#wkReset').addEventListener('click',function(){ stop(); k=-1; draw(); });
-    $('#wkPlay').addEventListener('click',function(){
-      if(timer){stop();return;} if(k>=A.length)k=-1;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=A.length){stop();return;} k++; draw(); },700);
-    });
-    draw();
-  })();
-
-  /* ---- 18 加總 ---- */
-  (function(){
-    var nx=$('#smNext'); if(!nx) return;
-    var k=-1, timer=null;
-    function sumTo(n){ var s=0; for(var q=0;q<n;q++) s+=A[q]; return s; }
-    function draw(){
-      var fin=k>=A.length;
-      $('#sumArr').innerHTML=arrHtml(A,{on: fin?null:k, done: fin?A.length:Math.max(0,k), ptr: fin?null:k});
-      $('#smI').textContent = k<0?'—':(fin?A.length:k);
-      $('#smC').textContent = (k<0||fin)?'—':A[k];
-      $('#smS').textContent = k<0?'0':sumTo(Math.min(k+1,A.length));
-      $('#smWhy').innerHTML = k<0 ? '<p class="small muted mb0">sum 先歸零，按「下一步」開始累加。</p>'
-        : (fin ? '<p class="small mb0">迴圈結束。sum = <b>'+sumTo(A.length)+'</b>，平均 = (double) '+sumTo(A.length)+' / '+A.length+' = <b>'+(sumTo(A.length)/A.length).toFixed(1)+'</b></p>'
-               : '<p class="small mb0"><code class="inl">sum += scores['+k+']</code> → '+sumTo(k)+' + '+A[k]+' = <b>'+sumTo(k+1)+'</b></p>');
-      nx.disabled=k>=A.length;
-    }
-    function stop(){ if(timer){clearInterval(timer);timer=null;$('#smPlay').textContent='▶ 播放';} }
-    nx.addEventListener('click',function(){ stop(); if(k<A.length){k++;draw();} });
-    $('#smReset').addEventListener('click',function(){ stop(); k=-1; draw(); });
-    $('#smPlay').addEventListener('click',function(){
-      if(timer){stop();return;} if(k>=A.length)k=-1;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=A.length){stop();return;} k++; draw(); },700);
-    });
-    draw();
-  })();
-
-  /* ---- 19 最大值 ---- */
-  (function(){
-    var nx=$('#mxNext'); if(!nx) return;
-    var k=0, timer=null; /* k=0 代表初始化 max=A[0]；k>=1 代表比較第 k 格 */
-    function maxTo(n){ var m=A[0]; for(var q=1;q<=n && q<A.length;q++) if(A[q]>m) m=A[q]; return m; }
-    function idxOf(m,n){ var id=0; var cur=A[0]; for(var q=1;q<=n&&q<A.length;q++) if(A[q]>cur){cur=A[q];id=q;} return id; }
-    function draw(){
-      var fin=k>=A.length;
-      var m=maxTo(Math.min(k,A.length-1)), bi=idxOf(m,Math.min(k,A.length-1));
-      $('#mxArr').innerHTML=arrHtml(A,{on: fin?null:(k>0?k:null), best: bi, done: 0, ptr: fin?null:(k>0?k:0)});
-      $('#mxI').textContent = fin?A.length:k;
-      $('#mxC').textContent = fin?'—':A[k];
-      $('#mxM').textContent = m;
-      if(k===0) $('#mxWhy').innerHTML='<p class="small mb0"><b>第一格先上台</b>：max = scores[0] = '+A[0]+'。接下來從 i = 1 開始挑戰。</p>';
-      else if(fin) $('#mxWhy').innerHTML='<p class="small mb0">全部比完，最大值是 <b>'+m+'</b>（在第 '+bi+' 格）。</p>';
-      else {
-        var win=A[k]>maxTo(k-1);
-        $('#mxWhy').innerHTML='<p class="small mb0">scores['+k+'] = '+A[k]+' <b>'+(win?'>':'≤')+'</b> max = '+maxTo(k-1)+' → '+
-          (win?'<b style="color:var(--accent)">換他上台，max 變成 '+A[k]+'</b>':'<span class="muted">不換，max 不變</span>')+'</p>';
-      }
-      nx.disabled=k>=A.length;
-    }
-    function stop(){ if(timer){clearInterval(timer);timer=null;$('#mxPlay').textContent='▶ 播放';} }
-    nx.addEventListener('click',function(){ stop(); if(k<A.length){k++;draw();} });
-    $('#mxReset').addEventListener('click',function(){ stop(); k=0; draw(); });
-    $('#mxPlay').addEventListener('click',function(){
-      if(timer){stop();return;} if(k>=A.length)k=0;
-      this.textContent='❚❚ 暫停';
-      timer=setInterval(function(){ if(k>=A.length){stop();return;} k++; draw(); },800);
-    });
-    draw();
-  })();
-
   /* ---- 20 計數搜尋 ---- */
   (function(){
     var t=$('#csT'); if(!t) return;
@@ -847,21 +936,13 @@ scores.length     // 對</pre></div>
 
   /* ---- 23 OOB ---- */
   (function(){
-    var b=$('#oobRun'); if(!b) return;
-    b.addEventListener('click',function(){
-      $('#oobOut').innerHTML=''; $('#oobMsg').textContent='';
-      var i=0;
-      var t=setInterval(function(){
-        if(i<A.length){
-          $('#oobOut').innerHTML+=esc(A[i]+'\n'); i++;
-        } else {
-          clearInterval(t);
-          $('#oobOut').innerHTML+='<span style="color:#e06c5f">Exception in thread "main"\njava.lang.ArrayIndexOutOfBoundsException:\nIndex 5 out of bounds for length 5</span>';
-          $('#oobMsg').innerHTML='<span style="color:var(--bad);font-weight:700">i 走到 5，但沒有第 5 格</span>';
-        }
-      },260);
-    });
-    $('#oobOut').innerHTML='<span class="muted">按「執行錯誤版」看它怎麼拋出例外。</span>';
+    var c=$('#oobCtl'); if(!c) return;
+    Deck.player(c, { len:function(){ return A.length+1; }, compact:true, draw:function(k){
+      var out=A.slice(0,Math.min(k+1,A.length)).map(function(x){ return esc(x+'\n'); }).join('');
+      if(k===A.length) out+='<span style="color:#e06c5f">Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 5</span>';
+      $('#oobOut').innerHTML=k<0?'<span class="muted">按「下一步」執行錯誤版。</span>':out;
+      $('#oobMsg').innerHTML=k<0?'':k===A.length?'<span style="color:var(--bad);font-weight:700">i = 5，5 &lt;= 5 成立，但沒有第 5 格</span>':'i = '+k+'，印出第 '+k+' 格';
+    } }).draw();
   })();
 
   function acells(a, st){
@@ -916,44 +997,6 @@ scores.length     // 對</pre></div>
       $('#ilB').innerHTML=Deck.hl('int[] scores = {'+raw.join(', ')+'};');
     }
     inp.addEventListener('input',draw); draw();
-  })();
-
-  /* ===== 反向走訪與整體輸出 ===== */
-  (function(){
-    var host=$('#rwTabs'); if(!host) return;
-    var A=[90,75,60,82,48], mode=1, timer=null;
-    var M=[
-      {code:'for (int i = 0; i < scores.length; i++) {\n    System.out.print(scores[i] + " ");\n}', order:[0,1,2,3,4],
-       why:'i 從 0 數到 length − 1，依原本順序印出。'},
-      {code:'for (int i = scores.length - 1; i >= 0; i--) {\n    System.out.print(scores[i] + " ");\n}', order:[4,3,2,1,0],
-       why:'<b>三個地方都要改</b>：起點 <code class="inl">length − 1</code>、條件 <code class="inl">i &gt;= 0</code>、更新 <code class="inl">i--</code>。少改一個就會越界或一次都不跑。'},
-      {code:'import java.util.Arrays;\n\nSystem.out.println(Arrays.toString(scores));', order:null, out:'[90, 75, 60, 82, 48]',
-       why:'一次印出整個陣列（含中括號與逗號），最適合<b>除錯</b>時檢查陣列內容。'},
-      {code:'System.out.println(scores);', order:null, out:'[I@1b6d3586',
-       why:'直接印陣列名稱只會得到<b>型態與記憶體位址</b>（[I 代表 int 陣列），看不到內容。要用 Arrays.toString 或 for 迴圈。'}
-    ];
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
-    function draw(){
-      stop(); var m=M[mode];
-      $('#rwCode').innerHTML=Deck.hl(m.code);
-      $('#rwArr').innerHTML=acells(A);
-      $('#rwOut').textContent=''; $('#rwSt').textContent=m.order?'按執行，看 i 走訪的順序':'';
-      $('#rwWhy').innerHTML='<p class="small mb0">'+m.why+'</p>';
-    }
-    $('#rwRun').addEventListener('click',function(){
-      stop(); var m=M[mode];
-      if(!m.order){ $('#rwOut').textContent=m.out; return; }
-      var k=0, out='', done=[];
-      $('#rwOut').textContent='';
-      timer=setInterval(function(){
-        if(k>=m.order.length){ stop(); $('#rwArr').innerHTML=acells(A,{done:done}); $('#rwSt').textContent='迴圈結束'; return; }
-        var i=m.order[k]; out+=A[i]+' '; done.push(i);
-        $('#rwArr').innerHTML=acells(A,{on:i,done:done.slice(0,-1)});
-        $('#rwOut').textContent=out; $('#rwSt').textContent='i = '+i; k++;
-      },450);
-    });
-    tabs(host,function(x){ mode=+x; draw(); });
-    draw();
   })();
 
   /* ===== 自我檢測 ===== */

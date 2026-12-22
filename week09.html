@@ -422,6 +422,79 @@ b = temp;</pre></div>
   <div class="s-foot">if 的第 2 與第 3 類錯誤皆為語法合法的寫法，<b>不會產生編譯錯誤</b>，但執行結果與預期不符。</div>
 </section>
 
+<section class="slide" data-title="程式追蹤練習">
+  <div class="s-head tight"><p class="eyebrow">追蹤</p><h2>程式追蹤：先寫在紙上，再對答案<small>每執行一行就更新一次變數；切換四種題型</small></h2></div>
+  <div class="s-body">
+    <div data-trace>
+<script type="application/json">
+{
+  "file": "Trace.java",
+  "rows": 3,
+  "tabs": [
+    {
+      "label": "/ 與 %",
+      "say": {"4": "兩個 int 相除，先得到整數才放進 double", "5": "右邊先算完再加"},
+      "code": [
+        "int a = 17;",
+        "int b = 5;",
+        "int q = a / b;",
+        "int r = a % b;",
+        "double d = a / b;",
+        "a += r * 2;",
+        "System.out.println(q + \" \" + r + \" \" + d + \" \" + a);"
+      ]
+    },
+    {
+      "label": "字串",
+      "arr": [{"name": "s", "ptr": ["p"]}],
+      "say": {"1": "只找第一個出現的位置", "2": "取第 p 到 p + 2 格", "3": "沒有接住回傳值，t 不會改變"},
+      "code": [
+        "String s = \"banana\";",
+        "int p = s.indexOf(\"na\");",
+        "String t = s.substring(p, p + 3);",
+        "t.toUpperCase();",
+        "System.out.println(t.length() + t);"
+      ]
+    },
+    {
+      "label": "分支",
+      "params": [
+        {"k": "s", "label": "score =", "type": "int", "value": 75, "min": 0, "max": 100}
+      ],
+      "code": [
+        "int score = {{s}};",
+        "int bonus = 0;",
+        "if (score >= 60 && score < 80) {",
+        "    bonus = 5;",
+        "} else if (score >= 80) {",
+        "    bonus = 10;",
+        "}",
+        "score += bonus;",
+        "System.out.println(score);"
+      ]
+    },
+    {
+      "label": "交換",
+      "say": {"5": "temp 裡還留著原本的 a"},
+      "code": [
+        "int a = 8;",
+        "int b = 3;",
+        "if (a > b) {",
+        "    int temp = a;",
+        "    a = b;",
+        "    b = temp;",
+        "}",
+        "System.out.println(a + \" \" + b);"
+      ]
+    }
+  ]
+}
+</script>
+    </div>
+  </div>
+  <div class="s-foot">考試時照同樣的方法：畫一張表，<b>每執行一行就更新一次</b>，不要在腦中一次算完。</div>
+</section>
+
 <!-- 19 自我檢測 -->
 <section class="slide" data-title="自我檢測：12 題">
   <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：12 題<small>作答後立即顯示解析與對應主題</small></h2></div>
@@ -450,6 +523,7 @@ b = temp;</pre></div>
 
 </div></div>
 
+<script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
 <script>
 (function(){
