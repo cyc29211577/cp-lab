@@ -778,7 +778,7 @@
       { name:'大小寫寫錯',
         bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        system.out.Println("Hi");\n    }\n}',
         good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
-        err:'system cannot be resolved\nThe method Println(String) is undefined',
+        err:'system cannot be resolved',
         why:'<b>System 的 S 大寫</b>，<b>println 全小寫</b>。Java 嚴格分大小寫，<code class="inl">Println</code> 對它來說是另一個不存在的東西。' },
       { name:'大括號沒成對',
         bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n}',
