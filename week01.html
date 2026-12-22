@@ -521,7 +521,7 @@
         </div>
       </div>
       <div class="stack">
-        <div class="console"><div class="bar" id="errBarTitle">Problems</div><div class="out slot" id="errMsg" style="height:84px"></div></div>
+        <div class="console"><div class="bar" id="errBarTitle">Problems</div><div class="out slot" id="errMsg" style="height:150px;font-size:12px;line-height:1.5;word-break:normal;overflow-wrap:anywhere"></div></div>
         <div class="card slot" id="errWhy" style="padding:11px 14px;height:118px"></div>
       </div>
     </div>
@@ -773,7 +773,7 @@
       { name:'使用全形符號',
         bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println（"Hi"）；\n    }\n}',
         good:'public class HelloWorld {\n    public static void main(String[] args) {\n        System.out.println("Hi");\n    }\n}',
-        err:'Syntax error on token "（", invalid\nAssignmentOperator',
+        err:'Syntax error on token ".", delete this token\nSyntax error, insert "VariableDeclarators" to complete LocalVariableDeclaration\nSyntax error, insert ";" to complete BlockStatements',
         why:'中文輸入法打出來的 <b>（　）　；</b> 跟半形的 <b>( ) ;</b> 是完全不同的字元。用 <span class="kbd">Shift</span>+<span class="kbd">Space</span> 切回半形。' },
       { name:'大小寫寫錯',
         bad:'public class HelloWorld {\n    public static void main(String[] args) {\n        system.out.Println("Hi");\n    }\n}',
