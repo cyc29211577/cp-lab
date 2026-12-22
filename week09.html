@@ -78,10 +78,8 @@
         <ul><li>boolean 只有 true/false</li><li>== 不是 =</li><li>&amp;&amp; 之間、|| 之外</li><li>if / else if / else</li><li>順序由嚴格到寬鬆</li></ul></div>
       <div class="mapc"><div class="w">單元 06</div><h4>相等比較</h4>
         <ul><li>SWAP 要用 temp</li><li>String 用 equals()</li><li>double 用誤差範圍</li></ul></div>
-      <div class="mapc" style="border-top-color:var(--accent)"><div class="w">最常失分</div><h4>三大陷阱</h4>
+      <div class="mapc" style="border-top-color:var(--accent);grid-column:span 2"><div class="w">最常失分</div><h4>三大陷阱</h4>
         <ul><li><b>整數除法</b>變成 0</li><li><b>運算順序</b> w/h*h</li><li><b>輸出格式</b>差一格</li></ul></div>
-      <div class="mapc" style="border-top-color:var(--teal)"><div class="w">考前必做</div><h4>檢查清單</h4>
-        <ul><li>骨架先打出來</li><li>每組測資都跑</li><li>邊界值測過</li><li>輸出逐字對過</li></ul></div>
     </div>
   </div>
   <div class="s-foot">可由右下角的「總覽」按鈕或鍵盤 <span class="kbd">O</span> 開啟全部投影片的索引。</div>
@@ -450,16 +448,6 @@ b = temp;</pre></div>
   <div class="s-foot">各題解析皆標示對應的週次。建議依答錯的題目回到該章節複習，再進行練習。</div>
 </section>
 
-<!-- 20 考前清單 -->
-<section class="slide" data-title="考前檢查清單">
-  <div class="s-head"><p class="eyebrow">考前</p><h2>作答檢查清單<small>點選項目可標記完成</small></h2></div>
-  <div class="s-body">
-    <div class="grid g2" style="gap:22px" id="ckWrap"></div>
-    <div class="note mt16">最後一項尤須注意：判題採逐字比對，即使演算法完全正確，輸出格式不符仍會判定為錯誤。</div>
-  </div>
-  <div class="s-foot">期中考涵蓋範圍以本複習單元所列之主題為準。相關問題可於課堂或課後提出。</div>
-</section>
-
 </div></div>
 
 <script src="assets/deck.js"></script>
@@ -581,37 +569,6 @@ b = temp;</pre></div>
     $('#quizNext').addEventListener('click',function(){ if(k<Q.length-1){k++;draw();} });
     $('#quizPrev').addEventListener('click',function(){ if(k>0){k--;draw();} });
     $('#quizReset').addEventListener('click',function(){ ans=new Array(Q.length).fill(null); k=0; draw(); });
-    draw();
-  })();
-
-  /* ---- 20 清單 ---- */
-  (function(){
-    var w=$('#ckWrap'); if(!w) return;
-    var items=[
-      ['先打骨架','import + class + main + Scanner 先打出來，再填內容'],
-      ['讀題三問','要輸入什麼？要算什麼？要輸出什麼？'],
-      ['型態先決定','可能有小數 → double；人數次數 → int'],
-      ['檢查每個除法','兩邊是不是都是整數？要不要加 .0 或 (double)？'],
-      ['分母加括號','w / (h * h)，不是 w / h * h'],
-      ['回傳值接對型態','ceil/pow/sqrt 回傳 double，round 回傳 long'],
-      ['邊界值測過','0、負數、剛好整除、找不到、最大最小'],
-      ['輸出逐字比對','空格、冒號全半形、大小寫、有沒有 %n']
-    ];
-    var done=items.map(function(){return false});
-    function draw(){
-      w.innerHTML=['',''].map(function(_,col){
-        return '<div class="stack" style="gap:8px">'+items.slice(col*4,col*4+4).map(function(it,i){
-          var idx=col*4+i;
-          return '<div class="card'+(done[idx]?' tint':'')+'" data-i="'+idx+'" style="cursor:pointer;padding:10px 14px">'+
-            '<div class="row mid" style="gap:10px"><span style="font-family:var(--mono);font-size:17px;color:'+(done[idx]?'var(--good)':'var(--rule)')+'">'+(done[idx]?'☑':'☐')+'</span>'+
-            '<div><b>'+esc(it[0])+'</b><div class="xsmall muted">'+esc(it[1])+'</div></div></div></div>';
-        }).join('')+'</div>';
-      }).join('');
-    }
-    w.addEventListener('click',function(e){
-      var c=e.target.closest('[data-i]'); if(!c) return;
-      done[+c.dataset.i]=!done[+c.dataset.i]; draw();
-    });
     draw();
   })();
 
