@@ -49,6 +49,7 @@ html,body{
 }
 #stage{
   width:var(--stage-w); height:var(--stage-h);
+  flex:0 0 auto;                /* 視窗小於 1280px 時不可被 flex 壓窄，縮放一律交給 fit() */
   position:relative;
   transform-origin:center center;
   background:var(--card);
