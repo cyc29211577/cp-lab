@@ -166,6 +166,12 @@ age = 18;</pre></div>
   <div class="s-foot"><code class="inl">=</code> 為<b>指定運算子</b>，不是數學上的等號：它將右運算元的值寫入左側變數，<b>求值方向為由右至左</b>。因此 <code class="inl">x = x + 1</code> 在程式中成立。</div>
 </section>
 
+<!-- 動畫：= 的方向：先算右邊，再放左邊（內容在 assets/scenes.js 的 'assign'） -->
+<section class="slide film" data-title="動畫：= 的方向：先算右邊，再放左邊">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>= 的方向：先算右邊，再放左邊<small>score = score + 5 為什麼不矛盾</small></h2></div>
+  <div data-film="assign"></div>
+</section>
+
 <!-- 6 值會改變 trace -->
 <section class="slide" data-title="變數值的覆寫">
   <div class="s-head tight"><p class="eyebrow">變數</p><h2>變數值的覆寫<small>按「下一步」逐行執行，觀察變數值的變化</small></h2></div>
@@ -367,6 +373,12 @@ age = 18;</pre></div>
     </div>
   </div>
   <div class="s-foot">數學符號 <b>×</b> 與 <b>÷</b> 不是 Java 的運算子；乘法須寫作 <code class="inl">*</code>，除法須寫作 <code class="inl">/</code>。</div>
+</section>
+
+<!-- 動畫：7 / 2 為什麼是 3（內容在 assets/scenes.js 的 'intdiv'） -->
+<section class="slide film" data-title="動畫：7 / 2 為什麼是 3">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>7 / 2 為什麼是 3<small>把除法看成分組</small></h2></div>
+  <div data-film="intdiv"></div>
 </section>
 
 <!-- 14 整數除法陷阱 -->
@@ -658,6 +670,8 @@ System.out.println("你吃了" + breakfast + "，好吃嗎");</pre>
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

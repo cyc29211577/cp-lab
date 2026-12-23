@@ -529,6 +529,12 @@ System.out.println("分數是 " + score);</pre>
   <div class="s-foot">for 將三要素集中於同一組括號內，迭代次數因而可由單行讀出，亦不易遺漏更新敘述。</div>
 </section>
 
+<!-- 動畫：for 其實是一個圓圈（內容在 assets/scenes.js 的 'forloop'） -->
+<section class="slide film" data-title="動畫：for 其實是一個圓圈">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>for 其實是一個圓圈<small>本體執行 3 次，條件檢查 4 次</small></h2></div>
+  <div data-film="forloop"></div>
+</section>
+
 <!-- 18 for 執行順序 -->
 <section class="slide" data-title="for 的執行順序">
   <div class="s-head tight"><p class="eyebrow">for</p><h2>for 的執行順序<small>① 僅執行一次，② → 本體 → ③ 循環進行</small></h2></div>
@@ -844,6 +850,12 @@ System.out.println(i);   // 6</pre></div>
   <p class="num">05</p><h2>巢狀迴圈</h2><p>Nested Loop：迴圈裡面再放一個迴圈。<b>沒有新語法</b> —— 只是「迴圈的本體剛好又是一個迴圈」。</p>
 </section>
 
+<!-- 動畫：巢狀迴圈就像時鐘（內容在 assets/scenes.js 的 'nested'） -->
+<section class="slide film" data-title="動畫：巢狀迴圈就像時鐘">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>巢狀迴圈就像時鐘<small>內層繞完一圈，外層才走一格</small></h2></div>
+  <div data-film="nested"></div>
+</section>
+
 <!-- 25 星星 -->
 <section class="slide" data-title="巢狀迴圈的執行關係">
   <div class="s-head tight"><p class="eyebrow">巢狀迴圈</p><h2>外層每迭代一次，內層完整執行一輪<small>切換圖形或修改列數、個數，觀察 i 和 j 怎麼變</small></h2></div>
@@ -1089,6 +1101,8 @@ System.out.println(i);   // 6</pre></div>
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

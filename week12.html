@@ -97,6 +97,12 @@ for (int i = 0; i < scores.length; i++) {
   <p class="num">01</p><h2>陣列是什麼</h2><p>Array：一排有編號的格子。</p>
 </section>
 
+<!-- 動畫：索引是離開頭的距離（內容在 assets/scenes.js 的 'array'） -->
+<section class="slide film" data-title="動畫：索引是離開頭的距離">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>索引是離開頭的距離<small>為什麼從 0 開始</small></h2></div>
+  <div data-film="array"></div>
+</section>
+
 <!-- 4 視覺化 -->
 <section class="slide" data-title="陣列：連續且具索引的儲存空間">
   <div class="s-head tight"><p class="eyebrow">陣列是什麼</p><h2>陣列：連續且具索引的儲存空間<small>點選任一元素可檢視其存取方式</small></h2></div>
@@ -423,6 +429,12 @@ int last  = scores[scores.length - 1];   // 48</pre>
     </div>
   </div>
   <div class="s-foot">當 i 遞增至 5 時，<code class="inl">5 &lt; 5</code> 為 false，迴圈隨即結束，因此不會存取不存在的 scores[5]。這正是條件須使用 <code class="inl">&lt;</code> 而非 <code class="inl">&lt;=</code> 的原因。</div>
+</section>
+
+<!-- 動畫：總和、平均與最小值（內容在 assets/scenes.js 的 'accum'） -->
+<section class="slide film" data-title="動畫：總和、平均與最小值">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>總和、平均與最小值<small>接起來、削平、把線往下壓</small></h2></div>
+  <div data-film="accum"></div>
 </section>
 
 <!-- 18 加總平均 -->
@@ -806,6 +818,8 @@ scores.length     // 對</pre></div>
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

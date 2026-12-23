@@ -193,6 +193,12 @@ System.out.println(r);   // 4.0</pre></div>
   <div class="s-foot">黑箱模型：給定輸入（參數）→ 執行運算（方法本體）→ 產生輸出（回傳值）。呼叫端不需理解內部實作，只須遵守其介面規格。</div>
 </section>
 
+<!-- 動畫：方法呼叫會換成回傳值（內容在 assets/scenes.js 的 'method'） -->
+<section class="slide film" data-title="動畫：方法呼叫會換成回傳值">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>方法呼叫會換成回傳值<small>從最裡面的括號開始</small></h2></div>
+  <div data-film="method"></div>
+</section>
+
 <!-- 7 回傳型態 -->
 <section class="slide" data-title="回傳值的型態">
   <div class="s-head tight"><p class="eyebrow">Method</p><h2>回傳值的型態<small>點選一列，再選擇要用哪種變數接收結果</small></h2></div>
@@ -623,6 +629,8 @@ public class Main {
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

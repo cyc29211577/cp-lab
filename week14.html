@@ -184,6 +184,12 @@ int[] a = new int[n];</pre></div>
   <div class="s-foot">陣列的長度於 <code class="inl">new</code> 執行時即固定，其後不會改變。</div>
 </section>
 
+<!-- 動畫：b = a 只複製箭頭（內容在 assets/scenes.js 的 'refcopy'） -->
+<section class="slide film" data-title="動畫：b = a 只複製箭頭">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>b = a 只複製箭頭<small>兩個名字，同一個陣列</small></h2></div>
+  <div data-film="refcopy"></div>
+</section>
+
 <!-- 5 參考 -->
 <section class="slide" data-title="特性二：陣列變數儲存位址">
   <div class="s-head tight"><p class="eyebrow">特性二　最重要的一頁</p><h2>int[] b = a;　這不是複製<small>第一個分頁看觀念，第二個分頁可以自己按按鈕試</small></h2></div>
@@ -555,6 +561,12 @@ System.out.println(Arrays.equals(a, b)); // true</pre></div>
   <div class="s-foot">兩種演算法的輸出完全相同，差異在於達成排序的程序。建議先由動畫建立直觀理解，再對照程式碼。</div>
 </section>
 
+<!-- 動畫：Bubble Sort 為什麼會排好（內容在 assets/scenes.js 的 'bubble'） -->
+<section class="slide film" data-title="動畫：Bubble Sort 為什麼會排好">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>Bubble Sort 為什麼會排好<small>每一趟把最大的推到底</small></h2></div>
+  <div data-film="bubble"></div>
+</section>
+
 <!-- 16 Bubble 原理 -->
 <section class="slide" data-title="Bubble Sort：比較相鄰元素">
   <div class="s-head tight"><p class="eyebrow">Bubble Sort　氣泡排序</p><h2>Bubble Sort：比較相鄰元素並視需要交換<small>一步一步看最大值怎麼移到尾端，或用「下一趟」跳過整趟</small></h2></div>
@@ -725,6 +737,12 @@ for (int i = 0; i &lt; n - 1; i++) {            // 外層：總共跑 n-1 趟
 </script>
     </div>
   </div>
+</section>
+
+<!-- 動畫：Selection Sort 為什麼交換比較少（內容在 assets/scenes.js 的 'selection'） -->
+<section class="slide film" data-title="動畫：Selection Sort 為什麼交換比較少">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>Selection Sort 為什麼交換比較少<small>先找到最小的，再換一次</small></h2></div>
+  <div data-film="selection"></div>
 </section>
 
 <!-- 19 Selection 原理 -->
@@ -985,6 +1003,8 @@ for (int i = 0; i &lt; n - 1; i++) {
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

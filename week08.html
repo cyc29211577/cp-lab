@@ -335,6 +335,12 @@ System.out.println(name.equals("Amy"));</pre>
   <div class="s-foot">建議實際執行此程式並輸入 Amy，確認 == 的結果為 false 而 equals 為 true。</div>
 </section>
 
+<!-- 動畫：== 比箭頭，equals 比內容（內容在 assets/scenes.js 的 'streq'） -->
+<section class="slide film" data-title="動畫：== 比箭頭，equals 比內容">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>== 比箭頭，equals 比內容<small>同樣是 Amy，為什麼不相等</small></h2></div>
+  <div data-film="streq"></div>
+</section>
+
 <!-- 10 物件圖 -->
 <section class="slide" data-title="內容相同但非同一物件">
   <div class="s-head tight"><p class="eyebrow">字串比較</p><h2>內容相同但不是同一個物件<small>切換字串的建立方式，觀察變數指向的位置</small></h2></div>
@@ -411,6 +417,12 @@ System.out.println(1.1 * 3 == 3.3);
     </div>
   </div>
   <div class="s-foot">運算結果在最低有效位上存在微小誤差，而 <code class="inl">==</code> 要求位元層級完全相同，因此判定為 false。</div>
+</section>
+
+<!-- 動畫：把 0.3 放大來看（內容在 assets/scenes.js 的 'float'） -->
+<section class="slide film" data-title="動畫：把 0.3 放大來看">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>把 0.3 放大來看<small>double 存不下真正的 0.3</small></h2></div>
+  <div data-film="float"></div>
 </section>
 
 <!-- 14 為什麼 -->
@@ -548,6 +560,8 @@ b = temp;</pre></div>
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

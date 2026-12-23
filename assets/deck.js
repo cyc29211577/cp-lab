@@ -477,6 +477,7 @@
     var pad = 1;
     var k = Math.min((window.innerWidth - 2 * pad) / 1280, (window.innerHeight - 2 * pad) / 720);
     st.style.transform = 'scale(' + k + ')';
+    document.documentElement.style.setProperty('--fit', Math.min(1, k));      /* 動畫頁的翻頁列跟著縮小，才不會蓋到播放按鈕 */
   }
 
   function initNav(){
@@ -536,7 +537,7 @@
 
   global.Deck = {
     $:$, $$:$$, esc:esc, hl:hl, hlLine:hlLine, code:codeBlock,
-    highlightAll:highlightAll, player:player, trace:trace, stepMs:stepMs, go:function(i){ go(i); },
+    highlightAll:highlightAll, player:player, trace:trace, stepMs:stepMs, speed:speedName, markSpeed:markSpeed, go:function(i){ go(i); },
     onSlide:function(i, fn){
       document.addEventListener('slide:enter', function(e){ if (e.detail.index === i) fn(e.detail.el); });
     },

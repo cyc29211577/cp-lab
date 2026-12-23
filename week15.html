@@ -142,6 +142,12 @@ int[] cat = {95, 81, 60, 99};
   <div class="s-foot">慣例上<b>第一個索引代表列（橫的一排）</b>，第二個索引代表行（直的一欄）。本例中一列是一位學生，一行是一個科目。</div>
 </section>
 
+<!-- 動畫：二維陣列：把一排疊成一張表（內容在 assets/scenes.js 的 'grid'） -->
+<section class="slide film" data-title="動畫：二維陣列：把一排疊成一張表">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>二維陣列：把一排疊成一張表<small>先選列，再選行</small></h2></div>
+  <div data-film="grid"></div>
+</section>
+
 <!-- 5 索引 -->
 <section class="slide" data-title="a[列][行]：兩個索引">
   <div class="s-head tight"><p class="eyebrow">索引</p><h2>a[i][j]：先選列，再選行<small>調整 i 與 j，觀察被選到的元素</small></h2></div>
@@ -474,6 +480,12 @@ a = {{1, 2}, {3, 4}}; // 錯</pre></div></div>
   <div class="s-foot">n × n 的方陣中，<b>主對角線 i == j</b>、<b>副對角線 i + j == n − 1</b>。第 11 週的星號圖形，也可以看成在一張 n × n 的表格上依條件決定印不印。</div>
 </section>
 
+<!-- 動畫：轉置是照鏡子（內容在 assets/scenes.js 的 'transpose'） -->
+<section class="slide film" data-title="動畫：轉置是照鏡子">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>轉置是照鏡子<small>主對角線就是鏡子</small></h2></div>
+  <div data-film="transpose"></div>
+</section>
+
 <!-- 18 轉置 -->
 <section class="slide" data-title="轉置：列變行、行變列">
   <div class="s-head tight"><p class="eyebrow">應用四</p><h2>轉置：t[j][i] = a[i][j]<small>點選左邊任一格，看它搬到哪裡</small></h2></div>
@@ -717,6 +729,8 @@ for (i...) {
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

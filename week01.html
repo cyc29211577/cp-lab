@@ -507,6 +507,12 @@
   <div class="s-foot">建議以檔案總管或 Finder 實際瀏覽此目錄，確認 IDE 中的樹狀結構與硬碟上的檔案一致。繳交作業時須提交整個專案資料夾。</div>
 </section>
 
+<!-- 動畫：從原始碼到執行（內容在 assets/scenes.js 的 'compile'） -->
+<section class="slide film" data-title="動畫：從原始碼到執行">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>從原始碼到執行<small>你按下 Run 之後，中間發生了什麼</small></h2></div>
+  <div data-film="compile"></div>
+</section>
+
 <!-- 17 常見錯誤 -->
 <section class="slide" data-title="五種常見的編譯錯誤">
   <div class="s-head tight"><p class="eyebrow">除錯</p><h2>五種常見的編譯錯誤<small>選擇錯誤類型後，可切換錯誤版本與修正版本對照</small></h2></div>
@@ -591,6 +597,8 @@
 </div></div>
 
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

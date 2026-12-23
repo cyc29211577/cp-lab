@@ -323,6 +323,12 @@ System.out.println(s.substring(6));</pre>
   <div class="s-foot">想拿哪一位，就先用 <code class="inl">/</code> 把它推到最後一位，再用 <code class="inl">% 10</code> 拿出來。</div>
 </section>
 
+<!-- 動畫：% 把數線捲成一個圓（內容在 assets/scenes.js 的 'modclock'） -->
+<section class="slide film" data-title="動畫：% 把數線捲成一個圓">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>% 把數線捲成一個圓<small>餘數就是繞完之後停在哪裡</small></h2></div>
+  <div data-film="modclock"></div>
+</section>
+
 <!-- 10 循環 -->
 <section class="slide" data-title="應用四：週期性運算">
   <div class="s-head tight"><p class="eyebrow">MOD % 用途四</p><h2>循環：超出範圍後回到起點<small>調整起始日與天數，可檢視結果落點</small></h2></div>
@@ -622,6 +628,12 @@ System.out.println(s.substring(6));</pre>
   <div class="s-foot"><b>-1 不是合法的格子編號</b>，所以 Java 用它代表「找不到」，而不會中止執行。不想分大小寫時，可先 toLowerCase 再找。</div>
 </section>
 
+<!-- 動畫：substring：索引是下刀的位置（內容在 assets/scenes.js 的 'substring'） -->
+<section class="slide film" data-title="動畫：substring：索引是下刀的位置">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>substring：索引是下刀的位置<small>為什麼不包含結束索引</small></h2></div>
+  <div data-film="substring"></div>
+</section>
+
 <!-- 23 並排比較 -->
 <section class="slide" data-title="indexOf 與 substring 的對偶關係">
   <div class="s-head tight"><p class="eyebrow">indexOf vs substring</p><h2>indexOf 與 substring 的對偶關係<small>本節的核心對照</small></h2></div>
@@ -776,6 +788,8 @@ email.substring(0, at);        // 拋出例外</pre></div>
 
 <script src="assets/jrun.js"></script>
 <script src="assets/deck.js"></script>
+<script src="assets/anim.js"></script>
+<script src="assets/scenes.js"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;

@@ -745,3 +745,43 @@ table.t td, table.t th{ overflow-wrap:anywhere; }
 .slide.tighter .note{ padding:7px 11px; font-size:12.6px; line-height:1.6; }
 .slide.tighter .grid{ gap:10px; }
 .slide.tighter h2{ font-size:29px; }
+
+/* ---------- Manim 風格動畫頁 ---------- */
+.slide.film{ background:#0b0f14; color:#eef1f5; padding:0; }
+.film .s-head{ position:absolute; left:64px; right:64px; top:51px; margin:0; }
+.film .eyebrow{ color:#f0ac5f; } .film .eyebrow::before{ background:#f0ac5f; }
+.film h2{ color:#eef1f5; font-size:31px; }
+.film h2 small{ display:inline; margin-left:16px; font-size:15.5px; color:#8d98a5; }
+.film [data-film]{ position:absolute; inset:0; }
+.film-stage{ position:absolute; left:0; top:124px; width:1280px; height:470px; }
+.film-svg{ display:block; width:1280px; height:470px; overflow:visible; }
+.film-svg tspan[class^="tk-"]{ fill:currentColor; }
+.film-svg text{ user-select:none; }
+.film-cap{ position:absolute; left:100px; right:100px; top:594px; height:58px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:18.5px; line-height:1.55; color:#dfe5ec; }
+.film-cap b{ color:#ffe066; } .film-cap i{ font-style:normal; color:#58c4dd; } .film-cap u{ text-decoration:none; color:#fc6255; }
+.film-cap code{ font-family:var(--mono); font-size:.92em; color:#9cdcfe; background:#1a222c; border-radius:3px; padding:1px 6px; }
+.film-ctl{ position:absolute; left:64px; right:236px; bottom:18px; gap:7px; }
+.film .btn{ background:#161d26; border-color:#2f3945; color:#dfe5ec; }
+.film .btn:hover{ background:#212b37; border-color:#46525f; }
+.film .btn:disabled:hover{ background:#161d26; border-color:#2f3945; }
+.film .btn.pri{ background:#58c4dd; border-color:#58c4dd; color:#08222a; }
+.film .btn.pri:hover{ background:#7ad3e7; }
+.film .step-count{ color:#8d98a5; min-width:40px; }
+.film-seek{ position:relative; flex:1 1 100px; min-width:80px; margin:0 6px; display:flex; align-items:center; }
+.film-seek input{ width:100%; background:#2b3440; position:relative; z-index:1; margin:0; }
+.film-seek input::-webkit-slider-thumb{ width:14px; height:14px; background:#ffe066; border-color:#0b0f14; }
+.film-ticks{ position:absolute; left:7px; right:7px; top:50%; height:0; z-index:2; pointer-events:none; }
+.film-ticks i{ position:absolute; width:2px; height:8px; margin:-4px 0 0 -1px; background:#8d98a5; border-radius:1px; }
+.film .spd{ color:#8d98a5; margin-left:0; }
+.film .spd button{ background:#161d26; border-color:#2f3945; color:#8d98a5; }
+.film .spd button.on{ background:#dfe5ec; border-color:#dfe5ec; color:#0b0f14; }
+.film-err{ position:absolute; top:50%; left:0; right:0; text-align:center; color:#fc6255; }
+/* 進入動畫頁時，周圍與浮動按鈕一起變暗 */
+#viewport, #stage{ transition:background-color .3s; }
+.film-on #viewport{ background:#0b0f14; } .film-on #stage{ background:#0b0f14; border-color:#0b0f14; box-shadow:none; }
+.film-on #home, .film-on #nav, .film-on #themeToggle, .film-on #themeToggle button{ background:#161d26; border-color:#2f3945; color:#8d98a5; box-shadow:none; }
+.film-on #themeToggle{ display:none; }
+.film-on #nav{ transform:scale(var(--fit, 1)); transform-origin:100% 100%; }
+.film-on #home{ transform:scale(var(--fit, 1)); transform-origin:0 0; }
+.film-on #nav .idx{ color:#8d98a5; } .film-on #nav .nbtn{ background:#1d2630; border-color:#2f3945; color:#dfe5ec; }
+.film-on #home:hover{ color:#eef1f5; }
