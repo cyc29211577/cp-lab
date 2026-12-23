@@ -470,7 +470,7 @@
       if (nd.n === 'Asg') {
         if (isArr(nd._new.t)) return code(S(nd)) + ' → ' + esc(lhs(nd.l)) + ' 改指向' + (nd.r.n === 'Name' ? '和 ' + nd.r.name + ' 相同的陣列' : '新的陣列');
         var q = nd.op === '=' ? valueNote(nd.r) : [esc(show(nd._old) + ' ' + nd.op.charAt(0) + ' ' + (nd.r.n === 'Bin' ? '(' + sub(nd.r) + ')' : sub(nd.r)))];
-        return [code(S(nd))].concat(q).join(' → ') + ' → ' + esc(lhs(nd.l)) + ' 變成 <b>' + esc(show(nd._new)) + '</b>' + (nd.l.n === 'Idx' && nd._old ? '（原本是 ' + esc(show(nd._old)) + '）' : '');
+        return [code(S(nd))].concat(q).join(' → ') + ' → ' + esc(lhs(nd.l)) + ' 變成 <b>' + esc(show(nd._new)) + '</b>' + (nd.l.n === 'Idx' && nd._old && !(nd._old.t === 'char' && nd._old.v === 0) ? '（原本是 ' + esc(show(nd._old)) + '）' : '');
       }
       if (nd.n === 'Call' && nd._out != null) {
         var s = nd._out, vis = s.replace(/\n$/, '');

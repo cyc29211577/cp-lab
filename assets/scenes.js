@@ -631,4 +631,188 @@
     s.play([s.fadeOut(a.sq), s.fadeOut(sm), s.fadeOut(k3), s.fadeOut([al, la])], { d:.6 }); s.play([s.create(d.sq), s.write(d.tx), s.write(k4[0])], { d:.8 });
     var e2 = e.map(function(m){ var q = s.clone(m); q.i = m.i; q.j = m.j; return q; }); s.play(s.by(e2, BX - AX, 0), { d:1 }); s.play(e2.map(function(m){ return s.to(m, { p:[BX + m.i * P, AY + 20 + m.j * P] }); }), { d:1.8 }); s.play([s.write(k4[1]), s.write(s.set(k2, { p:[590, 34] }) && k2)], { d:.9, hold:.5 });
   });
+
+  /* ================= 例題 1 HollowTree：用「離中心線幾格」決定每一格 ================= */
+  add('hollowtree', function(s, C){
+    var R = 5, K = 7, M = 3, P = 62, X = function(j){ return 172 + j * P; }, Y = function(i){ return 98 + i * P; }, sym = [], O = [], E = [], num = [];
+    function tri(i, j){ return i < R - 1 && Math.abs(j - M) < i; }
+    range(0, R).forEach(function(i){ sym.push(range(0, K).map(function(j){ var on = tri(i, j), t = s.text(on ? 'o' : '=', { p:[X(j), Y(i)], size:36, font:'code', weight:700, fill:on ? C.yellow : C.dim }); (on ? O : E).push(t); return t; })); });
+    var b1 = s.brace(X(1) - 22, X(5) + 22, 376), b1t = s.text('N = 5', { p:[X(3), 424], size:25, font:'code', weight:600, fill:C.yellow });
+    var c1 = [s.code('int cols = n + 2;', { p:[720, 130], size:27 }), s.text('5 + 2 = 7 行', { p:[720, 172], size:23, anchor:'start', fill:C.grey })];
+    s.beat('N = 5：三角形的底邊有 <b>5</b> 個 <code>o</code>，外面再包一圈 <code>=</code>，所以寬度是 7。');
+    s.play(s.grow(O), { d:.45, lag:.09 }); s.play([s.create(b1), s.write(b1t)], { d:.7 }); s.play(s.fadeIn(E), { d:.4, lag:.04 }); s.play(s.write(c1), { d:.8, lag:.3, hold:.3 });
+
+    var cnt = [1, 3, 5].map(function(v, i){ return s.text(String(v), { p:[X(6) + 72, Y(i + 1)], size:30, font:'code', weight:700, fill:C.yellow }); }), plus = [0, 1].map(function(i){ return s.text('+2', { p:[X(6) + 112, Y(i + 1.5)], size:20, font:'code', fill:C.gold }); });
+    var c2 = [s.code('int rows = (n + 1) / 2 + 2;', { p:[720, 250], size:27 }), s.text('三角形高 3 列，上下再各加 1 列', { p:[720, 292], size:23, anchor:'start', fill:C.grey })];
+    s.beat('三角形每往下一列就多 <b>2 個</b>：1、3、5。到 N 為止共有 <code>(N + 1) / 2</code> 列。');
+    [1, 2, 3].forEach(function(i){ s.play([s.indicate(sym[i].filter(function(_, j){ return tri(i, j); }), { k:1.3, c:C.white }), s.fadeIn(cnt[i - 1]), i > 1 ? s.fadeIn(plus[i - 2]) : null], { d:.7 }); }); s.play(s.write(c2), { d:.9, lag:.3, hold:.3 });
+
+    var ci = range(0, K).map(function(j){ return s.text(String(j), { p:[X(j), 34], size:20, font:'code', fill:j === M ? C.blue : C.grey, weight:j === M ? 700 : 400 }); }), ax = s.rect({ p:[X(M), Y(2)], w:P - 12, h:5 * P + 2, rx:8, stroke:C.blue, fill:C.blue, fo:.13, sw:2.5, dash:'9 8' }); s.under(ax, sym[0][0]);
+    range(0, R).forEach(function(i){ num.push(range(0, K).map(function(j){ return s.text(String(Math.abs(j - M)), { p:[X(j), Y(i)], size:30, font:'code', weight:600, fill:C.white }); })); });
+    var c3 = [s.code('int mid = cols / 2;', { p:[720, 130], size:27 }), s.text('7 / 2 = 3，中心線在第 3 行', { p:[720, 172], size:23, anchor:'start', fill:C.blue }), s.code('Math.abs(j - mid)', { p:[720, 250], size:27 }), s.text('離中心線幾格（左右都算正的）', { p:[720, 292], size:23, anchor:'start', fill:C.grey })];
+    s.beat('關鍵：畫一條<i>中心線</i>，每一格改寫成「離中心線<b>幾格</b>」。每一列都是 3 2 1 0 1 2 3。');
+    s.play([s.fadeOut(c1), s.fadeOut(c2), s.fadeOut([b1, b1t]), s.fadeOut(cnt), s.fadeOut(plus)], { d:.5 }); s.play([s.fadeIn(ci), s.create(ax), s.write(c3.slice(0, 2))], { d:.9 }); s.play([s.fadeOut(O), s.fadeOut(E)], { d:.4 });
+    s.play([M, 2, 4, 1, 5, 0, 6].map(function(j){ return num.map(function(r){ return s.grow(r[j], { delay:Math.abs(j - M) * .28 }); }); }), { d:.45 }); s.play(s.write(c3.slice(2)), { d:.8, lag:.25, hold:.3 });
+
+    var ri = range(0, R).map(function(i){ return s.text('i = ' + i, { p:[82, Y(i)], size:20, font:'code', fill:C.teal }); }), band = s.rect({ p:[X(3), Y(1)], w:K * P, h:P - 6, rx:8, stroke:C.teal, sw:3 }), q = [s.code('Math.abs(j - mid) < i', { p:[720, 130], size:27 }), s.text('成立的格子放 o', { p:[720, 172], size:23, anchor:'start', fill:C.yellow })], qi = s.text('距離 < 1：只有 0', { p:[720, 250], size:25, anchor:'start', weight:600, fill:C.teal });
+    s.beat('第 <code>i</code> 列留下距離<b>比 i 小</b>的格子：第 1 列只有 0，第 2 列是 0、1，第 3 列是 0、1、2。');
+    s.play([s.fadeOut(c3), s.fadeIn(ri)], { d:.5 }); s.play(s.write(q), { d:.8, lag:.2 });
+    [1, 2, 3].forEach(function(i){
+      s.play([i === 1 ? s.create(band) : s.to(band, { p:[X(3), Y(i)] }), i === 1 ? s.fadeIn(qi) : s.retext(qi, i === 2 ? '距離 < 2：0 和 1' : '距離 < 3：0、1、2')], { d:.6 });
+      s.play(num[i].map(function(t, j){ return s.to(t, { fill:tri(i, j) ? C.yellow : C.dim }); }), { d:.4 }); s.play(num[i].filter(function(_, j){ return tri(i, j); }).map(function(t){ return s.retext(t, 'o'); }), { d:.6, hold:.15 });
+    });
+
+    var g = s.code('i < rows - 1 && Math.abs(j - mid) < i', { p:[640, 130], size:25 }), g2 = s.text('最後一列直接排除，全部放 =', { p:[640, 172], size:23, anchor:'start', fill:C.gold }), rest = [];
+    range(0, R).forEach(function(i){ num[i].forEach(function(t, j){ if (!tri(i, j)) rest.push(t); }); });
+    s.beat('陷阱：最後一列 <code>i = 4</code>，距離 0～3 <u>全部小於 4</u>，會印出一整排 o。加一個條件把它擋掉。');
+    s.play([s.to(band, { p:[X(3), Y(4)], stroke:C.red }), s.fadeOut(qi)], { d:.6 }); s.play(num[4].map(function(t){ return s.to(t, { fill:C.red }); }), { d:.5, hold:.5 });
+    s.play([s.fadeOut(q, { d:.4 }), s.write(g, { delay:.3 }), s.fadeIn(g2, { delay:.8 })], { d:.9 }); s.play([s.fadeOut([band, ax]), rest.map(function(t){ return [s.retext(t, '='), s.to(t, { fill:C.dim })]; })], { d:.8, hold:.5 });
+  });
+
+  /* ================= 例題 2 乘法表：大表格切塊再疊起來 ================= */
+  add('timestable', function(s, C){
+    var m = 5, n = 3, W = 118, H = 44, col = [C.blue, C.gold], T = [];
+    range(2, m + 1).forEach(function(j){ range(1, m + 1).forEach(function(i){
+      var b = Math.floor((j - 2) / n), p = [140 + (j - 2) * W, 118 + (i - 1) * H], q = s.rect({ p:p, w:W - 8, h:H - 8, rx:5, stroke:C.dim, fill:C.panel, sw:2 }), t = s.text(j + 'x' + i + '=' + j * i, { p:p, size:20, font:'code', weight:600 });
+      T.push({ j:j, i:i, b:b, q:q, t:t, k:b * 100 + i * 10 + j });
+    }); });
+    function all(f){ return T.filter(f || function(){ return true; }).map(function(c){ return [c.q, c.t]; }); }
+    var hj = range(2, m + 1).map(function(j){ return s.text('j = ' + j, { p:[140 + (j - 2) * W, 74], size:19, font:'code', fill:C.grey }); }), hi = range(1, m + 1).map(function(i){ return s.text('i = ' + i, { p:[44, 118 + (i - 1) * H], size:19, font:'code', fill:C.grey }); });
+    var k1 = [s.text('m = 5', { p:[820, 130], size:34, font:'code', anchor:'start', weight:700 }), s.text('從 2 乘到 5，每個數都乘 1～5', { p:[820, 180], size:23, anchor:'start', fill:C.grey })];
+    s.beat('輸入 <code>5 3</code>。先不管 n，把 2～5 的乘法當成一張<b>大表格</b>：<code>j</code> 是被乘數，<code>i</code> 是乘數。');
+    s.play([s.write(k1), s.fadeIn(hj), s.fadeIn(hi)], { d:.8, lag:.05 }); s.play(T.slice().sort(function(a, b){ return a.i * 10 + a.j - b.i * 10 - b.j; }).map(function(c){ return [s.create(c.q), s.write(c.t)]; }), { d:.4, lag:.045, hold:.3 });
+
+    var k2 = [s.text('n = 3', { p:[820, 260], size:34, font:'code', anchor:'start', weight:700, fill:C.yellow }), s.text('每一橫項最多放 3 組', { p:[820, 310], size:23, anchor:'start', fill:C.grey })], cut = s.line([140 + 2.5 * W, 60], [140 + 2.5 * W, 330], { stroke:C.yellow, sw:4, dash:'11 9' });
+    s.beat('但是每一橫項只能放 <code>n = 3</code> 組，所以從第 3 組的後面<b>切一刀</b>，分成 2～4 和 5 兩塊。');
+    s.play(s.write(k2), { d:.7, lag:.2 }); s.play(s.create(cut), { d:.7 }); s.play([T.map(function(c){ return s.to(c.q, { stroke:col[c.b] }); }), s.by(all(function(c){ return c.b === 1; }), 46, 0), s.by(hj[3], 46, 0), s.by(cut, 23, 0)], { d:.9, hold:.2 });
+
+    function L(c){ return [128 + (c.j - 2 - c.b * n) * W, 36 + (c.b * (m + 1) + c.i - 1) * 39]; }
+    var gap = s.rect({ p:[128 + W, 36 + m * 39], w:3 * W - 8, h:30, rx:5, stroke:C.dim, dash:'6 6', sw:2 }), gt = s.text('空一行', { p:[128 + W, 36 + m * 39], size:18, fill:C.grey });
+    s.beat('切下來的那塊<b>搬到下面</b>，中間空一行，就變成題目要的格式。');
+    s.play([s.fadeOut([cut].concat(hj, hi)), s.fadeOut(k1), s.fadeOut(k2)], { d:.5 }); s.play(T.map(function(c){ return [s.to(c.q, { p:L(c), h:33 }), s.to(c.t, { p:L(c) })]; }), { d:1.6 }); s.play([s.create(gap), s.fadeIn(gt)], { d:.6, hold:.3 });
+
+    var f = [s.code('for (int s = 2; s <= m; s += n)', { p:[590, 60], size:23 }), s.code('  for (int i = 1; i <= m; i++)', { p:[590, 98], size:23 }), s.code('    for (int j = s; j <= e; j++)', { p:[590, 136], size:23 })], nt = ['選哪一塊', '選哪一列', '由左到右'].map(function(x, k){ return s.text(x, { p:[1060, 60 + k * 38], size:19, anchor:'start', fill:[C.yellow, C.teal, C.pink][k] }); });
+    var lab = ['s', 'i', 'j'].map(function(x, k){ return s.text(x, { p:[640 + k * 130, 220], size:22, font:'code', fill:[C.yellow, C.teal, C.pink][k] }); }), bx = range(0, 3).map(function(k){ return s.rect({ p:[640 + k * 130, 272], w:86, h:62, rx:6, stroke:[C.yellow, C.teal, C.pink][k], fill:C.panel }); }), vs = [2, 1, 2].map(function(v, k){ return s.number(v, null, { p:[640 + k * 130, 272], size:32, font:'code', weight:700 }); });
+    var O = T.slice().sort(function(a, b){ return a.k - b.k; }), cur = s.rect({ p:L(O[0]), w:W, h:39, rx:7, stroke:C.white, sw:4 });
+    s.beat('照著<b>印的順序</b>寫迴圈：最外層 <b>s</b> 換塊，中間 <code>i</code> 換列，最內層 <code>j</code> 由左到右。');
+    s.play([s.write(f), s.fadeIn(nt)], { d:.8, lag:.12 }); s.play([s.fadeIn(lab), s.create(bx), s.fadeIn(vs), s.create(cur)], { d:.6 });
+    O.forEach(function(c, k){ var ln = k && O[k - 1].i !== c.i; s.set(vs[0], { num:2 + c.b * n }); s.set(vs[1], { num:c.i }); s.set(vs[2], { num:c.j }); if (k) s.play(s.to(cur, { p:L(c) }), { d:ln ? .42 : .24 }); s.play(s.to(c.q, { fill:'#2c3420' }), { d:.12, hold:.06 }); });
+
+    var gh = []; range(1, m + 1).forEach(function(i){ [6, 7].forEach(function(j){ var p = L({ j:j, i:i, b:1 }); gh.push(s.rect({ p:p, w:W - 8, h:33, rx:5, stroke:C.red, dash:'6 6', sw:2 }), s.text(j + 'x' + i + '=' + j * i, { p:p, size:20, font:'code', fill:C.red })); }); });
+    var e1 = [s.code('int e = Math.min(s + n - 1, m);', { p:[590, 370], size:23 }), s.text('min(7, 5) = 5', { p:[590, 412], size:25, font:'code', anchor:'start', weight:700, fill:C.yellow })];
+    s.beat('最後一塊常常<b>不滿 n 組</b>：<code>s + n - 1 = 7</code> 已經<u>超過 m</u>，所以右邊界要取兩者中較小的 5。');
+    s.play([s.fadeOut(cur), s.fadeIn(gh)], { d:.7, hold:.4 }); s.play(s.write(e1), { d:.9, lag:.4 }); s.play(s.shrink(gh), { d:.7, hold:.5 });
+  });
+
+  /* ================= 例題 3 bomb：讀 a、寫 b ================= */
+  add('bomb', function(s, C){
+    var P = 62, N = 5, D = [[1, 1], [4, 4]], AX = 96, BX = 850, Y0 = 118, at = function(x){ return function(i, j){ return [x + j * P, Y0 + i * P]; }; }, A = at(AX), B = at(BX), id = range(0, 25).map(function(k){ return [Math.floor(k / 5), k % 5]; });
+    function bomb(i, j){ return D.some(function(d){ return d[0] === i && d[1] === j; }); }
+    function cross(i, j){ return [[0, 0], [-1, 0], [0, 1], [1, 0], [0, -1]].map(function(d){ return [i + d[0], j + d[1]]; }); }
+    function ok(c){ return c[0] >= 0 && c[0] < N && c[1] >= 0 && c[1] < N; }
+    var dg = id.map(function(c, k){ var on = bomb(c[0], c[1]); return s.text(on ? '1' : '0', { p:[128 + k * 40, 210], size:28, font:'code', weight:700, fill:on ? C.red : C.grey }); }), nn = s.text('1', { p:[128 + 25 * 40 + 14, 210], size:28, font:'code', weight:700, fill:C.gold }), nb = s.text('n', { p:[128 + 25 * 40 + 14, 254], size:21, font:'code', fill:C.gold });
+    var sq = id.map(function(c){ var r = s.rect({ p:A(c[0], c[1]), w:P - 6, h:P - 6, rx:5, stroke:C.dim, fill:C.panel, sw:2 }); return s.under(r, dg[0]); }), la = s.text('a（原本的矩陣）', { p:[AX + 2 * P, 62], size:22, weight:600, fill:C.blue }), kn = s.text('n = 1', { p:[620, 62], size:27, font:'code', weight:700, fill:C.gold });
+    s.beat('輸入是一長串：前 25 個數字，每 5 個<b>折成一列</b>；最後一個是爆炸範圍 <code>n</code>。');
+    s.play([s.write(dg), s.write(nn)], { d:.4, lag:.03 }); s.play(s.fadeIn(nb), { d:.4, hold:.3 });
+    range(0, 5).forEach(function(i){ s.play(range(0, 5).map(function(j){ return [s.to(dg[i * 5 + j], { p:A(i, j) }), s.create(sq[i * 5 + j], { delay:.25 })]; }), { d:.7 }); }); s.play([s.fadeIn(la), s.fadeOut([nn, nb]), s.write(kn)], { d:.6, hold:.2 });
+
+    var bq = id.map(function(c){ return s.rect({ p:B(c[0], c[1]), w:P - 6, h:P - 6, rx:5, stroke:C.dim, fill:C.panel, sw:2 }); }), bt = id.map(function(c){ return s.text('0', { p:B(c[0], c[1]), size:28, font:'code', weight:700, fill:C.dim }); }), lb = s.text('b（結果，全部從 0 開始）', { p:[BX + 2 * P, 62], size:22, weight:600, fill:C.teal }), cur = s.rect({ p:A(0, 0), w:P, h:P, rx:7, stroke:C.yellow, sw:4 });
+    var c1 = [s.code('if (a[i][j] == 1)', { p:[475, 190], size:23 }), s.text('從原本的 a 找炸彈', { p:[475, 228], size:20, anchor:'start', fill:C.blue }), s.code('b[..][..] = 1;', { p:[475, 290], size:23 }), s.text('爆炸結果寫到 b', { p:[475, 328], size:20, anchor:'start', fill:C.teal })];
+    function hit(c){ var k = c[0] * 5 + c[1]; return [s.to(bq[k], { fill:'#5a2320', stroke:C.red }), s.to(bt[k], { str:'1', fill:C.white })]; }
+    function boom(i, j, cells){ var w = s.circle({ p:A(i, j), R:10, stroke:C.red, sw:5 }); s.play([s.to(w, { R:46 }), s.fadeIn(w, { d:.12 }), s.fadeOut(w, { delay:.35, d:.3 }), s.indicate(dg[i * 5 + j], { k:1.5 })], { d:.65 }); s.play(hit(cells[0]), { d:.3 }); }
+    s.beat('另外開一個<b>全是 0</b> 的 <code>b</code>。一格一格看 <code>a</code>，遇到 1 就引爆：自己和上下左右各 1 格，在 <code>b</code> 寫成 1。');
+    s.play([s.create(bq), s.fadeIn(bt), s.fadeIn(lb)], { d:.7 }); s.play([s.create(cur), s.write(c1)], { d:.7, lag:.08 });
+    range(1, 7).forEach(function(k){ s.play(s.to(cur, { p:A(id[k][0], id[k][1]) }), { d:.24 }); }); var X1 = cross(1, 1); boom(1, 1, X1); s.play(X1.slice(1).map(hit), { d:.55, hold:.4 });
+
+    var X2 = cross(4, 4), bad = X2.filter(function(c){ return !ok(c); }), xm = bad.map(function(c){ return [s.rect({ p:B(c[0], c[1]), w:P - 6, h:P - 6, rx:5, stroke:C.red, dash:'6 6', sw:2 }), s.text('✗', { p:B(c[0], c[1]), size:28, weight:700, fill:C.red })]; }), c2 = [s.code('i + k >= 0 && i + k < 5', { p:[475, 385], size:21 }), s.text('索引合法才寫', { p:[475, 420], size:20, anchor:'start', fill:C.gold })];
+    s.beat('第二顆在<b>角落</b>：往下是第 5 列、往右是第 5 行，都<u>沒有那一格</u>。寫入前要先檢查索引，否則會越界。');
+    range(7, 25).forEach(function(k){ s.play(s.to(cur, { p:A(id[k][0], id[k][1]) }), { d:.11 }); }); boom(4, 4, X2); s.play(X2.slice(1).filter(ok).map(hit), { d:.5 }); s.play(s.fadeIn(xm), { d:.4, hold:.2 }); s.play([s.write(c2), s.fadeOut(xm, { delay:.8 })], { d:.8, hold:.3 });
+
+    /* 直接改 a：掃描時會把剛寫的 1 當成炸彈 */
+    var V = id.map(function(c){ return bomb(c[0], c[1]) ? 1 : 0; }), was = V.slice(), c3 = [s.code('a[..][..] = 1;', { p:[475, 190], size:23 }), s.text('把結果直接寫回 a', { p:[475, 228], size:20, anchor:'start', fill:C.red })], cn = s.number(2, function(x){ return 'a 裡有 ' + Math.round(x) + ' 個 1'; }, { p:[475, 300], size:25, anchor:'start', weight:700, fill:C.white });
+    s.beat('如果偷懶<u>直接改 a</u> 呢？剛寫進去的 1，等一下掃到時會被當成<b>新的炸彈</b>，一路連鎖下去。');
+    s.play([s.fadeOut(c1), s.fadeOut(c2), s.dim(bq, .25), s.dim(bt, .25), s.dim(lb, .3), s.to(cur, { p:A(0, 0) })], { d:.6 }); s.play([s.write(c3), s.fadeIn(cn)], { d:.7, lag:.1 });
+    id.forEach(function(c, k){
+      if (k) s.play(s.to(cur, { p:A(c[0], c[1]) }), { d:.2 }); if (!V[k]) return;
+      var add_ = cross(c[0], c[1]).filter(ok).map(function(q){ return q[0] * 5 + q[1]; }).filter(function(q){ return !V[q]; }); add_.forEach(function(q){ V[q] = 1; });
+      s.play([s.to(sq[k], { stroke:C.red }), add_.map(function(q){ return [s.to(sq[q], { fill:'#5a2320' }), s.to(dg[q], { str:'1', fill:C.gold })]; }), add_.length ? s.count(cn, V.filter(Boolean).length) : null], { d:.26 });
+    });
+    s.wait(.3);
+
+    var no = s.text('✗ ' + V.filter(Boolean).length + ' 個 1', { p:[AX + 2 * P, 430], size:27, weight:700, fill:C.red }), yes = s.text('✓ 8 個 1', { p:[BX + 2 * P, 430], size:27, weight:700, fill:C.green }), kk = [s.text('讀 a', { p:[590, 210], size:34, weight:700, fill:C.blue }), s.text('寫 b', { p:[590, 268], size:34, weight:700, fill:C.teal })];
+    s.beat('正確答案只有 8 個 1。記住：<i>判斷看原本的 a</i>，<b>結果寫到新的 b</b>，兩件事不要混在同一個陣列。');
+    s.play([s.fadeOut(cur), s.fadeOut(c3), s.fadeOut(cn), s.dim(bq, 1), s.dim(bt, 1), s.dim(lb, 1), s.dim(kn, .35)], { d:.7 }); s.play([s.write(no), s.write(yes)], { d:.8 }); s.play(s.write(kk), { d:.8, lag:.3, hold:.5 });
+  });
+
+  /* ================= 例題 4 encryption：從中心往外一圈一圈填 ================= */
+  add('spiral', function(s, C){
+    var Z = 'Java is a high-level programming language.', P = 58, c = 3, X = function(j){ return 84 + j * P; }, Y = function(i){ return 62 + i * P; }, sq = {}, put = {}, RC = [C.grey, C.blue, C.gold, C.pink], ch = Z.split('').map(function(x, k){ return s.text(x === ' ' ? '␣' : x, { p:[526 + k * 16.8, 52], size:22, font:'code', weight:600, fill:x === ' ' ? C.dim : C.white }); });
+    range(0, 7).forEach(function(i){ range(0, 7).forEach(function(j){ var k = Math.max(Math.abs(i - c), Math.abs(j - c)), r = s.rect({ p:[X(j), Y(i)], w:P - 6, h:P - 6, rx:5, stroke:RC[k], fill:C.panel, sw:2 }); r.k = k; sq[i + ',' + j] = r; }); });
+    function ring(k){ return Object.keys(sq).map(function(q){ return sq[q]; }).filter(function(r){ return r.k === k; }); }
+    var cen = s.text('空', { p:[X(c), Y(c)], size:20, fill:C.grey }), t0 = s.text('42 個字', { p:[526, 98], size:23, anchor:'start', weight:600, fill:C.yellow }), cap = [['3 × 3 − 1 =  8', '不夠'], ['5 × 5 − 1 = 24', '不夠'], ['7 × 7 − 1 = 48', '夠了']].map(function(x, k){ return [s.text(x[0], { p:[560, 190 + k * 54], size:27, font:'code', anchor:'start', fill:RC[k + 1] }), s.text(x[1], { p:[840, 190 + k * 54], size:24, anchor:'start', weight:600, fill:k === 2 ? C.green : C.grey })]; }), cl = s.code('while (size * size - 1 < s.length()) size += 2;', { p:[526, 370], size:22 });
+    s.beat('先決定大小。邊長是<b>奇數</b>才有正中心，中心要留空，所以要找到 <code>size × size − 1</code> 裝得下 42 個字。');
+    s.play([s.write(ch), s.fadeIn(t0, { delay:.8 })], { d:.35, lag:.02 }); s.play([s.create(sq['3,3']), s.fadeIn(cen)], { d:.5 }); [1, 2, 3].forEach(function(k){ s.play([s.grow(ring(k)), s.write(cap[k - 1])], { d:.7, hold:.3 }); }); s.play(s.write(cl), { d:1, hold:.3 });
+
+    var dir = [['↑ 往上', 'i--;'], ['→ 往右', 'j++;'], ['↓ 往下', 'i++;'], ['← 往左', 'j--;']].map(function(x, k){ return [s.text(x[0], { p:[560, 190 + k * 50], size:25, anchor:'start', weight:600, fill:C.grey }), s.text(x[1], { p:[730, 190 + k * 50], size:25, font:'code', anchor:'start', fill:C.grey })]; });
+    var rk = s.text('第 1 圈　每個方向 2 步', { p:[560, 134], size:26, anchor:'start', weight:700, fill:RC[1] }), cur = s.rect({ p:[X(2), Y(4)], w:P, h:P, rx:7, stroke:C.yellow, sw:4 }), p = 0, blank = [];
+    var DI = [-1, 0, 1, 0], DJ = [0, 1, 0, -1];
+    function walk(k, d){
+      var i = c + k, j = c - k, a, t, cell;
+      for (a = 0; a < 4; a++) {
+        s.play([s.to(dir[a], { fill:RC[k] }), a ? s.to(dir[a - 1], { fill:C.grey }) : null], { d:.15 });
+        for (t = 0; t < 2 * k; t++) {
+          cell = [X(j), Y(i)]; put[i + ',' + j] = p < 42 ? Z.charAt(p) : ' ';
+          if (p < 42) { var f = s.clone(ch[p]); s.play([s.to(cur, { p:cell }), s.to(f, { p:cell, s:1.25 }), s.dim(ch[p], .22)], { d:d }); f.key = i; put['m' + i + ',' + j] = f; }
+          else { var b = s.text('␣', { p:cell, size:26, font:'code', fill:C.dim }); blank.push(b); s.play([s.to(cur, { p:cell }), s.fadeIn(b)], { d:d }); put['m' + i + ',' + j] = b; }
+          p++; i += DI[a]; j += DJ[a];
+        }
+      }
+      s.play([s.to(cur, { p:[X(j), Y(i)] }), s.to(dir[3], { fill:C.grey })], { d:d });
+    }
+    s.beat('第 1 圈從<b>左下角</b>出發，往上、往右、往下、往左<b>各走 2 步</b>，每一步放一個字，走完剛好回到起點。');
+    s.play([s.fadeOut(cap), s.fadeOut(cl), s.fadeOut(t0)], { d:.4 }); s.play([s.write(rk), s.fadeIn(dir), s.create(cur)], { d:.6, hold:.2 }); walk(1, .42); s.wait(.2);
+
+    s.beat('第 2 圈的起點再往<b>左下移一格</b>，方向順序完全一樣，只是每個方向變成 4 步。');
+    s.play([s.to(cur, { p:[X(1), Y(5)] }), s.retext(rk, '第 2 圈　每個方向 4 步'), s.to(rk, { fill:RC[2] })], { d:.8 }); walk(2, .2); s.wait(.2);
+
+    var rule = s.text('第 k 圈：每個方向 2k 步', { p:[560, 408], size:26, anchor:'start', weight:700, fill:C.yellow });
+    s.beat('第 3 圈每個方向 6 步，規律是<b>第 k 圈走 2k 步</b>。42 個字放完後還剩 6 格，全部<b>補空白</b>。');
+    s.play([s.to(cur, { p:[X(0), Y(6)] }), s.retext(rk, '第 3 圈　每個方向 6 步'), s.to(rk, { fill:RC[3] })], { d:.8 }); walk(3, .15); s.play([s.write(rule), s.indicate(blank, { k:1.4 })], { d:.9, hold:.3 });
+
+    var band = s.rect({ p:[X(3), Y(0)], w:7 * P + 2, h:P, rx:8, stroke:C.yellow, fill:C.yellow, fo:.12, sw:3 }), out = [], tt = s.text('輸出', { p:[560, 134], size:24, anchor:'start', weight:600, fill:C.grey }); s.under(band, ch[0]);
+    s.beat('最後<b>由上往下、一列一列</b>讀出來就是密文。填和印的順序<i>不同</i>，所以要先存進二維陣列。');
+    s.play([s.fadeOut([cur, rk, rule]), s.fadeOut(dir), s.dim(ch, 0)], { d:.5 }); s.play([s.fadeIn(tt), s.create(band)], { d:.5 });
+    range(0, 7).forEach(function(i){ if (i) s.play(s.to(band, { p:[X(3), Y(i)] }), { d:.3 }); s.play(range(0, 7).map(function(j){ var v = i === c && j === c ? ' ' : put[i + ',' + j], t = s.text(v === ' ' ? '␣' : v, { p:[574 + j * 24, 180 + i * 37], size:27, font:'code', weight:600, fill:v === ' ' ? C.dim : C.white }); out.push(t); return s.fadeIn(t); }), { d:.25, lag:.05 }); }); s.wait(.5);
+  });
+
+  /* ================= 例題 5 rotatearray：% 就是繞圈 ================= */
+  add('rotate', function(s, C){
+    var n = 5, G = 96, col = [C.blue, C.teal, C.green, C.gold, C.pink], X = function(i){ return 150 + i * G; }, a = s.cells([null, null, null, null, null], { x:150, y:120, size:G - 8, gap:8, color:C.dim }), b = s.cells([null, null, null, null, null], { x:150, y:330, size:G - 8, gap:8, color:C.dim }), v = range(0, n).map(function(i){ return s.text(String(i + 1), { p:[X(i), 120], size:40, font:'code', weight:700, fill:col[i] }); });
+    var la = s.text('a', { p:[60, 120], size:32, font:'code', weight:700 }), lb = s.text('b', { p:[60, 330], size:32, font:'code', weight:700 }), km = s.text('m = 2', { p:[880, 62], size:32, font:'code', anchor:'start', weight:700, fill:C.yellow }), f1 = s.code('b[i + m] = a[i];', { p:[880, 130], size:27 });
+    var fl = range(0, n).map(function(i){ return null; }), ar = [0, 1, 2].map(function(i){ return s.arrow([X(i) + 14, 184], [X(i + 2) - 14, 268], { stroke:col[i], sw:3 }); });
+    s.beat('每個元素往右 <b>2 格</b>：索引 <code>i</code> 的數字，放到新陣列的 <code>i + 2</code>。前三個都沒問題。');
+    s.play([s.create(a.sq), s.fadeIn(a.idx), s.write(v), s.write(la)], { d:.7 }); s.play([s.create(b.sq), s.fadeIn(b.idx), s.write(lb), s.write(km)], { d:.7 }); s.play(s.write(f1), { d:.7 });
+    [0, 1, 2].forEach(function(i){ var c = fl[i] = s.clone(v[i]); s.play([s.create(ar[i]), s.to(c, { p:[X(i + 2), 330] })], { d:.8 }); }); s.wait(.2);
+
+    var gh = [5, 6].map(function(i){ return [s.rect({ p:[X(i), 330], w:G - 8, h:G - 8, rx:5, stroke:C.red, dash:'8 7' }), s.text(String(i), { p:[X(i), 391], size:15, font:'code', fill:C.red })]; }), m1 = [s.text('(3 + 2) % 5 = 0', { p:[880, 200], size:26, font:'code', anchor:'start', fill:col[3], weight:600 }), s.text('(4 + 2) % 5 = 1', { p:[880, 244], size:26, font:'code', anchor:'start', fill:col[4], weight:600 })], f2 = s.code('b[(i + m) % n] = a[i];', { p:[880, 130], size:27 });
+    s.beat('後兩個會跑到索引 5 和 6，<u>超出陣列</u>。用 <code>% n</code> 取餘數，等於減掉一整圈，回到 0 和 1。');
+    s.play([s.fadeOut(ar), s.fadeIn(gh)], { d:.6 }); s.play([3, 4].map(function(i){ var c = fl[i] = s.clone(v[i]); return s.to(c, { p:[X(i + 2), 330] }); }), { d:.9, hold:.3 }); s.play([s.fadeOut(f1, { d:.4 }), s.write(f2, { delay:.3 })], { d:.8 });
+    [3, 4].forEach(function(i, k){ s.play([s.write(m1[k]), s.to(fl[i], { p:[X(i - 3), 330] }, { arc:-PI * .55 })], { d:1.2 }); }); s.play(s.fadeOut(gh), { d:.4, hold:.3 });
+
+    var cx = 340, cy = 240, R = 158, ang = function(i){ return -PI / 2 + i * 2 * PI / n; }, Q = function(i, r){ return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; }, rim = s.circle({ p:[cx, cy], R:R, stroke:C.line, sw:3 }), num = s.number(0, function(x){ return String(Math.round(x)); }, { p:[cx, cy - 8], size:46, font:'code', weight:700, fill:C.yellow }), nt = s.text('已轉格數', { p:[cx, cy + 36], size:18, fill:C.grey }), pos = range(0, n); s.under(rim, a.sq[0]);
+    function turn(d, e){ s.play(range(0, n).map(function(i){ pos[i]++; return s.to(v[i], { p:Q(pos[i] % n, R) }, { arc:2 * PI / n, e:e }); }), { d:d, e:e }); }
+    s.beat('換個角度看：把 5 個格子<b>圍成一圈</b>，尾巴接著開頭，就沒有「超出」這回事，大家一起轉 2 格就好。');
+    s.play([s.fadeOut([la, lb]), s.fadeOut(b.sq), s.fadeOut(b.idx), s.fadeOut(fl), s.fadeOut(m1)], { d:.5 });
+    s.play(range(0, n).map(function(i){ return [s.to(a.sq[i], { p:Q(i, R), w:74, h:74, rx:37, stroke:C.grey }), s.to(v[i], { p:Q(i, R) }), s.to(a.idx[i], { p:Q(i, R + 58), s:1.3 })]; }), { d:1.4 }); s.play([s.fadeIn(rim), s.fadeIn(num), s.fadeIn(nt)], { d:.5 });
+    range(0, 2).forEach(function(k){ turn(.9); s.set(num, { num:k + 1 }); s.wait(.12); }); s.wait(.3);
+
+    var m2 = [s.text('m = 12', { p:[700, 200], size:32, font:'code', anchor:'start', weight:700, fill:C.yellow }), s.text('5 格一圈，轉 2 圈回到原位', { p:[700, 250], size:24, anchor:'start', fill:C.grey }), s.text('12 % 5 = 2', { p:[700, 306], size:32, font:'code', anchor:'start', weight:700, fill:C.teal }), s.text('真正要移動的只有 2 格', { p:[700, 352], size:24, anchor:'start', fill:C.grey })];
+    s.beat('<code>m</code> 可以比 <code>n</code> 大。m = 12 時，轉 10 格剛好 2 圈、<b>等於沒轉</b>，只剩 <code>12 % 5 = 2</code> 格。');
+    s.play([s.fadeOut(km), s.to(f2, { p:[700, 70] }), s.write(m2[0]), range(0, n).map(function(i){ return s.to(v[i], { p:Q(i, R) }); })], { d:.9 }); pos = range(0, n); s.set(num, { num:0 });
+    range(1, 13).forEach(function(k){ turn(k > 10 ? .7 : .3, k > 10 ? 'smooth' : 'linear'); s.set(num, { num:k }); if (k === 5) { s.play(s.indicate(num, { k:1.4, c:C.white }), { d:.4 }); } if (k === 10) { s.play([s.indicate(num, { k:1.4, c:C.white }), s.write(m2[1])], { d:.7 }); } }); s.play(s.write(m2.slice(2)), { d:.8, lag:.3, hold:.4 });
+
+    var W1 = 880, r1 = s.rect({ p:[700, 170], w:W1, h:58, rx:5, fill:C.red, stroke:null }), r2 = s.rect({ p:[262, 340], w:4, h:58, rx:1, fill:C.green, stroke:null }), tx = [s.text('一次搬 1 格，搬 m 次', { p:[260, 116], size:24, anchor:'start', weight:600, fill:C.red }), s.text('n × m = 10⁵ × 10⁹ = 10¹⁴ 步，每秒 10 億步也要 28 小時', { p:[700, 170], size:23, weight:600, fill:'#2a0f0c' }), s.text('直接算出新位置', { p:[260, 286], size:24, anchor:'start', weight:600, fill:C.green }), s.text('只要 n = 10⁵ 步，一瞬間就完成', { p:[290, 340], size:23, anchor:'start', fill:C.white })];
+    s.beat('題目的 n 最大 10⁵、m 最大 10⁹：<u>一格一格搬</u>一定超時，<b>一次算出新位置</b>才過得了。');
+    s.play([s.fadeOut(m2), s.fadeOut([f2, rim, num, nt]), s.fadeOut(v), s.fadeOut(a.sq), s.fadeOut(a.idx)], { d:.6 }); s.play([s.write(tx[0]), s.fadeIn(r1, { d:.1 }), { acts:[{ m:r1, p:'w', from:4, to:W1 }, { m:r1, p:'p', from:[262, 170], to:[260 + W1 / 2, 170] }], d:1.6 }], { d:.8 }); s.play(s.fadeIn(tx[1]), { d:.5, hold:.3 }); s.play([s.write(tx[2]), s.fadeIn(r2)], { d:.7 }); s.play(s.write(tx[3]), { d:.8, hold:.5 });
+  });
 })(window.Film);

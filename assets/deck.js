@@ -271,6 +271,7 @@
         return a.length >= (p.min || 1) && a.length <= (p.max || 8) && a.every(function(x){ return /^-?\d{1,4}$/.test(x); }) ? a.map(Number).join(', ') : null;
       }
       if (!/^-?\d{1,7}$/.test(v)) return null; v = +v;
+      if (p.odd && v % 2 === 0) return null;                                    /* 只收奇數 */
       return (p.min != null && v < p.min) || (p.max != null && v > p.max) ? null : String(v);
     }
     function drawTop(){
@@ -368,7 +369,7 @@
         var label = '<div class="tr-an">' + nm.map(esc).join('、') + (nm.length > 1 ? '<small>同一個陣列</small>' : '') + '</div>';
         function cell(id, i, txt, dn, dm){
           var c = hit(s.wr, id, i) ? ' wr' : hit(s.rd, id, i) ? ' rd' : dn ? ' dn' : dm ? ' dm' : ar.seen && seen[id + '/' + i] ? ' sn' : '';
-          return '<div class="tr-c' + c + '">' + (txt === null ? 'null' : txt === ' ' ? '␣' : esc(txt)) + '</div>';
+          return '<div class="tr-c' + c + '">' + (txt === null ? 'null' : txt === ' ' ? '␣' : txt === '\0' ? '&nbsp;' : esc(txt)) + '</div>';
         }
         if (v.a.length && v.a[0] && v.a[0].a) {                                   /* 二維 */
           var cols = v.a.reduce(function(m, r){ return Math.max(m, r ? r.a.length : 0); }, 0), h = '<div class="tr-g" style="grid-template-columns:auto repeat(' + cols + ',auto)"><div></div>', j;

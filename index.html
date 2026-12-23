@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>計算機程式設計 ｜ 課程總覽</title>
-<meta name="claude:search" content="計算機程式設計（Java）的課程總覽。以卡片列出 Week 1 到 Week 16 的互動投影片，分成基礎與語法、方法與格式化、判斷與比較、重複與資料結構四個部分，點卡片即可開啟該週投影片。">
-<link rel="stylesheet" href="assets/deck.css?v=091eac5d">
+<meta name="claude:search" content="計算機程式設計（Java）的課程總覽。以卡片列出 Week 1 到 Week 16 的互動投影片與 2D Array 例題講解，分成基礎與語法、方法與格式化、判斷與比較、重複與資料結構四個部分，點卡片即可開啟該週投影片。">
+<link rel="stylesheet" href="assets/deck.css?v=9217a678">
 <style>
 /* 總覽頁是一般捲動的網頁，解除投影片用的固定高度與鎖捲動 */
 html,body{ height:auto; min-height:100%; overflow:visible; }
@@ -22,7 +22,7 @@ a:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
   border:1px solid var(--rule); border-radius:4px; background:#fff; padding:18px 20px;
   transition:border-color .16s, transform .16s, box-shadow .16s; position:relative; }
 .wk:hover{ border-color:var(--accent); transform:translateY(-2px); box-shadow:0 5px 18px rgba(30,59,66,.08); }
-.wk .n{ font-family:var(--mono); font-size:13px; letter-spacing:.08em; color:var(--accent); font-weight:800; }
+.wk .n{ font-family:var(--mono); font-size:13px; line-height:18px; letter-spacing:.08em; color:var(--accent); font-weight:800; }
 .wk h3{ margin:6px 0 8px; font-size:20px; line-height:1.35; font-weight:800; letter-spacing:-.01em; }
 .wk p{ margin:0 0 14px; font-size:14.5px; line-height:1.7; color:var(--ink-2); }
 .wk .tags{ display:flex; flex-wrap:wrap; gap:5px; margin-top:auto; }      /* 同一排的標籤對齊卡片底部 */
@@ -123,6 +123,11 @@ a:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
         <h3>二維陣列</h3>
         <p>列與行的索引、a.length 與 a[0].length、巢狀迴圈走訪，以及每列／每行加總、對角線與轉置。</p>
         <div class="tags"><span class="tag">索引交會</span><span class="tag">走訪動畫</span><span class="tag">三種加總</span><span class="tag">對角線條件</span></div></a>
+
+      <a class="wk" href="ex2d.html"><span class="go">→</span><div class="n">例題講解</div>
+        <h3>2D Array 五題詳解</h3>
+        <p>空洞三角形、乘法表、炸彈爆炸、環狀加密與陣列旋轉，每題都有動畫、動手操作、逐步追蹤與完整程式。</p>
+        <div class="tags"><span class="tag">5 支動畫</span><span class="tag">自己放炸彈</span><span class="tag">一步步繞圈</span><span class="tag">8 題測驗</span></div></a>
 
       <a class="wk" href="week16.html"><span class="go">→</span><div class="n">WEEK 16</div>
         <h3>期末總複習</h3>
