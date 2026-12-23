@@ -1,5 +1,5 @@
 /* ===========================================================
-   計算機程式設計 實習課 — 簡報引擎
+   計算機程式設計 — 簡報引擎
    翻頁 / Java 語法上色 / VS Code ⇄ Eclipse 主題 / 逐步執行追蹤
    =========================================================== */
 (function (global) {
@@ -156,8 +156,8 @@
     var el = document.createElement('div');
     el.id = 'themeToggle';
     el.innerHTML =
-      '<button data-theme="vscode" title="VS Code 深色模式"><span class="sw" style="background:#1e1e1e"></span>VS&nbsp;Code</button>' +
-      '<button data-theme="eclipse" title="Eclipse 淺色模式"><span class="sw" style="background:#ffffff"></span>Eclipse</button>';
+      '<button data-theme="vscode" title="程式碼用 VS Code 深色顯示"><span class="sw" style="background:#1e1e1e"></span>VS&nbsp;Code&nbsp;深色</button>' +
+      '<button data-theme="eclipse" title="程式碼用 Eclipse 淺色顯示"><span class="sw" style="background:#ffffff"></span>Eclipse&nbsp;淺色</button>';
     document.body.appendChild(el);
     el.addEventListener('click', function(e){
       var b = e.target.closest('button'); if (b) setTheme(b.dataset.theme);

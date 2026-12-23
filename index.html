@@ -3,47 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>計算機程式設計 實習課 ｜ 課程總覽</title>
-<link rel="stylesheet" href="assets/deck.css">
+<title>計算機程式設計 ｜ 課程總覽</title>
+<meta name="claude:search" content="計算機程式設計（Java）的課程總覽。以卡片列出 Week 1 到 Week 16 的互動投影片，分成基礎與語法、方法與格式化、判斷與比較、重複與資料結構四個部分，點卡片即可開啟該週投影片。">
+<link rel="stylesheet" href="assets/deck.css?v=091eac5d">
 <style>
 /* 總覽頁是一般捲動的網頁，解除投影片用的固定高度與鎖捲動 */
 html,body{ height:auto; min-height:100%; overflow:visible; }
-.page{ max-width:1120px; margin:0 auto; padding:52px 32px 72px; }
-.hdr{ border-bottom:1px solid var(--rule); padding-bottom:26px; margin-bottom:34px; }
-.hdr .course{ font-size:13px; letter-spacing:.3em; color:var(--ink-3); margin:0 0 14px; }
-.hdr h1{ margin:0; font-size:48px; font-weight:800; letter-spacing:-.025em; line-height:1.1; }
-.hdr .sub{ margin:14px 0 0; font-size:16.5px; color:var(--ink-2); max-width:680px; line-height:1.7; }
+#themeToggle{ position:absolute; }
+a:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+.page{ max-width:1120px; margin:0 auto; padding:40px 32px 64px; }
+.hdr{ border-bottom:1px solid var(--rule); padding-bottom:24px; margin-bottom:30px; }
+.hdr .author{ font-size:17px; color:var(--ink-2); margin:12px 0 0; } .hdr .author b{ color:var(--ink); }
+.hdr .course{ font-size:15.5px; letter-spacing:.06em; color:var(--ink-2); margin:0 0 8px; }
+.hdr h1{ margin:0; font-size:46px; font-weight:800; letter-spacing:-.025em; line-height:1.1; }
 
-.wgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:14px; }
-.wk{ display:block; text-decoration:none; color:inherit;
-  border:1px solid var(--rule); border-radius:3px; background:#fff; padding:17px 19px;
+.wgrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:16px; }
+.wk{ display:flex; flex-direction:column; text-decoration:none; color:inherit;
+  border:1px solid var(--rule); border-radius:4px; background:#fff; padding:18px 20px;
   transition:border-color .16s, transform .16s, box-shadow .16s; position:relative; }
 .wk:hover{ border-color:var(--accent); transform:translateY(-2px); box-shadow:0 5px 18px rgba(30,59,66,.08); }
-.wk .n{ font-family:var(--mono); font-size:11.5px; letter-spacing:.14em; color:var(--accent); font-weight:800; }
-.wk h3{ margin:5px 0 7px; font-size:20px; font-weight:800; letter-spacing:-.01em; }
-.wk p{ margin:0 0 11px; font-size:13.5px; line-height:1.65; color:var(--ink-2); }
-.wk .tags{ display:flex; flex-wrap:wrap; gap:5px; }
-.wk .tag{ font-size:11px; font-family:var(--mono); color:var(--ink-3);
-  border:1px solid var(--rule-soft); background:#fafaf7; border-radius:2px; padding:2px 6px; }
+.wk .n{ font-family:var(--mono); font-size:13px; letter-spacing:.08em; color:var(--accent); font-weight:800; }
+.wk h3{ margin:6px 0 8px; font-size:20px; line-height:1.35; font-weight:800; letter-spacing:-.01em; }
+.wk p{ margin:0 0 14px; font-size:14.5px; line-height:1.7; color:var(--ink-2); }
+.wk .tags{ display:flex; flex-wrap:wrap; gap:5px; margin-top:auto; }      /* 同一排的標籤對齊卡片底部 */
+.wk .tag{ font-size:12px; color:var(--ink-2);
+  border:1px solid var(--rule-soft); background:#fafaf7; border-radius:3px; padding:2px 6px; }
 .wk .go{ position:absolute; right:17px; top:17px; color:var(--rule); font-size:15px; }
 .wk:hover .go{ color:var(--accent); }
 
-.sec{ margin-top:44px; }
-.sec h2{ font-size:15px; letter-spacing:.12em; color:var(--ink-3); font-weight:700;
-  border-bottom:1px solid var(--rule-soft); padding-bottom:9px; margin:0 0 18px; }
-.feat{ display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:16px; }
-.ft{ border-left:2px solid var(--accent); padding-left:14px; }
-.ft h4{ margin:0 0 5px; font-size:15px; }
-.ft p{ margin:0; font-size:13.5px; line-height:1.65; color:var(--ink-2); }
-.foot{ margin-top:52px; padding-top:20px; border-top:1px solid var(--rule); font-size:13px; color:var(--ink-3); }
-#themeToggle{ position:fixed; }
+.wk:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+.sec{ margin-top:38px; }
+.sec h2{ font-size:18px; letter-spacing:.02em; color:var(--ink); font-weight:700; margin:0 0 14px; }
+@media (max-width:600px){ .page{ padding:58px 18px 48px; } .hdr h1{ font-size:38px; } }
 </style>
 </head>
 <body>
 <div class="page">
   <div class="hdr">
-    <p class="course">東吳大學　計算機程式設計　實習課</p>
+    <p class="course">東吳大學　計算機程式設計</p>
     <h1>課程投影片</h1>
+    <p class="author">作者　<b>陳奕全</b></p>
   </div>
 
   <div class="sec" style="margin-top:0">
@@ -130,16 +130,8 @@ html,body{ height:auto; min-height:100%; overflow:visible; }
         <div class="tags"><span class="tag">迴圈次數試算</span><span class="tag">第 k 趟排序</span><span class="tag">15 題測驗</span><span class="tag">程式追蹤</span></div></a>
     </div>
   </div>
-
-  <div class="sec">
-  
-    <div class="feat">
-
-
-  <div class="foot">
-    計算機程式設計　實習課　｜　陳奕全　
-  </div>
 </div>
+
 
 <script>
 /* 只載入主題切換，不載入翻頁引擎 */
@@ -148,8 +140,8 @@ html,body{ height:auto; min-height:100%; overflow:visible; }
   function lsSet(k,v){ try{ localStorage.setItem(k,v);}catch(e){} }
   var el=document.createElement('div');
   el.id='themeToggle';
-  el.innerHTML='<button data-theme="vscode"><span class="sw" style="background:#1e1e1e"></span>VS&nbsp;Code</button>'+
-               '<button data-theme="eclipse"><span class="sw" style="background:#ffffff"></span>Eclipse</button>';
+  el.innerHTML='<button data-theme="vscode"><span class="sw" style="background:#1e1e1e"></span>VS&nbsp;Code&nbsp;深色</button>'+
+               '<button data-theme="eclipse"><span class="sw" style="background:#ffffff"></span>Eclipse&nbsp;淺色</button>';
   document.body.appendChild(el);
   function set(t){
     document.documentElement.setAttribute('data-codetheme',t); lsSet('cp-codetheme',t);
