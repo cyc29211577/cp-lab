@@ -1,0 +1,80 @@
+/* =============================================================
+   board.css — 上課用的白板工具（程式在 board.js）
+   層次由下往上：空白板 34、畫圖區 35、翻頁列 40、工具列 45、雷射光點 70
+   ============================================================= */
+
+/* 筆的顏色；動畫頁是黑底，換成較亮的一組 */
+.bd-ink, #bdBar{ --c-ink:#16262b; --c-red:#e0342a; --c-blue:#1f6fd6; --c-green:#1f9a4c; --c-orange:#ee8100; --c-yellow:#f7c600; }
+.bd-ink.bd-dark, .film-on:not(.bd-board) #bdBar{ --c-ink:#f4f6f8; --c-red:#ff6156; --c-blue:#5aa9ff; --c-green:#4fcf70; --c-orange:#ffa733; --c-yellow:#ffe04d; }
+
+/* 筆跡 */
+.bd-ink{ position:absolute; inset:0; width:100%; height:100%; z-index:100; pointer-events:none; overflow:hidden; }
+.bd-ink path{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.bd-ink path[data-t=hl]{ stroke-opacity:.38; }
+.bd-ink path[data-c=ink]{ stroke:var(--c-ink); } .bd-ink path[data-c=red]{ stroke:var(--c-red); } .bd-ink path[data-c=blue]{ stroke:var(--c-blue); }
+.bd-ink path[data-c=green]{ stroke:var(--c-green); } .bd-ink path[data-c=orange]{ stroke:var(--c-orange); } .bd-ink path[data-c=yellow]{ stroke:var(--c-yellow); }
+.bd-ink.bd-sec{ inset:0 auto auto 50%; width:1px; height:1px; overflow:visible; z-index:20; }      /* 閱讀模式：掛在每一小節，跟著文章捲動 */
+
+/* 空白板：淡淡的點格，方便畫陣列格子 */
+#bdBoard{ display:none; position:fixed; inset:0; z-index:34; background:#fff radial-gradient(circle, #d3d8d9 1.1px, transparent 1.4px) 50% 50% / 32px 32px; }
+#bdBoard .bd-ink{ overflow:visible; }
+.bd-board :is(#home, #themeToggle){ display:none; }
+
+#bdPad{ display:none; position:fixed; inset:0; z-index:35; touch-action:none; user-select:none; -webkit-user-select:none; }
+#bdRing{ display:none; position:fixed; left:0; top:0; z-index:36; border:1.5px solid #30474d; border-radius:50%; background:rgba(255,255,255,.35); box-shadow:0 0 0 1.5px rgba(255,255,255,.85); pointer-events:none; }
+#bdLaser{ position:fixed; inset:0; width:100%; height:100%; z-index:70; pointer-events:none; }
+.bd-laser, .bd-laser *{ cursor:none !important; }
+
+/* 左側的開啟按鈕 */
+#bdTab{ position:fixed; left:0; top:50%; z-index:40; width:34px; padding:9px 0 10px; display:flex; flex-direction:column; align-items:center; gap:5px;
+  border:1px solid var(--rule); border-left:0; border-radius:0 5px 5px 0; background:#fff; color:var(--ink-2); box-shadow:0 2px 8px rgba(30,59,66,.08);
+  font-family:var(--sans); cursor:pointer; transform:translateY(-50%) scale(clamp(.72, var(--fit, 1), 1)); transform-origin:0 50%; }
+#bdTab:hover{ background:#f3f2ec; color:var(--ink); }
+#bdTab svg{ width:18px; height:18px; }
+#bdTab span{ writing-mode:vertical-rl; font-size:12.5px; font-weight:700; letter-spacing:.12em; }
+.bd-on #bdTab{ display:none; }
+
+/* 工具列 */
+#bdBar{ display:none; position:fixed; left:0; top:0; z-index:45; width:58px; flex-direction:column; align-items:stretch; gap:1px; padding:0 4px 5px;
+  border:1px solid var(--rule); border-radius:6px; background:#fff; color:var(--ink-2); box-shadow:0 4px 18px rgba(30,59,66,.16);
+  font-family:var(--sans); transform-origin:0 0; user-select:none; -webkit-user-select:none; }
+#bdBar .grip{ height:15px; cursor:move; touch-action:none; background:radial-gradient(circle, #a9b4b7 1.2px, transparent 1.6px) 50% 5px / 7px 5px no-repeat, radial-gradient(circle, #a9b4b7 1.2px, transparent 1.6px) calc(50% - 8px) 5px / 7px 5px no-repeat, radial-gradient(circle, #a9b4b7 1.2px, transparent 1.6px) calc(50% + 8px) 5px / 7px 5px no-repeat; }
+#bdBar button{ border:0; border-radius:4px; background:transparent; color:inherit; font:inherit; padding:0; cursor:pointer; }
+#bdBar button:hover{ background:#f1f0ea; color:var(--ink); }
+#bdBar button:disabled{ opacity:.32; cursor:default; background:transparent; }
+#bdBar :is(button):focus-visible, #bdTab:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+#bdBar svg, #bdTab svg{ fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#bdBar svg{ width:20px; height:20px; display:block; margin:0 auto; }
+#bdBar .t{ height:41px; padding-top:3px; }
+#bdBar .t span{ display:block; font-size:11.5px; line-height:15px; font-weight:600; white-space:nowrap; }
+#bdBar .t.on{ background:var(--ink); color:#fff; }
+#bdBar .s{ height:27px; }
+#bdBar .two2{ display:grid; grid-template-columns:1fr 1fr; }
+#bdBar hr{ width:100%; height:1px; margin:4px 0; border:0; background:var(--rule-soft); }
+#bdBar .cs{ display:grid; grid-template-columns:1fr 1fr; gap:1px; }
+#bdBar .c{ height:25px; display:flex; align-items:center; justify-content:center; }
+#bdBar .c i{ width:17px; height:17px; border-radius:50%; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+#bdBar .c.on i{ box-shadow:0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+#bdBar .c[data-c=ink] i{ background:var(--c-ink); } #bdBar .c[data-c=red] i{ background:var(--c-red); } #bdBar .c[data-c=blue] i{ background:var(--c-blue); }
+#bdBar .c[data-c=green] i{ background:var(--c-green); } #bdBar .c[data-c=orange] i{ background:var(--c-orange); } #bdBar .c[data-c=yellow] i{ background:var(--c-yellow); }
+#bdBar .ws{ display:grid; grid-template-columns:repeat(3, 1fr); margin-top:3px; }
+#bdBar .w{ height:25px; display:flex; align-items:center; justify-content:center; }
+#bdBar .w i{ border-radius:50%; background:currentColor; width:5px; height:5px; } #bdBar .w[data-w="1"] i{ width:8px; height:8px; } #bdBar .w[data-w="2"] i{ width:12px; height:12px; }
+#bdBar .w.on{ background:#e4e9ea; color:var(--ink); }
+
+/* 動畫頁：跟著變暗 */
+.film-on:not(.bd-board) #bdBar, .film-on #bdTab{ background:#161d26; border-color:#2f3945; color:#b4bec9; box-shadow:none; }
+.film-on:not(.bd-board) #bdBar button:not(:disabled):hover, .film-on #bdTab:hover{ background:#232d39; color:#eef1f5; }
+.film-on:not(.bd-board) #bdBar .t.on{ background:#dfe5ec; color:#0b0f14; }
+.film-on:not(.bd-board) #bdBar .w.on{ background:#2f3945; color:#eef1f5; }
+.film-on:not(.bd-board) #bdBar .c.on i{ box-shadow:0 0 0 2px #161d26, 0 0 0 4px #dfe5ec; }
+.film-on:not(.bd-board) #bdBar hr{ background:#2f3945; }
+
+/* 章節版的閱讀模式：開啟按鈕在頁首，畫圖區不蓋住頁首 */
+#bdTop{ display:none; }
+[data-mode=read] #bdTab{ display:none; }
+[data-mode=read] #bdTop{ display:inline-block; }
+[data-mode=read] body:not(.bd-board) #bdPad{ z-index:29; }
+[data-mode=read] body.bd-board #top{ z-index:0; }
+
+@media print{ #bdTab, #bdBar, #bdPad, #bdRing, #bdLaser{ display:none !important; } }
