@@ -1,6 +1,6 @@
 /* =============================================================
    board.js — 上課用的白板工具
-   筆、白板筆、螢光筆、擦布、雷射筆、空白白板，樣式在 board.css。
+   筆、白板筆、螢光筆、方框、擦布、雷射筆、空白白板，樣式在 board.css。
 
    ・筆跡是 SVG 向量，座標以投影片的 1280 × 720 為準，縮放視窗不會跑掉。
    ・每一頁各自保存，翻頁再翻回來還在；關掉分頁才會消失。
@@ -16,6 +16,7 @@
     { id:'pen',    name:'筆',     key:'p', icon:'<path d="M4 20l1.2-4.4L16 4.8a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.4 18.8zM14 6.8l3.2 3.2"/>' },
     { id:'mark',   name:'白板筆', key:'m', icon:'<path d="M8 3h8v10l-1.8 2.5H9.800L8 13zM8 7.5h8"/><path d="M10 15.5v5.500l4-2v-3.5z" fill="currentColor"/>' },
     { id:'hl',     name:'螢光筆', key:'h', icon:'<path d="M8.500 13.5L15 4l4.500 3.2-6.5 9.3H9z"/><path d="M3 21h18" stroke-width="3.2"/>' },
+    { id:'box',    name:'方框',   key:'b', icon:'<path d="M4.5 5.5h15v13h-15z"/><circle cx="4.5" cy="5.5" r="1.7" fill="currentColor"/><circle cx="19.5" cy="18.5" r="1.7" fill="currentColor"/>' },
     { id:'erase',  name:'擦布',   key:'e', icon:'<path d="M4.200 14.8l8.600-8.6a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13.200 19.5H8.900l-4.7-4.7zM9 10l6.500 6.5M6 21.5h13"/>' },
     { id:'laser',  name:'雷射筆', key:'l', icon:'<path d="M4 20l7-7"/><circle cx="14.5" cy="9.5" r="2.6" fill="currentColor"/><path d="M14.500 3v1.800M21 9.5h-1.8M19.100 4.9l-1.3 1.3M9.900 4.9l1.300 1.3M19.100 14.1l-1.3-1.3"/>' }
   ];
@@ -28,11 +29,11 @@
   };
   var COLORS = [['ink','黑'], ['red','紅'], ['blue','藍'], ['green','綠'], ['orange','橘'], ['yellow','黃']];
   /* 三種粗細；擦布是半徑，雷射筆是光點大小 */
-  var SIZE = { pen:[2.5, 4, 6.5], mark:[8, 12, 18], hl:[16, 24, 36], erase:[12, 24, 48], laser:[9, 13, 19] };
+  var SIZE = { pen:[2.5, 4, 6.5], mark:[8, 12, 18], hl:[16, 24, 36], box:[2.5, 4.5, 8], erase:[12, 24, 48], laser:[9, 13, 19] };
   var LIFE = 450;                                     /* 雷射筆尾巴停留的毫秒數 */
 
   var root = document.documentElement, slides = [], tool = 'cursor', lastPen = 'pen', open = false, boardOn = false;
-  var opt = { pen:['red', 1], mark:['blue', 1], hl:['yellow', 1], erase:['', 1], laser:['red', 1] };
+  var opt = { pen:['red', 1], mark:['blue', 1], hl:['yellow', 1], box:['red', 1], erase:['', 1], laser:['red', 1] };
   var pages = {}, STORE = 'cp-ink:' + location.pathname;
   var bar, tab, pad, ring, boardEl, boardSvg, stageSvg, canvas, ctx;
   var act = null, lastXY = null, penAt = -1e9, saveT = 0;
@@ -43,7 +44,7 @@
   function svgIcon(p){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>'; }
   function cur(){ for (var i = 0; i < slides.length; i++) if (slides[i].classList.contains('is-active')) return i; return 0; }
   function clamp(x, a, b){ return x < a ? a : x > b ? b : x; }
-  function draws(t){ return t === 'pen' || t === 'mark' || t === 'hl'; }
+  function draws(t){ return t === 'pen' || t === 'mark' || t === 'hl' || t === 'box'; }
 
   /* ---------- 儲存：重新整理後還在，關掉分頁就清空 ---------- */
   function page(key){ return pages[key] || (pages[key] = { list:[], undo:[], redo:[] }); }
@@ -107,9 +108,25 @@
     var ex = p[2 * n - 2], ey = p[2 * n - 1]; seg(x, y, (x + ex) / 2, (y + ey) / 2, ex, ey);
     return out;
   }
+  /* 方框：p 是沿著四個角繞一圈回到起點的折線 */
+  function rect(a, b, square){
+    var w = b[0] - a[0], h = b[1] - a[1], m = Math.max(Math.abs(w), Math.abs(h));
+    if (square) { w = w < 0 ? -m : m; h = h < 0 ? -m : m; }
+    var x = f1(a[0]), y = f1(a[1]), X = f1(a[0] + w), Y = f1(a[1] + h);
+    return [x, y, X, y, X, Y, x, Y, x, y];
+  }
+  function edges(p){                                  /* 每 3 個單位取一點，擦布才能只擦掉一段邊；四個角保持方正 */
+    var out = [p[0], p[1]], i, j, m;
+    for (i = 2; i < p.length; i += 2) {
+      m = Math.max(1, Math.round(Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]) / 3));
+      for (j = 1; j <= m; j++) out.push(f1(p[i - 2] + (p[i] - p[i - 2]) * j / m), f1(p[i - 1] + (p[i + 1] - p[i - 1]) * j / m));
+    }
+    return out;
+  }
+  function lineOf(s){ return s.t === 'box' ? 'M' + s.p.join(' ') : pathOf(s.p); }       /* M 後面接著的座標就是直線 */
   function elOf(s){
     if (s.el) return s.el;
-    return s.el = node('path', { d:pathOf(s.p), 'data-t':s.t, 'data-c':s.c, 'stroke-width':s.w });
+    return s.el = node('path', { d:lineOf(s), 'data-t':s.t, 'data-c':s.c, 'stroke-width':s.w });
   }
   function paint(svg, list){
     svg.textContent = '';                             /* 螢光筆墊在底下，不會蓋住筆寫的字 */
@@ -140,7 +157,7 @@
   function rub(g, a, b, R){
     var dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, hit = false, out = [];
     g.list.forEach(function(s){
-      var lim = R + s.w / 2, p = s.p, n = p.length / 2, runs = [], run = [], cut = false, i;
+      var lim = R + s.w / 2, p = s.t === 'box' ? s.e || (s.e = edges(s.p)) : s.p, n = p.length / 2, runs = [], run = [], cut = false, i;
       lim *= lim;
       for (i = 0; i < n; i++) {
         var x = p[2 * i], y = p[2 * i + 1], u = L2 ? clamp(((x - a[0]) * dx + (y - a[1]) * dy) / L2, 0, 1) : 0, ex = x - a[0] - u * dx, ey = y - a[1] - u * dy;
@@ -182,10 +199,10 @@
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     var t = e.pointerType === 'pen' && (e.button === 5 || e.buttons & 32) ? 'erase' : tool, s = surface(e.clientX, e.clientY), g = page(s.key), q = s.xy(e.clientX, e.clientY), w = SIZE[t][opt[t][1]];
     if (reading() && !boardOn) readKey = s.key;
-    act = { id:e.pointerId, t:t, s:s, g:g, before:g.list, last:q, w:w, k:s.k };
+    act = { id:e.pointerId, t:t, s:s, g:g, before:g.list, from:q, last:q, w:w, k:s.k };
     try { pad.setPointerCapture(e.pointerId); } catch (x) {}
     if (t === 'erase') { act.R = w; act.hit = rub(g, q, q, act.R); if (act.hit) paint(s.svg, g.list); return; }
-    act.st = { t:t, c:opt[t][0], w:w, p:[f1(q[0]), f1(q[1])] };
+    act.st = { t:t, c:opt[t][0], w:w, p:t === 'box' ? rect(q, q) : [f1(q[0]), f1(q[1])] };
     s.svg.insertBefore(elOf(act.st), t === 'hl' ? s.svg.querySelector('path:not([data-t=hl])') : null);
   }
   function move(e){
@@ -199,17 +216,19 @@
       if (act.dirty) { act.dirty = false; paint(act.s.svg, act.g.list); }
       return;
     }
-    if (e.shiftKey) { var z = act.s.xy(e.clientX, e.clientY); st.p = [st.p[0], st.p[1], f1(z[0]), f1(z[1])]; act.last = z; }       /* 按住 Shift 畫直線 */
+    if (st.t === 'box') st.p = rect(act.from, act.s.xy(e.clientX, e.clientY), e.shiftKey);                  /* 按住 Shift 畫正方形 */
+    else if (e.shiftKey) { var z = act.s.xy(e.clientX, e.clientY); st.p = [st.p[0], st.p[1], f1(z[0]), f1(z[1])]; act.last = z; }       /* 按住 Shift 畫直線 */
     else L.forEach(function(v){
       var q = act.s.xy(v.clientX, v.clientY); if (Math.hypot(q[0] - act.last[0], q[1] - act.last[1]) < 1.2) return;
       st.p.push(f1(q[0]), f1(q[1])); act.last = q;
     });
-    st.el.setAttribute('d', pathOf(st.p));
+    st.el.setAttribute('d', lineOf(st));
   }
   function up(e){
     if (!act || e.pointerId !== act.id) return;
     var a = act; act = null;
-    if (a.st) { a.st.p = dense(a.st.p); a.st.el.remove(); a.st.el = null; a.g.list = a.before.concat([a.st]); commit(a.s.key, a.before); paint(a.s.svg, a.g.list); }
+    if (a.st && a.st.t === 'box' && Math.max(Math.abs(a.st.p[2] - a.st.p[0]), Math.abs(a.st.p[5] - a.st.p[1])) < 6) a.st.el.remove();      /* 只點一下、沒有拖曳：不留東西 */
+    else if (a.st) { if (a.st.t !== 'box') a.st.p = dense(a.st.p); a.st.el.remove(); a.st.el = null; a.g.list = a.before.concat([a.st]); commit(a.s.key, a.before); paint(a.s.svg, a.g.list); }
     else if (a.hit) commit(a.s.key, a.before);
   }
 
@@ -254,8 +273,12 @@
   }
   function cursorCss(){                               /* 筆的游標就是筆尖：同樣的顏色與粗細 */
     if (!draws(tool)) return tool === 'erase' ? 'none' : '';
-    var d = clamp(SIZE[tool][opt[tool][1]] * scaleNow(), 5, 26), z = Math.ceil(d) + 6, c = z / 2;
     var col = getComputedStyle(dark() ? stageSvg : boardSvg).getPropertyValue('--c-' + opt[tool][0]).trim();
+    if (tool === 'box') {                             /* 方框是十字，對準要框的角 */
+      var x = '<path d="M12.5 2.5v20M2.5 12.5h20" stroke-linecap="round" ';
+      return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="' + NS + '" width="25" height="25">' + x + 'stroke="#000" stroke-opacity=".45" stroke-width="5"/>' + x + 'stroke="#fff" stroke-width="4"/>' + x + 'stroke="' + col + '" stroke-width="2"/></svg>') + '") 12 12, crosshair';
+    }
+    var d = clamp(SIZE[tool][opt[tool][1]] * scaleNow(), 5, 26), z = Math.ceil(d) + 6, c = z / 2;
     var s = '<svg xmlns="' + NS + '" width="' + z + '" height="' + z + '"><circle cx="' + c + '" cy="' + c + '" r="' + d / 2 + '" fill="' + col + '" fill-opacity="' + (tool === 'hl' ? .55 : 1) + '" stroke="#fff" stroke-width="2.5"/><circle cx="' + c + '" cy="' + c + '" r="' + (d / 2 + 1.3) + '" fill="none" stroke="#000" stroke-opacity=".45" stroke-width=".8"/></svg>';
     return 'url("data:image/svg+xml,' + encodeURIComponent(s) + '") ' + Math.round(c) + ' ' + Math.round(c) + ', crosshair';
   }
@@ -310,10 +333,10 @@
     stageSvg = node('svg', { id:'bdInk', 'class':'bd-ink', viewBox:'0 0 ' + W + ' ' + H, preserveAspectRatio:'none', 'aria-hidden':'true' }); stage.appendChild(stageSvg);
     boardEl = el('div', 'bdBoard'); boardSvg = node('svg', { 'class':'bd-ink', viewBox:'0 0 ' + W + ' ' + H, 'aria-hidden':'true' }); boardEl.appendChild(boardSvg);
     pad = el('div', 'bdPad'); ring = el('div', 'bdRing'); canvas = el('canvas', 'bdLaser'); ctx = canvas.getContext('2d');
-    tab = el('button', 'bdTab'); tab.type = 'button'; tab.title = '開啟白板工具（P 筆、M 白板筆、E 擦布、L 雷射筆）'; tab.innerHTML = svgIcon(TOOLS[1].icon) + '<span>白板</span>';
+    tab = el('button', 'bdTab'); tab.type = 'button'; tab.title = '開啟白板工具（P 筆、M 白板筆、B 方框、E 擦布、L 雷射筆）'; tab.innerHTML = svgIcon(TOOLS[1].icon) + '<span>白板</span>';
     bar = el('div', 'bdBar'); bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', '白板工具');
     bar.innerHTML = '<div class="grip" title="拖曳可移動工具列，按兩下回到原位"></div>' +
-      TOOLS.map(function(t){ return '<button type="button" class="t" data-tool="' + t.id + '" title="' + t.name + '（' + t.key.toUpperCase() + '）' + (t.id === 'laser' ? '：可以邊指邊按按鈕' : draws(t.id) ? '：按住 Shift 畫直線' : '') + '">' + svgIcon(t.icon) + '<span>' + t.name + '</span></button>'; }).join('') +
+      TOOLS.map(function(t){ return '<button type="button" class="t" data-tool="' + t.id + '" title="' + t.name + '（' + t.key.toUpperCase() + '）' + (t.id === 'laser' ? '：可以邊指邊按按鈕' : t.id === 'box' ? '：從一個角拖到對角，按住 Shift 畫正方形' : draws(t.id) ? '：按住 Shift 畫直線' : '') + '">' + svgIcon(t.icon) + '<span>' + t.name + '</span></button>'; }).join('') +
       '<hr><div class="cs">' + COLORS.map(function(c){ return '<button type="button" class="c" data-c="' + c[0] + '" title="' + c[1] + '" aria-label="' + c[1] + '色"><i></i></button>'; }).join('') + '</div>' +
       '<div class="ws">' + ['細', '中', '粗'].map(function(n, i){ return '<button type="button" class="w" data-w="' + i + '" title="' + n + '" aria-label="' + n + '"><i></i></button>'; }).join('') + '</div><hr>' +
       '<div class="two2"><button type="button" class="s" data-do="undo" title="復原（Ctrl + Z）" aria-label="復原">' + svgIcon(ICON.undo) + '</button><button type="button" class="s" data-do="redo" title="重做（Ctrl + Y）" aria-label="重做">' + svgIcon(ICON.redo) + '</button></div>' +
