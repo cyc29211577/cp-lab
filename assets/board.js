@@ -313,7 +313,7 @@
   function place(){
     if (!open) return;
     var fit = reading() && !boardOn ? 1 : clamp(parseFloat(getComputedStyle(root).getPropertyValue('--fit')) || 1, .72, 1), h = bar.offsetHeight, w = bar.offsetWidth, k = Math.min(fit, (innerHeight - 12) / h);
-    var home = $('#home'), top = !pos && !boardOn && !reading() && home ? home.getBoundingClientRect().bottom + 5 : 2;       /* 視窗很矮時避開左上角的「課程總覽」 */
+    var head = pos || boardOn ? null : $(reading() ? '#top' : '#home'), top = head ? head.getBoundingClientRect().bottom + 5 : 2;       /* 視窗很矮時避開左上角的「課程總覽」；閱讀模式避開頁首 */
     if (top > 2) k = Math.min(k, (innerHeight - top - 5) / h);
     var x = pos ? pos[0] * innerWidth - w * k / 2 : reading() ? root.clientWidth - w * k - 14 : 4, y = pos ? pos[1] * innerHeight - h * k / 2 : (innerHeight - h * k) / 2;
     bar.style.transform = 'translate(' + clamp(x, 2, innerWidth - w * k - 2) + 'px,' + clamp(y, top, Math.max(top, innerHeight - h * k - 2)) + 'px) scale(' + k + ')';
