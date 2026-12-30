@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>2D Array 例題講解 ｜ 五題解題過程</title>
-<link rel="stylesheet" href="assets/deck.css?v=b6c55e1d">
-<link rel="stylesheet" href="assets/board.css?v=b6c55e1d">
+<title>2D Array 例題講解 ｜ 六題解題過程</title>
+<link rel="stylesheet" href="assets/deck.css?v=44845009">
+<link rel="stylesheet" href="assets/board.css?v=44845009">
 <style>
 /* 格線欄位允許縮小，避免程式碼撐破版面 */
 .s-body .grid > *{ min-width:0; }
@@ -68,6 +68,17 @@
 .dirs div code{ font-family:var(--mono); font-weight:700; }
 .dirs div.on{ border-color:var(--accent); background:var(--accent-bg); color:var(--accent); font-weight:700; }
 
+/* ---- 判斷順序：一階一階往下 ---- */
+.rungs{ display:grid; gap:6px; }
+.rung{ display:grid; grid-template-columns:minmax(0,1fr) 34px; align-items:center; gap:10px; border:1.5px solid var(--rule); border-radius:3px; background:#fff; padding:7px 12px; }
+.rung code{ font-family:var(--mono); font-size:13.5px; font-weight:700; color:var(--ink); white-space:nowrap; }
+.rung .sb{ font-family:var(--mono); font-size:13px; line-height:1.5; color:var(--ink-3); white-space:nowrap; }
+.rung .sy{ font-family:var(--mono); font-size:22px; text-align:center; color:var(--ink-3); }
+.rung.hit{ border-color:var(--accent); background:var(--accent-bg); }
+.rung.hit .sb, .rung.hit .sy{ color:var(--accent); }
+.rung.skip{ background:#fafaf7; border-style:dashed; }
+.rung.skip code, .rung.skip .sy{ color:#c9c7bd; }
+
 /* ---- 轉盤 ---- */
 .ring{ position:relative; width:330px; height:330px; margin:0 auto; }
 .ring .rim{ position:absolute; left:45px; top:45px; width:240px; height:240px; border:2px solid var(--rule); border-radius:50%; }
@@ -114,7 +125,7 @@
 <section class="slide cover" data-title="封面">
   <p class="course">計算機程式設計</p>
   <h1 style="font-size:64px">2D Array<br>例題講解</h1>
-  <p class="sub">五題完整解題過程</p>
+  <p class="sub">六題完整解題過程</p>
   <div class="who">陳奕全</div>
   <div class="mark">
     <div class="code sm">
@@ -129,17 +140,18 @@
 </section>
 
 <!-- 2 總覽 -->
-<section class="slide" data-title="五題總覽">
-  <div class="s-head"><p class="eyebrow">導覽</p><h2>五題總覽<small>點右邊的按鈕可以直接跳到那一頁</small></h2></div>
+<section class="slide" data-title="六題總覽">
+  <div class="s-head"><p class="eyebrow">導覽</p><h2>六題總覽<small>點右邊的按鈕可以直接跳到那一頁</small></h2></div>
   <div class="s-body">
     <table class="t" id="ovTable">
       <thead><tr><th>例題</th><th>要做什麼</th><th>關鍵想法</th><th>跳到</th></tr></thead>
       <tbody>
-        <tr><td><b>1　HollowTree</b></td><td>印出外圍是 = 的三角形</td><td>每一格看「離中心線幾格」</td><td data-p="1"></td></tr>
-        <tr><td><b>2　乘法表</b></td><td>每一橫項印 n 組乘法</td><td>大表格切成幾塊，三層迴圈</td><td data-p="2"></td></tr>
-        <tr><td><b>3　bomb explode</b></td><td>炸彈往上下左右炸 n 格</td><td>看原本的 a，寫到新的 b</td><td data-p="3"></td></tr>
-        <tr><td><b>4　encryption program</b></td><td>文字從中心往外繞圈排列</td><td>第 k 圈，每個方向走 2k 步</td><td data-p="4"></td></tr>
-        <tr><td><b>5　rotatearray</b></td><td>所有元素往右移動 m 格</td><td>新位置是 (i + m) % n</td><td data-p="5"></td></tr>
+        <tr><td><b>1　Window frame</b></td><td>窗框、兩條對角線與交會點</td><td>誰優先，誰就先判斷</td><td data-p="1"></td></tr>
+        <tr><td><b>2　HollowTree</b></td><td>印出外圍是 = 的三角形</td><td>每一格看「離中心線幾格」</td><td data-p="2"></td></tr>
+        <tr><td><b>3　乘法表</b></td><td>每一橫項印 n 組乘法</td><td>大表格切成幾塊，三層迴圈</td><td data-p="3"></td></tr>
+        <tr><td><b>4　bomb explode</b></td><td>炸彈往上下左右炸 n 格</td><td>看原本的 a，寫到新的 b</td><td data-p="4"></td></tr>
+        <tr><td><b>5　encryption program</b></td><td>文字從中心往外繞圈排列</td><td>第 k 圈，每個方向走 2k 步</td><td data-p="5"></td></tr>
+        <tr><td><b>6　rotatearray</b></td><td>所有元素往右移動 m 格</td><td>新位置是 (i + m) % n</td><td data-p="6"></td></tr>
       </tbody>
     </table>
     <div class="note teal mt16">每一題都照同樣的順序：<b>題目 → 動畫看想法 → 動手操作 → 逐步追蹤程式 → 完整程式</b>。先自己想過題目，再往下翻。</div>
@@ -147,8 +159,150 @@
 </section>
 
 <!-- ============ 例題 1 ============ -->
-<section class="slide" data-key="1a" data-title="例題 1：HollowTree 題目">
-  <div class="s-head"><p class="eyebrow">例題 1</p><h2>HollowTree：空洞三角形<small>PreMid02E_Bonus_01</small></h2></div>
+<section class="slide" data-key="1a" data-title="例題 1：Window frame 題目">
+  <div class="s-head"><p class="eyebrow">例題 1</p><h2>Window frame：窗框與對角線<small>115PreMid02_Q3</small></h2></div>
+  <div class="s-body">
+    <div class="grid g2" style="gap:26px;align-items:start">
+      <div class="stack">
+        <div class="card">
+          <div class="io">
+            <b class="k">題目</b><span>畫出邊長 N 的正方形窗框。最外圈印 <code class="inl">#</code>，內部兩條對角線印 <code class="inl">X</code>，兩條<b>交會</b>的格子改印 <code class="inl">+</code>，其餘印 <code class="inl">.</code>。<b>外框優先</b>，四個角也是 <code class="inl">#</code>。</span>
+            <b class="k">輸入</b><span>一個整數 N，1 到 30，奇數偶數都可能</span>
+            <b class="k">輸出</b><span>N 行，每行 N 個<b>相連</b>的字元，中間沒有空格</span>
+          </div>
+        </div>
+        <div class="note teal"><b>先觀察，再寫程式：</b>N 是奇數和偶數時，正中間有什麼不同？N 多小的時候，只剩下外框？</div>
+        <div class="boxes" id="wfBox"></div>
+      </div>
+      <div>
+        <div class="row mid wrap mb12" style="gap:16px">
+          <label class="fld">N = <b class="mono" id="wfNv" style="min-width:22px"></b><input type="range" id="wfN" min="1" max="30" value="5" style="width:150px"></label>
+          <div class="pick" id="wfPick"><span class="small">題目的範例</span><button class="btn sm" data-v="5">5</button><button class="btn sm" data-v="4">4</button><button class="btn sm" data-v="1">1</button><button class="btn sm" data-v="2">2</button></div>
+        </div>
+        <div class="console"><div class="bar">Console<span class="sq"></span></div><div class="out" id="wfOut" style="height:360px;white-space:pre"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide film" data-key="1b" data-title="動畫：Window frame 外框與兩條對角線">
+  <div class="s-head"><p class="eyebrow">動畫</p><h2>窗框的每一格怎麼決定<small>外框、兩條對角線、判斷的先後</small></h2></div>
+  <div data-film="windowframe"></div>
+</section>
+
+<section class="slide" data-key="1c" data-title="例題 1 操作：先判斷哪一個">
+  <div class="s-head tight"><p class="eyebrow">例題 1　動手操作</p><h2>if 的先後順序，會改變結果<small>點任一格，看它停在哪一個條件</small></h2></div>
+  <div class="s-body">
+    <div class="tabs mb12" id="wlTabs">
+      <button data-m="ok" class="on">✓ 外框 → 交會 → 對角線</button>
+      <button data-m="diag">✗ 對角線先判斷</button>
+      <button data-m="cross">✗ 交會放在對角線後面</button>
+    </div>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr) 540px;gap:22px;align-items:start">
+      <div class="stack" style="gap:10px">
+        <div class="row mid wrap" style="gap:16px">
+          <label class="fld">N = <b class="mono" id="wlNv" style="min-width:12px"></b><input type="range" id="wlN" min="1" max="9" value="5" style="width:130px"></label>
+          <div class="pick" id="wlShow"><button class="btn sm on" data-m="sym">顯示符號</button><button class="btn sm" data-m="sum">顯示 i + j</button></div>
+        </div>
+        <div class="card flat" style="padding:12px 16px;height:334px;overflow:auto;display:flex;justify-content:center"><div id="wlGrid"></div></div>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="rungs" id="wlRungs"></div>
+        <div class="card slot" id="wlWhy" style="padding:10px 14px;height:106px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-foot"><code class="inl">if … else if</code> 只會執行<b>第一個成立</b>的那一段。題目說「誰優先」，誰就要寫在前面。</div>
+</section>
+
+<section class="slide" data-key="1d" data-title="例題 1 追蹤：Window frame">
+  <div class="s-head tight"><p class="eyebrow">例題 1　逐步追蹤</p><h2>每一格依序問三個問題，注意四個角和正中間</h2></div>
+  <div class="s-body">
+    <div data-trace class="small-cells">
+<script type="application/json">
+{
+  "xs": true,
+  "params": [{"k": "n", "label": "N（可改成 1～5）=", "type": "int", "value": 5, "min": 1, "max": 5}],
+  "arr": [{"name": "g", "row": "i", "col": "j"}],
+  "vars": ["i", "j"],
+  "console": true,
+  "rows": 4,
+  "split": "3fr 2fr",
+  "jump": "下一列",
+  "say": {"4t": "在最外圈", "5t": "兩條對角線都經過", "6t": "只有一條對角線經過", "3f": "第 {i} 列填完了"},
+  "code": [
+    "int n = {{n}};",
+    "char[][] g = new char[n][n];",
+    "for (int i = 0; i < n; i++) {",
+    "    for (int j = 0; j < n; j++) {",
+    "        if (i == 0 || i == n - 1 || j == 0 || j == n - 1) g[i][j] = '#';",
+    "        else if (i == j && i + j == n - 1) g[i][j] = '+';",
+    "        else if (i == j || i + j == n - 1) g[i][j] = 'X';",
+    "        else g[i][j] = '.';",
+    "        System.out.print(g[i][j]);",
+    "    }",
+    "    System.out.println();",
+    "}"
+  ]
+}
+</script>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-key="1e" data-title="例題 1 完整程式：Window frame">
+  <div class="s-head tight"><p class="eyebrow">例題 1　完整程式</p><h2>WindowFrame.java</h2></div>
+  <div class="s-body">
+    <div class="two" style="grid-template-columns:1fr 1.25fr">
+      <div class="stack">
+        <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">讀入與準備</span><span class="right">第 1～7 行</span></div>
+<pre>import java.util.Scanner;
+
+public class WindowFrame {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        char[][] g = new char[n][n];</pre></div>
+        <table class="t compact">
+          <thead><tr><th>順序</th><th>條件</th><th>放什麼</th></tr></thead>
+          <tbody>
+            <tr><td>①</td><td>在最外圈</td><td><code class="inl">#</code></td></tr>
+            <tr><td>②</td><td>兩條對角線都經過</td><td><code class="inl">+</code></td></tr>
+            <tr><td>③</td><td>只有一條經過</td><td><code class="inl">X</code></td></tr>
+            <tr><td>④</td><td>其他</td><td><code class="inl">.</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">填格子、同時輸出</span><span class="right">接續，第 9～25 行</span></div>
+<pre style="counter-reset:ln 8">        for (int i = 0; i &lt; n; i++) {
+            for (int j = 0; j &lt; n; j++) {
+                if (i == 0 || i == n - 1 || j == 0 || j == n - 1) {
+                    g[i][j] = '#';         // 外框最優先
+                } else if (i == j &amp;&amp; i + j == n - 1) {
+                    g[i][j] = '+';         // 兩條都經過
+                } else if (i == j || i + j == n - 1) {
+                    g[i][j] = 'X';         // 只有一條經過
+                } else {
+                    g[i][j] = '.';
+                }
+                System.out.print(g[i][j]);
+            }
+            System.out.println();          // 一列印完才換行
+        }
+    }
+}</pre></div>
+    </div>
+    <div class="trap mt12">
+      <div class="card"><h4>對角線先判斷</h4><p>四個角也在對角線上，會變成 X。題目說外框優先，外框就要寫在<b>第一個</b>。</p></div>
+      <div class="card"><h4>交會寫在 X 後面</h4><p>正中間也符合「其中一條」。先放了 X，後面就不看了，<b>+ 永遠不會出現</b>。</p></div>
+      <div class="card"><h4>只測偶數</h4><p>N = 4 沒有交會的格子，+ 寫錯也看不出來。<b>奇數、偶數、1、2</b> 都要測。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 例題 2 ============ -->
+<section class="slide" data-key="2a" data-title="例題 2：HollowTree 題目">
+  <div class="s-head"><p class="eyebrow">例題 2</p><h2>HollowTree：空洞三角形<small>PreMid02E_Bonus_01</small></h2></div>
   <div class="s-body">
     <div class="grid g2" style="gap:26px;align-items:start">
       <div class="stack">
@@ -170,13 +324,13 @@
   </div>
 </section>
 
-<section class="slide film" data-key="1b" data-title="動畫：HollowTree 離中心線幾格">
+<section class="slide film" data-key="2b" data-title="動畫：HollowTree 離中心線幾格">
   <div class="s-head"><p class="eyebrow">動畫</p><h2>HollowTree 怎麼決定每一格<small>離中心線幾格</small></h2></div>
   <div data-film="hollowtree"></div>
 </section>
 
-<section class="slide" data-key="1c" data-title="例題 1 操作：這一格是 o 還是 =">
-  <div class="s-head tight"><p class="eyebrow">例題 1　動手操作</p><h2>這一格該放 o 還是 = ？<small>點任一格，看條件怎麼算出來</small></h2></div>
+<section class="slide" data-key="2c" data-title="例題 2 操作：這一格是 o 還是 =">
+  <div class="s-head tight"><p class="eyebrow">例題 2　動手操作</p><h2>這一格該放 o 還是 = ？<small>點任一格，看條件怎麼算出來</small></h2></div>
   <div class="s-body">
     <div class="row mid wrap mb12" style="gap:18px">
       <div class="pick" id="hlPick"></div>
@@ -194,8 +348,8 @@
   <div class="s-foot"><code class="inl">Math.abs</code> 取絕對值，讓中心線左邊和右邊用<b>同一個條件</b>處理，不必分成兩種情況。</div>
 </section>
 
-<section class="slide" data-key="1d" data-title="例題 1 追蹤：HollowTree">
-  <div class="s-head tight"><p class="eyebrow">例題 1　逐步追蹤</p><h2>一格一格填進 g[i][j]</h2></div>
+<section class="slide" data-key="2d" data-title="例題 2 追蹤：HollowTree">
+  <div class="s-head tight"><p class="eyebrow">例題 2　逐步追蹤</p><h2>一格一格填進 g[i][j]</h2></div>
   <div class="s-body">
     <div data-trace class="small-cells">
 <script type="application/json">
@@ -232,8 +386,8 @@
   </div>
 </section>
 
-<section class="slide" data-key="1e" data-title="例題 1 完整程式：HollowTree">
-  <div class="s-head tight"><p class="eyebrow">例題 1　完整程式</p><h2>HollowTree.java</h2></div>
+<section class="slide" data-key="2e" data-title="例題 2 完整程式：HollowTree">
+  <div class="s-head tight"><p class="eyebrow">例題 2　完整程式</p><h2>HollowTree.java</h2></div>
   <div class="s-body">
     <div class="two" style="grid-template-columns:1fr 1fr">
       <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">讀入與準備</span><span class="right">第 1～10 行</span></div>
@@ -270,9 +424,9 @@ public class HollowTree {
   </div>
 </section>
 
-<!-- ============ 例題 2 ============ -->
-<section class="slide" data-key="2a" data-title="例題 2：乘法表 題目">
-  <div class="s-head"><p class="eyebrow">例題 2</p><h2>乘法表<small>PreMid02E_Bonus_02　1125、1132 檢定考題</small></h2></div>
+<!-- ============ 例題 3 ============ -->
+<section class="slide" data-key="3a" data-title="例題 3：乘法表 題目">
+  <div class="s-head"><p class="eyebrow">例題 3</p><h2>乘法表<small>PreMid02E_Bonus_02　1125、1132 檢定考題</small></h2></div>
   <div class="s-body">
     <div class="grid g2" style="gap:26px;align-items:start">
       <div class="stack">
@@ -295,13 +449,13 @@ public class HollowTree {
   </div>
 </section>
 
-<section class="slide film" data-key="2b" data-title="動畫：乘法表 切塊再疊起來">
+<section class="slide film" data-key="3b" data-title="動畫：乘法表 切塊再疊起來">
   <div class="s-head"><p class="eyebrow">動畫</p><h2>乘法表怎麼排版<small>大表格切塊，再疊起來</small></h2></div>
   <div data-film="timestable"></div>
 </section>
 
-<section class="slide" data-key="2c" data-title="例題 2 操作：印的順序">
-  <div class="s-head tight"><p class="eyebrow">例題 2　動手操作</p><h2>程式照什麼順序印？<small>m = 4、n = 2，比較正確寫法和兩種常見錯誤</small></h2></div>
+<section class="slide" data-key="3c" data-title="例題 3 操作：印的順序">
+  <div class="s-head tight"><p class="eyebrow">例題 3　動手操作</p><h2>程式照什麼順序印？<small>m = 4、n = 2，比較正確寫法和兩種常見錯誤</small></h2></div>
   <div class="s-body">
     <div class="tabs mb12" id="toTabs">
       <button data-m="ok" class="on">✓ 先換列，再換組</button>
@@ -322,8 +476,8 @@ public class HollowTree {
   </div>
 </section>
 
-<section class="slide" data-key="2d" data-title="例題 2 追蹤：乘法表">
-  <div class="s-head tight"><p class="eyebrow">例題 2　逐步追蹤</p><h2>三層迴圈：塊、列、組<small>注意 e 在最後一塊怎麼變</small></h2></div>
+<section class="slide" data-key="3d" data-title="例題 3 追蹤：乘法表">
+  <div class="s-head tight"><p class="eyebrow">例題 3　逐步追蹤</p><h2>三層迴圈：塊、列、組<small>注意 e 在最後一塊怎麼變</small></h2></div>
   <div class="s-body">
     <div data-trace>
 <script type="application/json">
@@ -353,8 +507,8 @@ public class HollowTree {
   </div>
 </section>
 
-<section class="slide" data-key="2e" data-title="例題 2 完整程式：乘法表">
-  <div class="s-head tight"><p class="eyebrow">例題 2　完整程式</p><h2>TimesTable.java</h2></div>
+<section class="slide" data-key="3e" data-title="例題 3 完整程式：乘法表">
+  <div class="s-head tight"><p class="eyebrow">例題 3　完整程式</p><h2>TimesTable.java</h2></div>
   <div class="s-body">
     <div class="two" style="grid-template-columns:1fr 1fr">
       <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">讀入、決定每一塊的範圍</span><span class="right">第 1～13 行</span></div>
@@ -391,9 +545,9 @@ public class TimesTable {
   <div class="s-foot">這題其實不用真的建立陣列：<b>把畫面想成二維表格</b>，i 是列、j 是行，迴圈就寫得出來。</div>
 </section>
 
-<!-- ============ 例題 3 ============ -->
-<section class="slide" data-key="3a" data-title="例題 3：bomb explode 題目">
-  <div class="s-head"><p class="eyebrow">例題 3</p><h2>bomb explode：炸彈爆炸<small>5 × 5 的矩陣，1 是炸彈、0 是空地</small></h2></div>
+<!-- ============ 例題 4 ============ -->
+<section class="slide" data-key="4a" data-title="例題 4：bomb explode 題目">
+  <div class="s-head"><p class="eyebrow">例題 4</p><h2>bomb explode：炸彈爆炸<small>5 × 5 的矩陣，1 是炸彈、0 是空地</small></h2></div>
   <div class="s-body">
     <div class="grid" style="grid-template-columns:1.05fr 1fr;gap:26px;align-items:start">
       <div class="stack">
@@ -416,13 +570,13 @@ public class TimesTable {
   </div>
 </section>
 
-<section class="slide film" data-key="3b" data-title="動畫：bomb 讀 a 寫 b">
+<section class="slide film" data-key="4b" data-title="動畫：bomb 讀 a 寫 b">
   <div class="s-head"><p class="eyebrow">動畫</p><h2>炸彈為什麼要用兩個陣列<small>讀 a、寫 b</small></h2></div>
   <div data-film="bomb"></div>
 </section>
 
-<section class="slide" data-key="3c" data-title="例題 3 操作：自己放炸彈">
-  <div class="s-head tight"><p class="eyebrow">例題 3　動手操作</p><h2>自己放炸彈<small>點左邊的格子放上或拿掉炸彈，再按「下一步」逐格掃描</small></h2></div>
+<section class="slide" data-key="4c" data-title="例題 4 操作：自己放炸彈">
+  <div class="s-head tight"><p class="eyebrow">例題 4　動手操作</p><h2>自己放炸彈<small>點左邊的格子放上或拿掉炸彈，再按「下一步」逐格掃描</small></h2></div>
   <div class="s-body">
     <div class="tabs mb12" id="bmTabs">
       <button data-m="two" class="on">✓ 結果寫到 b</button>
@@ -444,8 +598,8 @@ public class TimesTable {
   </div>
 </section>
 
-<section class="slide" data-key="3d" data-title="例題 3 追蹤：bomb explode">
-  <div class="s-head tight"><p class="eyebrow">例題 3　逐步追蹤</p><h2>k 從 −n 跑到 n，一次處理直的和橫的<small>按「下一列」可以快速跳到有炸彈的那一列</small></h2></div>
+<section class="slide" data-key="4d" data-title="例題 4 追蹤：bomb explode">
+  <div class="s-head tight"><p class="eyebrow">例題 4　逐步追蹤</p><h2>k 從 −n 跑到 n，一次處理直的和橫的<small>按「下一列」可以快速跳到有炸彈的那一列</small></h2></div>
   <div class="s-body">
     <div data-trace class="small-cells">
 <script type="application/json">
@@ -481,8 +635,8 @@ public class TimesTable {
   </div>
 </section>
 
-<section class="slide" data-key="3e" data-title="例題 3 完整程式：bomb explode">
-  <div class="s-head tight"><p class="eyebrow">例題 3　完整程式</p><h2>Bomb.java</h2></div>
+<section class="slide" data-key="4e" data-title="例題 4 完整程式：bomb explode">
+  <div class="s-head tight"><p class="eyebrow">例題 4　完整程式</p><h2>Bomb.java</h2></div>
   <div class="s-body">
     <div class="two" style="grid-template-columns:1fr 1.25fr">
       <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">讀入</span><span class="right">第 1～13 行</span></div>
@@ -526,9 +680,9 @@ public class Bomb {
   </div>
 </section>
 
-<!-- ============ 例題 4 ============ -->
-<section class="slide" data-key="4a" data-title="例題 4：encryption program 題目">
-  <div class="s-head"><p class="eyebrow">例題 4</p><h2>encryption program：環狀加密<small>1111 檢定考題</small></h2></div>
+<!-- ============ 例題 5 ============ -->
+<section class="slide" data-key="5a" data-title="例題 5：encryption program 題目">
+  <div class="s-head"><p class="eyebrow">例題 5</p><h2>encryption program：環狀加密<small>1111 檢定考題</small></h2></div>
   <div class="s-body">
     <div class="grid" style="grid-template-columns:1fr 1fr;gap:26px;align-items:start">
       <div class="stack">
@@ -551,13 +705,13 @@ public class Bomb {
   </div>
 </section>
 
-<section class="slide film" data-key="4b" data-title="動畫：encryption 一圈一圈往外填">
+<section class="slide film" data-key="5b" data-title="動畫：encryption 一圈一圈往外填">
   <div class="s-head"><p class="eyebrow">動畫</p><h2>文字怎麼繞圈放進去<small>從左下角出發：上、右、下、左</small></h2></div>
   <div data-film="spiral"></div>
 </section>
 
-<section class="slide" data-key="4c" data-title="例題 4 操作：邊長要多大">
-  <div class="s-head tight"><p class="eyebrow">例題 4　動手操作</p><h2>邊長要多大才裝得下？<small>拖曳字數，看 while 迴圈什麼時候停</small></h2></div>
+<section class="slide" data-key="5c" data-title="例題 5 操作：邊長要多大">
+  <div class="s-head tight"><p class="eyebrow">例題 5　動手操作</p><h2>邊長要多大才裝得下？<small>拖曳字數，看 while 迴圈什麼時候停</small></h2></div>
   <div class="s-body">
     <div class="row mid mb12" style="gap:12px">
       <label class="fld" style="font-size:15px">字數 <b class="mono" id="szLv" style="min-width:22px;font-size:18px;color:var(--accent)"></b><input type="range" id="szL" min="1" max="80" value="42" style="width:360px"></label>
@@ -576,8 +730,8 @@ while (size * size - 1 &lt; s.length()) size += 2;</pre></div>
   <div class="s-foot">邊長每次加 2，才會一直保持<b>奇數</b>；邊長是偶數就沒有正中心。減 1 是因為中心那一格不放字。</div>
 </section>
 
-<section class="slide" data-key="4d" data-title="例題 4 操作：一步一步繞圈">
-  <div class="s-head tight"><p class="eyebrow">例題 4　動手操作</p><h2>一步一步繞圈放字<small>換成自己的名字或句子試試（最多 48 個字）</small></h2></div>
+<section class="slide" data-key="5d" data-title="例題 5 操作：一步一步繞圈">
+  <div class="s-head tight"><p class="eyebrow">例題 5　動手操作</p><h2>一步一步繞圈放字<small>換成自己的名字或句子試試（最多 48 個字）</small></h2></div>
   <div class="s-body">
     <div class="row mid mb8" style="gap:12px"><label class="fld" style="font-size:14px">訊息 <input type="text" id="spIn" maxlength="48" spellcheck="false" style="width:460px"></label><span class="small muted">␣ 是空白，虛線格是補上的空白</span></div>
     <div class="strip" id="spStrip"></div>
@@ -593,8 +747,8 @@ while (size * size - 1 &lt; s.length()) size += 2;</pre></div>
   </div>
 </section>
 
-<section class="slide" data-key="4e" data-title="例題 4 追蹤：encryption program">
-  <div class="s-head tight"><p class="eyebrow">例題 4　逐步追蹤</p><h2>四個小迴圈，走完剛好一圈<small>訊息超過 8 個字會變成 5 × 5</small></h2></div>
+<section class="slide" data-key="5e" data-title="例題 5 追蹤：encryption program">
+  <div class="s-head tight"><p class="eyebrow">例題 5　逐步追蹤</p><h2>四個小迴圈，走完剛好一圈<small>訊息超過 8 個字會變成 5 × 5</small></h2></div>
   <div class="s-body">
     <div data-trace>
 <script type="application/json">
@@ -630,8 +784,8 @@ while (size * size - 1 &lt; s.length()) size += 2;</pre></div>
   </div>
 </section>
 
-<section class="slide" data-key="4f" data-title="例題 4 完整程式：encryption program">
-  <div class="s-head tight"><p class="eyebrow">例題 4　完整程式</p><h2>Encrypt.java</h2></div>
+<section class="slide" data-key="5f" data-title="例題 5 完整程式：encryption program">
+  <div class="s-head tight"><p class="eyebrow">例題 5　完整程式</p><h2>Encrypt.java</h2></div>
   <div class="s-body">
     <div class="two" style="grid-template-columns:1fr 1.42fr">
       <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">讀入、決定邊長</span><span class="right">第 1～14 行</span></div>
@@ -674,9 +828,9 @@ public class Encrypt {
   </div>
 </section>
 
-<!-- ============ 例題 5 ============ -->
-<section class="slide" data-key="5a" data-title="例題 5：rotatearray 題目">
-  <div class="s-head"><p class="eyebrow">例題 5</p><h2>rotatearray：陣列往右轉<small>這題是一維陣列，但「算出新位置、寫到新陣列」和炸彈題是同一招</small></h2></div>
+<!-- ============ 例題 6 ============ -->
+<section class="slide" data-key="6a" data-title="例題 6：rotatearray 題目">
+  <div class="s-head"><p class="eyebrow">例題 6</p><h2>rotatearray：陣列往右轉<small>這題是一維陣列，但「算出新位置、寫到新陣列」和炸彈題是同一招</small></h2></div>
   <div class="s-body">
     <div class="grid g2" style="gap:26px;align-items:start">
       <div class="stack">
@@ -700,13 +854,13 @@ public class Encrypt {
   </div>
 </section>
 
-<section class="slide film" data-key="5b" data-title="動畫：rotatearray 取餘數就是繞圈">
+<section class="slide film" data-key="6b" data-title="動畫：rotatearray 取餘數就是繞圈">
   <div class="s-head"><p class="eyebrow">動畫</p><h2>為什麼取餘數就能繞回開頭<small>(i + m) % n</small></h2></div>
   <div data-film="rotate"></div>
 </section>
 
-<section class="slide" data-key="5c" data-title="例題 5 操作：轉盤">
-  <div class="s-head tight"><p class="eyebrow">例題 5　動手操作</p><h2>把陣列圍成轉盤<small>改變 n 和 m，或點一個數字看它的新位置</small></h2></div>
+<section class="slide" data-key="6c" data-title="例題 6 操作：轉盤">
+  <div class="s-head tight"><p class="eyebrow">例題 6　動手操作</p><h2>把陣列圍成轉盤<small>改變 n 和 m，或點一個數字看它的新位置</small></h2></div>
   <div class="s-body">
     <div class="row mid wrap mb12" style="gap:18px">
       <label class="fld">n = <b class="mono" id="rgNv" style="min-width:12px"></b><input type="range" id="rgN" min="3" max="8" value="5" style="width:120px"></label>
@@ -725,8 +879,8 @@ public class Encrypt {
   <div class="s-foot">座位（虛線圈）的索引固定不動，<b>轉的是上面的數字</b>。陣列也一樣：格子不動，值換位置。</div>
 </section>
 
-<section class="slide" data-key="5d" data-title="例題 5 追蹤：rotatearray">
-  <div class="s-head tight"><p class="eyebrow">例題 5　逐步追蹤</p><h2>一次到位，還是一格一格搬<small>切換兩種寫法，比較控制列上的總步數</small></h2></div>
+<section class="slide" data-key="6d" data-title="例題 6 追蹤：rotatearray">
+  <div class="s-head tight"><p class="eyebrow">例題 6　逐步追蹤</p><h2>一次到位，還是一格一格搬<small>切換兩種寫法，比較控制列上的總步數</small></h2></div>
   <div class="s-body">
     <div data-trace>
 <script type="application/json">
@@ -779,8 +933,8 @@ public class Encrypt {
   </div>
 </section>
 
-<section class="slide" data-key="5e" data-title="例題 5 完整程式：rotatearray">
-  <div class="s-head tight"><p class="eyebrow">例題 5　完整程式</p><h2>RotateArray.java</h2></div>
+<section class="slide" data-key="6e" data-title="例題 6 完整程式：rotatearray">
+  <div class="s-head tight"><p class="eyebrow">例題 6　完整程式</p><h2>RotateArray.java</h2></div>
   <div class="s-body">
     <div class="two" style="grid-template-columns:1fr 1.2fr">
       <div class="code sm"><div class="bar"><span class="dot"></span><span class="name">讀入</span><span class="right">第 1～11 行</span></div>
@@ -820,11 +974,12 @@ public class RotateArray {
 
 <!-- ============ 整理 ============ -->
 <section class="slide" data-key="sum" data-title="整理：動手前先回答四個問題">
-  <div class="s-head"><p class="eyebrow">整理</p><h2>動手寫之前，先回答四個問題<small>五題的外表差很多，思考順序卻一樣</small></h2></div>
+  <div class="s-head"><p class="eyebrow">整理</p><h2>動手寫之前，先回答四個問題<small>六題的外表差很多，思考順序卻一樣</small></h2></div>
   <div class="s-body">
     <table class="t">
       <thead><tr><th>例題</th><th>① 陣列多大？</th><th>② 每一格放什麼？</th><th>③ 照什麼順序走？</th><th>④ 哪裡會出錯？</th></tr></thead>
       <tbody>
+        <tr><td><b>Window frame</b></td><td>N 列 N 行</td><td>外框 #、交會 +、對角線 X</td><td>一列一列</td><td>判斷的先後寫反</td></tr>
         <tr><td><b>HollowTree</b></td><td>(N + 1) / 2 + 2 列<br>N + 2 行</td><td>離中心線的距離比 i 小就放 o</td><td>一列一列</td><td>最後一列也會符合條件</td></tr>
         <tr><td><b>乘法表</b></td><td>不用陣列<br>m 列，切成幾塊</td><td>j x i</td><td>先塊、再列、再組</td><td>最後一塊不滿 n 組</td></tr>
         <tr><td><b>bomb</b></td><td>兩個 5 × 5</td><td>附近有炸彈就是 1</td><td>掃描 a，遇到 1 往四方寫</td><td>越界、直接改 a</td></tr>
@@ -836,8 +991,8 @@ public class RotateArray {
   <div class="s-foot">卡住的時候，先在紙上畫出格子、標上 i 和 j，再用<b>最小的範例</b>手算一遍，規律通常就出現了。</div>
 </section>
 
-<section class="slide" data-key="quiz" data-title="自我檢測：8 題">
-  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：8 題<small>作答後立即顯示解析</small></h2></div>
+<section class="slide" data-key="quiz" data-title="自我檢測：10 題">
+  <div class="s-head tight"><p class="eyebrow">自我檢測</p><h2>自我檢測：10 題<small>作答後立即顯示解析</small></h2></div>
   <div class="s-body">
     <div class="row mid mb12" style="gap:12px">
       <div id="quizDots"></div>
@@ -862,17 +1017,31 @@ public class RotateArray {
 
 </div></div>
 
-<script src="assets/jrun.js?v=b6c55e1d"></script>
-<script src="assets/deck.js?v=b6c55e1d"></script>
-<script src="assets/anim.js?v=b6c55e1d"></script>
-<script src="assets/scenes.js?v=b6c55e1d"></script>
-<script src="assets/board.js?v=b6c55e1d"></script>
+<script src="assets/jrun.js?v=44845009"></script>
+<script src="assets/deck.js?v=44845009"></script>
+<script src="assets/anim.js?v=44845009"></script>
+<script src="assets/scenes.js?v=44845009"></script>
+<script src="assets/board.js?v=44845009"></script>
 <script>
 (function(){
   var $=Deck.$, $$=Deck.$$, esc=Deck.esc;
 
-  /* ===== 五題的答案（與投影片上的 Java 程式結果相同） ===== */
+  /* 窗框題的四條規則 */
+  var RULE={
+    edge:{ s:'#', c:'i == 0 || i == n - 1 || j == 0 || j == n - 1', t:function(i,j,n){ return i===0||i===n-1||j===0||j===n-1; } },
+    both:{ s:'+', c:'i == j && i + j == n - 1', t:function(i,j,n){ return i===j&&i+j===n-1; } },
+    one:{ s:'X', c:'i == j || i + j == n - 1', t:function(i,j,n){ return i===j||i+j===n-1; } },
+    none:{ s:'.' }
+  };
+
+  /* ===== 六題的答案（與投影片上的 Java 程式結果相同） ===== */
   var sol={
+    frame:function(n, order){                 /* 依序看 order 裡的規則，第一個成立的就決定這一格 */
+      var g=[], hit=[];
+      for(var i=0;i<n;i++){ g.push([]); hit.push([]); for(var j=0;j<n;j++){
+        var k=(order||['edge','both','one']).filter(function(x){ return RULE[x].t(i,j,n); })[0]||'none'; g[i].push(RULE[k].s); hit[i].push(k); } }
+      return { g:g, hit:hit, text:g.map(function(r){ return r.join('')+'\n'; }).join('') };
+    },
     tree:function(n, bug){                    /* bug：拿掉 i < rows - 1 */
       var R=Math.floor((n+1)/2)+2, K=n+2, mid=Math.floor(K/2), g=[];
       for(var i=0;i<R;i++){ g.push([]); for(var j=0;j<K;j++) g[i].push((bug||i<R-1)&&Math.abs(j-mid)<i?'o':'='); }
@@ -948,13 +1117,62 @@ public class RotateArray {
     var S=$$('section.slide'), name={a:'題目',b:'動畫',c:'操作',d:'追蹤',e:'程式'};
     function idx(key){ for(var i=0;i<S.length;i++) if(S[i].dataset.key===key) return i; return 0; }
     $$('#ovTable td[data-p]').forEach(function(td){
-      var p=td.dataset.p, keys=p==='4'?{a:'a',b:'b',c:'c',d:'e',e:'f'}:{a:'a',b:'b',c:'c',d:'d',e:'e'};
+      var p=td.dataset.p, keys=p==='5'?{a:'a',b:'b',c:'c',d:'e',e:'f'}:{a:'a',b:'b',c:'c',d:'d',e:'e'};
       td.innerHTML='<div class="jump">'+Object.keys(name).map(function(k){ return '<button data-go="'+p+keys[k]+'">'+name[k]+'</button>'; }).join('')+'</div>';
     });
     $('#ovTable').addEventListener('click',function(e){ var b=e.target.closest('button[data-go]'); if(b) Deck.go(idx(b.dataset.go)); });
   })();
 
   /* ===== 例題 1：題目 ===== */
+  (function(){
+    function draw(){
+      var n=+$('#wfN').value, r=sol.frame(n), f=Math.min(32,Math.floor(320/n/1.15));
+      function cnt(k){ return r.hit.reduce(function(s,x){ return s+x.filter(function(y){ return y===k; }).length; },0); }
+      $('#wfNv').textContent=n; $('#wfOut').textContent=r.text;
+      $('#wfOut').style.fontSize=f+'px'; $('#wfOut').style.lineHeight='1.15';
+      boxes($('#wfBox'),[['# 外框',cnt('edge')],['X 對角線',cnt('one')],['+ 交會',cnt('both'),cnt('both')],['. 其他',cnt('none')]]);
+    }
+    $('#wfN').addEventListener('input',draw);
+    pick($('#wfPick'),'data-v',function(v){ $('#wfN').value=v; draw(); },true);
+    draw();
+  })();
+
+  /* ===== 例題 1：操作 ===== */
+  (function(){
+    var ORDER={ ok:['edge','both','one'], diag:['both','one','edge'], cross:['edge','one','both'] };
+    var n=5, mode='ok', show='sym', sel=[2,2];
+    function put(c, i, j){ return c.replace(/\bi\b/g,i).replace(/\bj\b/g,j).replace(/\bn - 1\b/g,n-1); }     /* 代入目前的數字 */
+    function wrongs(){ var a=sol.frame(n), b=sol.frame(n,ORDER[mode]), w=[]; a.g.forEach(function(r,i){ r.forEach(function(x,j){ if(x!==b.g[i][j]) w.push([i,j]); }); }); return w; }
+    function draw(){
+      var od=ORDER[mode], r=sol.frame(n,od), a=sol.frame(n), i=sel[0], j=sel[1], h=r.hit[i][j], z=n>8?28:n>7?31:n>6?36:n>5?42:50, w=wrongs();
+      $('#wlNv').textContent=n; $('#wlN').value=n;
+      $('#wlGrid').innerHTML=mx(n,n,{ w:z,lw:42,font:show==='sym'?(n>6?18:22):(n>6?14:17),click:true,onI:i,onJ:j,
+        row:function(x){ return 'i='+x; }, col:function(x){ return n>6?x:'j='+x; },
+        cls:function(p,q){ var x=r.g[p][q]; return (x!==a.g[p][q]?'no':show==='sum'?(p+q===n-1?'row':'faint'):x==='#'?'col':x==='X'?'row':x==='+'?'mk':'faint')+(p===i&&q===j?' cur':''); },
+        txt:function(p,q){ return show==='sym'?r.g[p][q]:p+q; }});
+      var past=false;
+      $('#wlRungs').innerHTML=od.concat('none').map(function(k,x){
+        var on=k===h, st=past?'skip':on?'hit':'miss', sub=k==='none'?'':put(RULE[k].c,i,j); if(on) past=true;
+        return '<div class="rung '+st+'"><div><code>'+(k==='none'?'else':(x?'else if (':'if (')+esc(RULE[k].c)+')')+'</code><div class="sb">'+
+          (st==='skip'?'前面已經成立，不會執行到這裡':k==='none'?'前面三個都不成立':esc(sub)+' → <b>'+on+'</b>')+'</div></div><b class="sy">'+RULE[k].s+'</b></div>'; }).join('');
+      var d1=i===j, d2=i+j===n-1, bad=r.g[i][j]!==a.g[i][j], why;
+      if(bad&&mode==='diag') why='這一格在最外圈，應該放 #。但它也在對角線上，對角線先判斷，就放成 <b>'+r.g[i][j]+'</b> 了。';
+      else if(bad) why='正中間應該放 +。但它也符合「其中一條成立」，先放了 X，<b>永遠輪不到 +</b>。';
+      else if(h==='edge') why=d1||d2?'這一格也在對角線上，但<b>外框先判斷</b>，所以放 #。':'在最外圈，放 #。';
+      else if(h==='both') why='兩條對角線<b>都經過</b>這一格，放 +。';
+      else if(h==='one') why=d1?'i 和 j 相同，在<b>左上到右下</b>那一條上，放 X。':'i + j = '+(i+j)+'，等於 n − 1，在<b>右上到左下</b>那一條上，放 X。';
+      else why='不在外框，也不在對角線上，放 .。';
+      $('#wlWhy').innerHTML='<p class="small mb0">第 '+i+' 列第 '+j+' 行：'+why+(mode==='ok'?'':'<br>'+(w.length?'整張圖共有 <b class="nope">'+w.length+' 格</b>和正確答案不同（紅色）。':'<b class="yes">N = '+n+' 剛好看不出錯誤</b>，換一個 N 再試。'))+'</p>';
+    }
+    function jump(){ var w=wrongs(); if(w.length) sel=w[0]; else sel=[Math.min(sel[0],n-1),Math.min(sel[1],n-1)]; draw(); }
+    $('#wlN').addEventListener('input',function(){ n=+this.value; jump(); });
+    pick($('#wlTabs'),'data-m',function(m){ mode=m; jump(); });
+    pick($('#wlShow'),'data-m',function(m){ show=m; draw(); });
+    onCell($('#wlGrid'),function(i,j){ sel=[i,j]; draw(); });
+    draw();
+  })();
+
+  /* ===== 例題 2：題目 ===== */
   (function(){
     var n=5;
     $('#trPick').innerHTML='<span class="small">N =</span>'+[1,3,5,7,9].map(function(x){ return '<button class="btn sm'+(x===n?' on':'')+'" data-v="'+x+'">'+x+'</button>'; }).join('');
@@ -966,7 +1184,7 @@ public class RotateArray {
     pick($('#trPick'),'data-v',function(v){ n=+v; draw(); }); draw();
   })();
 
-  /* ===== 例題 1：操作 ===== */
+  /* ===== 例題 2：操作 ===== */
   (function(){
     var n=5, show='sym', sel=[2,2];
     $('#hlPick').innerHTML='<span class="small">N =</span>'+[1,3,5,7,9].map(function(x){ return '<button class="btn sm'+(x===n?' on':'')+'" data-v="'+x+'">'+x+'</button>'; }).join('');
@@ -995,7 +1213,7 @@ public class RotateArray {
     draw();
   })();
 
-  /* ===== 例題 2：題目 ===== */
+  /* ===== 例題 3：題目 ===== */
   (function(){
     function draw(){
       var m=+$('#mtM').value, n=+$('#mtN').value, r=sol.table(m,n), last=r.blocks[r.blocks.length-1], k=last[1]-last[0]+1;
@@ -1010,7 +1228,7 @@ public class RotateArray {
     draw();
   })();
 
-  /* ===== 例題 2：操作 ===== */
+  /* ===== 例題 3：操作 ===== */
   (function(){
     var M=4, N=2, mode='ok', ops=[], pl;
     var D={
@@ -1049,7 +1267,7 @@ public class RotateArray {
     build(); pl.draw();
   })();
 
-  /* ===== 例題 3：題目 ===== */
+  /* ===== 例題 4：題目 ===== */
   var SAMPLE=[[1,1],[4,4]];
   function put(list){ var a=zero(5,5); list.forEach(function(q){ a[q[0]][q[1]]=1; }); return a; }
   function flat(a){ return a.map(function(r){ return r.join(' '); }).join(' '); }
@@ -1071,7 +1289,7 @@ public class RotateArray {
     draw();
   })();
 
-  /* ===== 例題 3：操作 ===== */
+  /* ===== 例題 4：操作 ===== */
   (function(){
     var a=put(SAMPLE), n=1, mode='two', pl;
     function ones(g){ return g.reduce(function(s,r){ return s+r.reduce(function(x,y){ return x+y; },0); },0); }
@@ -1114,7 +1332,7 @@ public class RotateArray {
     pl.draw();
   })();
 
-  /* ===== 例題 4：題目 ===== */
+  /* ===== 例題 5：題目 ===== */
   var MSG=['Java is a high-level programming language.','How to use','Dow tumbles on recession fears.','The market is made up of thousands of stocks.'];
   (function(){
     var show='chr', box=$('#enIn');
@@ -1133,7 +1351,7 @@ public class RotateArray {
     draw();
   })();
 
-  /* ===== 例題 4：邊長 ===== */
+  /* ===== 例題 5：邊長 ===== */
   (function(){
     function draw(){
       var L=+$('#szL').value, z=sol.size(L), at={}, w=z>7?34:z>5?42:z>3?56:74;
@@ -1153,7 +1371,7 @@ public class RotateArray {
     draw();
   })();
 
-  /* ===== 例題 4：繞圈 ===== */
+  /* ===== 例題 5：繞圈 ===== */
   (function(){
     var box=$('#spIn'), s, z, path, pl, NM=[['↑ 往上','i--;'],['→ 往右','j++;'],['↓ 往下','i++;'],['← 往左','j--;']];
     function build(){ s=box.value; z=Math.max(3,sol.size(s.length)); path=sol.spiral(z); }
@@ -1181,7 +1399,7 @@ public class RotateArray {
     pl.draw();
   })();
 
-  /* ===== 例題 5：題目 ===== */
+  /* ===== 例題 6：題目 ===== */
   (function(){
     var COL=['row','col'];
     function draw(){
@@ -1197,7 +1415,7 @@ public class RotateArray {
     $('#roA').addEventListener('input',draw); $('#roM').addEventListener('input',draw); draw();
   })();
 
-  /* ===== 例題 5：轉盤 ===== */
+  /* ===== 例題 6：轉盤 ===== */
   (function(){
     var host=$('#rgRing'), n=5, m=0, sel=3, R=120;
     function rot(a, r){ return 'rotate('+a+'deg) translateY(-'+r+'px) rotate('+(-a)+'deg)'; }
@@ -1229,6 +1447,10 @@ public class RotateArray {
   (function(){
     var host=$('#quizOpts');
     var Q=[
+      {code:'if (i == j || i + j == n - 1) g[i][j] = \'X\';\nelse if (i == 0 || i == n - 1 || j == 0 || j == n - 1)\n    g[i][j] = \'#\';', q:'窗框題把對角線寫在外框前面，左上角會放什麼？', o:['#','X','+','.'], a:1,
+       why:'左上角 i = 0、j = 0，符合 i == j。第一個 if 成立就結束，<b>不會再看外框</b>，所以放了 X。'},
+      {code:'// N = 6\nif (i == j && i + j == n - 1)\n    g[i][j] = \'+\';', q:'N = 6 的窗框裡，有幾個 +？', o:['0 個','1 個','2 個','4 個'], a:0,
+       why:'i == j 時，i + j 一定是偶數；n - 1 = 5 是奇數。<b>沒有任何一格同時成立</b>，所以沒有 +。'},
       {code:'int n = 7;\nint rows = (n + 1) / 2 + 2;\nint cols = n + 2;', q:'HollowTree 的 N = 7，圖形有幾列幾行？', o:['7 列 7 行','6 列 9 行','9 列 6 行','4 列 7 行'], a:1,
        why:'列：(7 + 1) / 2 + 2 = <b>6</b>；行：7 + 2 = <b>9</b>。三角形高 4 列，上下各加一列。'},
       {code:'// N = 5，mid = 3\nif (i < rows - 1 && Math.abs(j - mid) < i)\n    g[i][j] = \'o\';', q:'第 2 列（i = 2）有哪幾格是 o？', o:['j = 3','j = 2、3、4','j = 1～5','j = 0、1'], a:1,
