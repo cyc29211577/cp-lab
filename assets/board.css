@@ -13,14 +13,28 @@
 .bd-ink path[data-t=hl]{ stroke-opacity:.38; }
 .bd-ink path[data-c=ink]{ stroke:var(--c-ink); } .bd-ink path[data-c=red]{ stroke:var(--c-red); } .bd-ink path[data-c=blue]{ stroke:var(--c-blue); }
 .bd-ink path[data-c=green]{ stroke:var(--c-green); } .bd-ink path[data-c=orange]{ stroke:var(--c-orange); } .bd-ink path[data-c=yellow]{ stroke:var(--c-yellow); }
+/* 打的字：白邊讓字壓在圖片上也看得清楚 */
+.bd-ink text{ font-family:var(--sans); font-weight:600; white-space:pre; dominant-baseline:central; stroke:#fff; stroke-width:.16em; stroke-linejoin:round; paint-order:stroke; }
+.bd-ink.bd-dark text{ stroke:#0b0f14; }
+.bd-ink text[data-c=ink]{ fill:var(--c-ink); } .bd-ink text[data-c=red]{ fill:var(--c-red); } .bd-ink text[data-c=blue]{ fill:var(--c-blue); }
+.bd-ink text[data-c=green]{ fill:var(--c-green); } .bd-ink text[data-c=orange]{ fill:var(--c-orange); } .bd-ink text[data-c=yellow]{ fill:var(--c-yellow); }
+/* 貼上的圖片與選取框 */
+.bd-ink g[data-t=img] rect{ fill:none; stroke:#c5cdcf; stroke-width:1; vector-effect:non-scaling-stroke; }
+.bd-sel{ fill:none; stroke:var(--accent); } .bd-sel .h{ fill:#fff; } .bd-sel circle.x{ fill:var(--accent); stroke:#fff; } .bd-sel path.x{ stroke:#fff; }
 .bd-ink.bd-sec{ inset:0 auto auto 50%; width:1px; height:1px; overflow:visible; z-index:20; }      /* 閱讀模式：掛在每一小節，跟著文章捲動 */
 
 /* 空白板：淡淡的點格，方便畫陣列格子 */
 #bdBoard{ display:none; position:fixed; inset:0; z-index:34; background:#fff radial-gradient(circle, #d3d8d9 1.1px, transparent 1.4px) 50% 50% / 32px 32px; }
 #bdBoard .bd-ink{ overflow:visible; }
+#bdHint{ position:absolute; left:0; right:0; bottom:26px; text-align:center; font:500 15px/1.6 var(--sans); color:#7d8b8f; pointer-events:none; }
+#bdHint b{ font-weight:700; color:#4c5d62; }
 .bd-board :is(#home, #themeToggle){ display:none; }
 
 #bdPad{ display:none; position:fixed; inset:0; z-index:35; touch-action:none; user-select:none; -webkit-user-select:none; }
+#bdType{ display:none; position:fixed; left:0; top:0; z-index:36; margin:0; padding:0; border:0; border-radius:2px; outline:1.5px dashed var(--accent); outline-offset:5px; background:rgba(255,255,255,.78); box-shadow:0 0 0 5px rgba(255,255,255,.78);
+  font-family:var(--sans); font-weight:600; letter-spacing:normal; white-space:pre; overflow:hidden; resize:none; }
+.film-on:not(.bd-board) #bdType{ background:rgba(11,15,20,.8); box-shadow:0 0 0 5px rgba(11,15,20,.8); }
+#bdNote{ display:none; position:fixed; left:50%; bottom:64px; z-index:60; transform:translateX(-50%); max-width:min(560px, 86vw); padding:9px 16px; border-radius:5px; background:#16262b; color:#fff; font:500 14.5px/1.6 var(--sans); }
 #bdRing{ display:none; position:fixed; left:0; top:0; z-index:36; border:1.5px solid #30474d; border-radius:50%; background:rgba(255,255,255,.35); box-shadow:0 0 0 1.5px rgba(255,255,255,.85); pointer-events:none; }
 #bdLaser{ position:fixed; inset:0; width:100%; height:100%; z-index:70; pointer-events:none; }
 .bd-laser, .bd-laser *{ cursor:none !important; }
@@ -48,6 +62,7 @@
 #bdBar .t{ height:41px; padding-top:3px; }
 #bdBar .t span{ display:block; font-size:11.5px; line-height:15px; font-weight:600; white-space:nowrap; }
 #bdBar .t.on{ background:var(--ink); color:#fff; }
+#bdBar .t[data-do=paste]{ display:none; } .bd-board #bdBar .t[data-do=paste]{ display:block; }
 #bdBar .s{ height:27px; }
 #bdBar .two2{ display:grid; grid-template-columns:1fr 1fr; }
 #bdBar hr{ width:100%; height:1px; margin:4px 0; border:0; background:var(--rule-soft); }
@@ -74,7 +89,7 @@
 #bdTop{ display:none; }
 [data-mode=read] #bdTab{ display:none; }
 [data-mode=read] #bdTop{ display:inline-block; }
-[data-mode=read] body:not(.bd-board) #bdPad{ z-index:29; }
+[data-mode=read] body:not(.bd-board) :is(#bdPad, #bdType){ z-index:29; }
 [data-mode=read] body.bd-board #top{ z-index:0; }
 
-@media print{ #bdTab, #bdBar, #bdPad, #bdRing, #bdLaser{ display:none !important; } }
+@media print{ #bdTab, #bdBar, #bdPad, #bdRing, #bdLaser, #bdType, #bdNote, #bdHint{ display:none !important; } }
